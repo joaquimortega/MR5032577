@@ -3,41 +3,23 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.Kernel
+import CountingStatistics.Ginibre.TruncExp
+import CountingStatistics.Ginibre.Basic
+import CountingStatistics.Ginibre.Estimates
 
 /-!
-# The Ginibre ensemble
+# The Ginibre ensemble (module M07)
 
-The Ginibre ensemble `Q = |z|²`: orthonormal polynomials, the kernel, and the estimates of Section 2
-(non-vacuity of the hypotheses).
+J. Marzo, L. Molag, J. Ortega-Cerdà, *Universality for fluctuations of counting statistics of
+random normal matrices*, J. London Math. Soc. (2) **113** (2026), e70462, pp. 3, 4, 10–12.
 
-Stub with the statements pinned in `blueprint/README.md` §4 (proofs `sorry`); the blueprint
-author of this module completes the scaffold.
+The Ginibre ensemble `Q(z) = |z|²`: its orthonormal polynomials and correlation kernel, and the
+proof that it satisfies the hypotheses of Theorem 1.1 (`CS.BulkPotential`, `CS.KernelEstimates`)
+with `U = 𝔻` and the obstacle function `Q̌ = CS.ginibreQc` (non-vacuity of the hypotheses).
+
+* `CountingStatistics/Ginibre/TruncExp.lean`: estimates on the truncated exponential.
+* `CountingStatistics/Ginibre/Basic.lean`: `CS.ginibre_isOrthonormalPolys`,
+  `CS.corrKernel_ginibre`, `CS.norm_corrKernel_ginibre_le`, `CS.qLap_ginibreQ`,
+  `CS.ginibre_bulkPotential`.
+* `CountingStatistics/Ginibre/Estimates.lean`: `CS.ginibre_kernelEstimates`.
 -/
-
-open MeasureTheory Metric Set Filter Polynomial Complex
-open scoped ENNReal NNReal Topology Real ComplexConjugate
-
-namespace CS
-theorem ginibre_isOrthonormalPolys (n : ℕ) : IsOrthonormalPolys ginibreQ n (ginibrePoly n) :=
-  sorry
-
-theorem corrKernel_ginibre (n : ℕ) (z w : ℂ) :
-    corrKernel ginibreQ n (ginibrePoly n) z w =
-      (n : ℂ) * (Real.exp (-(n * (‖z‖ ^ 2 + ‖w‖ ^ 2)) / 2) : ℂ) *
-        ∑ j ∈ Finset.range n, ((n : ℂ) * z * conj w) ^ j / (j.factorial : ℂ) := sorry
-
-theorem norm_corrKernel_ginibre_le (n : ℕ) (z w : ℂ) :
-    ‖corrKernel ginibreQ n (ginibrePoly n) z w‖ ≤ n := sorry
-
-theorem qLap_ginibreQ (z : ℂ) : qLap ginibreQ z = 1 := sorry
-
-theorem ginibre_bulkPotential : BulkPotential ginibreQ ginibreQc (ball 0 1) := sorry
-
-theorem ginibre_kernelEstimates :
-    KernelEstimates ginibreQ ginibreQc (ball 0 1)
-      (fun n => corrKernel ginibreQ n (ginibrePoly n)) :=
-  sorry
-
-
-end CS
