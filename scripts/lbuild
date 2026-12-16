@@ -6,12 +6,12 @@ set -uo pipefail
 for i in 1 2 3 4; do
   exec 9>/tmp/mr5032577-build-$i.lock
   if flock -n 9; then
-    exec systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+    exec systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 \
       nice -n 10 env LEAN_NUM_THREADS=4 lake build "$@"
   fi
 done
 # all slots busy: wait for slot 1
 exec 9>/tmp/mr5032577-build-1.lock
 flock 9
-exec systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 \
+exec systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 \
   nice -n 10 env LEAN_NUM_THREADS=4 lake build "$@"

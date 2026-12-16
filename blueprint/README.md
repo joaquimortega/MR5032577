@@ -123,6 +123,14 @@ theorem isReproducingFamily_corrKernel {Q : ℂ → ℝ} (hQ : Continuous Q) {p 
     (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
     IsReproducingFamily (fun n => corrKernel Q n (p n))
 
+theorem pairEnergy_indicator_eq {K : ℕ → ℂ → ℂ → ℂ} (hK : IsReproducingFamily K) (n : ℕ)
+    {A : Set ℂ} (hA : MeasurableSet A) :
+    pairEnergy (K n) (A.indicator fun _ => 1) = 2 * kernelVariance (K n) A
+
+theorem kernelVariance_le_lintegral_diag {K : ℕ → ℂ → ℂ → ℂ} (hK : IsReproducingFamily K)
+    (n : ℕ) (A : Set ℂ) :
+    kernelVariance (K n) A ≤ ∫⁻ z in A, ‖K n z z‖ₑ ∂dA
+
 /-! M02 `BV.lean` -/
 theorem weightedVariation_le_lintegral (ω : ℂ → ℝ) {g : ℂ → ℝ} (hg : ContDiff ℝ 1 g)
     (hgc : HasCompactSupport g) :
@@ -135,6 +143,14 @@ theorem lintegral_le_weightedVariation {ω : ℂ → ℝ} (hω : Continuous ω) 
 /-! M03/M05 `Gaussian.lean`, `Smooth.lean` -/
 theorem gaussEnergy3_le (a : ℂ → ℝ) (n : ℕ) {r : ℝ} (hr : 0 ≤ r) (f : ℂ → ℝ) :
     gaussEnergy3 a n r f ≤ ENNReal.ofReal (n * r ^ 3 + 1 / n) * gaussEnergy a n r f
+
+theorem lintegral_norm_rpow_mul_exp_dA {k : ℝ} (hk : 0 ≤ k) {b : ℝ} (hb : 0 < b) :
+    ∫⁻ h : ℂ, ENNReal.ofReal (‖h‖ ^ k * Real.exp (-(b * ‖h‖ ^ 2))) ∂dA =
+      ENNReal.ofReal (Real.Gamma (k / 2 + 1) / b ^ (k / 2 + 1))
+
+theorem lintegral_abs_clm_mul_exp_dA (ℓ : ℂ →L[ℝ] ℝ) {b : ℝ} (hb : 0 < b) :
+    ∫⁻ h : ℂ, ENNReal.ofReal (|ℓ h| * Real.exp (-(b * ‖h‖ ^ 2))) ∂dA =
+      ENNReal.ofReal (‖ℓ‖ / (√π * b ^ (3 / 2 : ℝ)))
 
 theorem tendsto_gaussEnergy_smooth {a : ℂ → ℝ} {V : Set ℂ} (hV : IsOpen V)
     (ha : ContinuousOn a V) (hapos : ∀ z ∈ V, 0 < a z) {M : ℝ} (hM : 0 < M) {g : ℂ → ℝ}
@@ -238,7 +254,8 @@ theorem ginibre_bulkPotential : BulkPotential ginibreQ ginibreQc (ball 0 1)
 
 -- ★
 theorem ginibre_kernelEstimates :
-    KernelEstimates ginibreQ ginibreQc (ball 0 1) (fun n => corrKernel ginibreQ n (ginibrePoly n))
+    KernelEstimates ginibreQ ginibreQc (ball 0 1)
+      (fun n => corrKernel ginibreQ n (ginibrePoly n))
 
 /-! M07b `GinibreBulk.lean` -/
 -- ★ Theorem 1.1 for the Ginibre ensemble, unconditionally ([Lin], [LMOC])
