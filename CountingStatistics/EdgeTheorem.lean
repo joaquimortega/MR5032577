@@ -3,17 +3,156 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.EdgeIntegrals
-import CountingStatistics.Printed
+import CountingStatistics.EdgeTheorem.Lemma61
+import CountingStatistics.EdgeTheorem.Lemma63
+import CountingStatistics.EdgeTheorem.Conformal
+import CountingStatistics.EdgeTheorem.Disc
+import CountingStatistics.Determinantal
 
 /-!
 # Theorem 1.2 (corrected), conditional on the corrected Lemmas 1.3 and 1.4
 
-Section 6 of the paper: from the edge asymptotics of the kernel (corrected Lemma 1.3), the bound
-away from the diagonal (corrected Lemma 1.4) and the near-edge localization, in arc-length
-coordinates around the smooth boundary of the droplet, the number variance of the microscopic
-dilations satisfies `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹` (NOTEBOOK N-08).
+J. Marzo, L. Molag, J. Ortega-Cerdà, *Universality for fluctuations of counting statistics of
+random normal matrices*, J. London Math. Soc. 2026, Section 6 (pp. 29–33).
+Blueprint: `blueprint/M12_EdgeTheorem.md`.
 
-Stub: the blueprint author of this module designs the hypothesis bundle and the main statement
-(to be approved and pinned by the coordinator).
+Under the hypotheses of `EdgeTheorem/Defs.lean` — (i) the corrected Lemma 1.3
+(`EdgeKernelAsymptotics`), (ii) the corrected Lemma 1.4 (`EdgeOffDiagonalBound`), (iii) the
+near-edge localization of [AHM, Prop. 3.6] (`EdgeLocalization`), (iv) the geometry of the droplet
+(`EdgeGeometry`) and the boundary values of the conformal map (`IsBoundaryAngle`) —
+
+`n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`
+
+(NOTEBOOK N-08: arc length, not the harmonic measure), uniformly for `δ` in compact sets in the
+sequential form `δ_n → δ₀` (`theorem12_corrected_uniform`).
+
+The proof: `Var = ∫_A ∫_{Aᶜ} |𝒦_n|²` (9); the part where `z` or `w` is far from `∂S` is `o(√n)`
+(iii); on the near-edge region the variance is `π⁻² (1 + o(1))` times the integral `edgeX` in the
+tubular coordinates `(s, ξ, s', η)` (`edgeNear_bounds`); `edgeX` splits into the regions of
+`I_n` and `Ĩ_n` (`edgeX_eq`); Lemma 6.1 (`lemma61`) and Lemma 6.3 (`lemma63`) reduce
+`n^{-1/2} edgeX` to `∫_0^L (√ΔQ(γ s)/4) edgeTriple(c(s)√(log n), ε_n, δ_n/√2) ds`, which tends
+to `(1/4) edgeLimit(δ₀/√2) ∫_{∂S} √ΔQ dℋ¹` by Lemma 6.2 (`tendsto_edgeTriple`); `edge_constant`
+gives the constant.
 -/
+
+open MeasureTheory Metric Set Filter Complex Function Polynomial
+open scoped ENNReal NNReal Topology Real ComplexConjugate
+
+namespace CS
+
+variable {Q : ℂ → ℝ} {S : Set ℂ} {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+  {K : ℕ → ℂ → ℂ → ℂ}
+
+/-! ## Splitting the variance -/
+
+theorem edgeNear_le_kernelVariance (K : ℕ → ℂ → ℂ → ℂ) (n : ℕ) (A N : Set ℂ) :
+    edgeNear K n A N ≤ kernelVariance (K n) A := by
+  sorry
+
+/-- `Var_n(A_n(δ)) ≤ edgeNear + edgeFarPart`: a pair `(z, w)` with `z` or `w` outside the
+near-edge region `S^{√2 ε_n}_{Q,n}`, `ε_n = M √(a₁ log n)`, has `z` or `w` at distance
+`≥ M √(log n / n)` from `∂S` (`mem_edgeTube_of_infDist_lt`). -/
+theorem kernelVariance_le_edgeNear_add (hS : EdgeGeometry Q S ν γ L)
+    (hK : ∀ n, Measurable fun x : ℂ × ℂ => K n x.1 x.2) {a₁ : ℝ}
+    (ha : ∀ s, qLap Q (γ s) ≤ a₁) {n : ℕ} (hn : 0 < n) (M δ : ℝ) :
+    kernelVariance (K n) (edgeDilation Q S ν n δ) ≤
+      edgeNear K n (edgeDilation Q S ν n δ)
+          (edgeTube Q S ν n (√2 * (M * √(a₁ * Real.log n)))) +
+        edgeFarPart Q S ν K M n δ := by
+  sorry
+
+/-- The localization for `A_n(δ)`, `|δ| ≤ D`, follows from the localization for `A_n(±D)` (this
+gives the uniformity in `δ`). -/
+theorem edgeFarPart_le (hS : EdgeGeometry Q S ν γ L)
+    (hK : ∀ n, Measurable fun x : ℂ × ℂ => K n x.1 x.2) {a₀ : ℝ} (ha₀ : 0 < a₀)
+    (ha : ∀ s, a₀ ≤ qLap Q (γ s)) {M D δ : ℝ} (hδ : |δ| ≤ D) {n : ℕ} (hn : 0 < n)
+    (hDn : D / √(2 * n * a₀) ≤ M * √(Real.log n / n)) :
+    edgeFarPart Q S ν K M n δ ≤ edgeFarPart Q S ν K M n (-D) + edgeFarPart Q S ν K M n D := by
+  sorry
+
+/-! ## The limit of the near part -/
+
+/-- Lemmas 6.1, 6.2 and 6.3 together:
+`n^{-1/2} edgeX(ε_n, δ_n/√2) → edgeLimit(δ₀/√2) ∫_0^L √ΔQ(γ s)/4 ds`. -/
+theorem tendsto_edgeX (hS : EdgeGeometry Q S ν γ L) (hφ : IsBoundaryAngle φ γ L τ)
+    (hK : ∀ n, Measurable fun x : ℂ × ℂ => K n x.1 x.2) (h13 : EdgeKernelAsymptotics Q S ν φ K)
+    (h14 : EdgeOffDiagonalBound Q S ν φ K) {E : ℝ} (hE : 0 < E) {δ : ℕ → ℝ} {δ₀ : ℝ}
+    (hδ : Tendsto δ atTop (𝓝 δ₀)) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        edgeX Q ν γ L K n (E * √(Real.log n)) (δ n / √2)) atTop
+      (𝓝 (ENNReal.ofReal (edgeLimit (δ₀ / √2)) *
+        ∫⁻ s in Ico 0 L, ENNReal.ofReal (√(qLap Q (γ s)) / 4))) := by
+  sorry
+
+/-- The constant of the proof of Theorem 1.2 (p. 33), from `edge_constant`. -/
+theorem edgeLimit_div_sqrt_two (δ : ℝ) :
+    1 / π ^ 2 * (1 / 4) * edgeLimit (δ / √2) = edgeProfile δ / (2 * π * √π) := by
+  have h := edge_constant (δ / √2)
+  rw [mul_div_cancel₀ δ (by positivity : (√2 : ℝ) ≠ 0)] at h
+  rw [edgeLimit, mul_div_cancel₀ δ (by positivity : (√2 : ℝ) ≠ 0)]
+  exact h
+
+/-- **Theorem 1.2 (corrected) for an abstract kernel family**, sequential form. -/
+theorem tendsto_kernelVariance_edgeDilation (hS : EdgeGeometry Q S ν γ L)
+    (hφ : IsBoundaryAngle φ γ L τ) (hK : ∀ n, Measurable fun x : ℂ × ℂ => K n x.1 x.2)
+    (h13 : EdgeKernelAsymptotics Q S ν φ K) (h14 : EdgeOffDiagonalBound Q S ν φ K)
+    (hloc : EdgeLocalization Q S ν K) {δ : ℕ → ℝ} {δ₀ : ℝ} (hδ : Tendsto δ atTop (𝓝 δ₀)) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        kernelVariance (K n) (edgeDilation Q S ν n (δ n))) atTop
+      (𝓝 (ENNReal.ofReal (edgeProfile δ₀ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by
+  sorry
+
+/-! ## Theorem 1.2 (corrected) -/
+
+/-- **Theorem 1.2, corrected** (p. 7; NOTEBOOK N-08), conditional on the corrected Lemmas 1.3
+(`h13`) and 1.4 (`h14`) and on the near-edge localization (`hloc`), **uniformly for `δ` in
+compact sets** in the sequential form: if `δ_n → δ₀`, then
+`n^{-1/2} Var N_{A_n(δ_n)} → f(δ₀)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. (Since `f` is continuous, this is
+equivalent to uniform convergence on compact sets of `δ`.) -/
+theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n)))
+    {δ : ℕ → ℝ} {δ₀ : ℝ} (hδ : Tendsto δ atTop (𝓝 δ₀)) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q S ν n (δ n)))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ₀ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by
+  have hK : ∀ n, Measurable fun x : ℂ × ℂ => corrKernel Q n (p n) x.1 x.2 :=
+    fun n => (continuous_corrKernel hQ n (p n)).measurable
+  refine (tendsto_kernelVariance_edgeDilation hS hφ hK h13 h14 hloc hδ).congr fun n => ?_
+  rw [numberVariance_eq_kernelVariance (hp n) (measurableSet_edgeDilation hS n (δ n))]
+
+/-- **Theorem 1.2, corrected** (p. 7; NOTEBOOK N-08), conditional on the corrected Lemmas 1.3
+(`h13`) and 1.4 (`h14`) and on the near-edge localization (`hloc`):
+`n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. -/
+theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (edgeDilation Q S ν n δ))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) :=
+  theorem12_corrected_uniform hQ hS hφ hp h13 h14 hloc tendsto_const_nhds
+
+/-- **Theorem 1.2, corrected**, with the corrected Lemma 1.4 in its literal form (the Szegő kernel
+`𝒮(z, w)` at the points off the boundary, `EdgeSzegoBound`), for a conformal map `φ` that is
+holomorphic on a neighbourhood `V` of `∂S`. -/
+theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {V : Set ℂ} (hV : IsOpen V) (hSV : frontier S ⊆ V)
+    (hφV : DifferentiableOn ℂ φ V) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeSzegoBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (edgeDilation Q S ν n δ))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) :=
+  theorem12_corrected hQ hS hφ hp h13 (edgeOffDiagonalBound_of_szego hS hφ hV hSV hφV h14) hloc δ
+
+end CS
