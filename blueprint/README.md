@@ -128,11 +128,12 @@ checked to elaborate against `Defs.lean` and `GaussEnergy.lean`. Each must appea
 comparator) are marked ★; the others are interfaces between modules.
 
 ```lean
-/-! M01 `Kernel.lean` -/
+/-! M01 `Kernel.lean` (and `Kernel/*.lean`) -/
 -- ★
 theorem isReproducingFamily_corrKernel {Q : ℂ → ℝ} (hQ : Continuous Q) {p : ℕ → ℕ → ℂ[X]}
     (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
-    IsReproducingFamily (fun n => corrKernel Q n (p n))
+    IsReproducingFamily (fun n => corrKernel Q n (p n)) where
+  measurable n
 
 theorem pairEnergy_indicator_eq {K : ℕ → ℂ → ℂ → ℂ} (hK : IsReproducingFamily K) (n : ℕ)
     {A : Set ℂ} (hA : MeasurableSet A) :
@@ -142,7 +143,7 @@ theorem kernelVariance_le_lintegral_diag {K : ℕ → ℂ → ℂ → ℂ} (hK :
     (n : ℕ) (A : Set ℂ) :
     kernelVariance (K n) A ≤ ∫⁻ z in A, ‖K n z z‖ₑ ∂dA
 
-/-! M01b `Determinantal.lean` -/
+/-! M01b `Determinantal.lean` (and `Determinantal/*.lean`) -/
 -- ★
 theorem variance_linearStatistic {Q : ℂ → ℝ} (hQ : Continuous Q) {n : ℕ} {p : ℕ → ℂ[X]}
     (hp : IsOrthonormalPolys Q n p) {f : ℂ → ℝ} (hf : Measurable f) {C : ℝ}
@@ -155,7 +156,7 @@ theorem numberVariance_eq_kernelVariance {Q : ℂ → ℝ} (hQ : Continuous Q) {
     {p : ℕ → ℂ[X]} (hp : IsOrthonormalPolys Q n p) {A : Set ℂ} (hA : MeasurableSet A) :
     numberVariance Q n A = kernelVariance (corrKernel Q n p) A
 
-/-! M02 `BV.lean` -/
+/-! M02 `BV.lean` (and `BV/*.lean`) -/
 theorem weightedVariation_le_lintegral (ω : ℂ → ℝ) {g : ℂ → ℝ} (hg : ContDiff ℝ 1 g)
     (hgc : HasCompactSupport g) :
     weightedVariation ω g ≤ ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal (ω z)
@@ -164,21 +165,8 @@ theorem lintegral_le_weightedVariation {ω : ℂ → ℝ} (hω : Continuous ω) 
     (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g) (hpos : ∀ z ∈ tsupport g, 0 < ω z) :
     ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal (ω z) ≤ weightedVariation ω g
 
-/-! M02b `Perimeter.lean` -/
-theorem (`TauCeti.essentialBoundary_inter_ae_eq_reducedBoundary`).
-
-Stub with the statements pinned in `blueprint/README.md` §4 (proofs `sorry`); the blueprint
-author of this module completes the scaffold.
--/
-
-open MeasureTheory Metric Set Filter
-open scoped ENNReal NNReal Topology Real
-
-namespace CS
-
-/-- **(24)**: for a set `A` of finite perimeter, compactly contained in an open set `V` on which
-the weight `ω ≥ 0` is positive and `C¹`, the weighted perimeter is the integral of `ω` against the
-one-dimensional Hausdorff measure on the measure theoretic boundary. -/
+/-! M02b `Perimeter.lean` (and `Perimeter/*.lean`) -/
+-- ★
 theorem weightedVariation_indicator_eq_lintegral {ω : ℂ → ℝ} (hω0 : ∀ z, 0 ≤ ω z) {V : Set ℂ}
     (hV : IsOpen V) (hω : ContDiffOn ℝ 1 ω V) (hωpos : ∀ z ∈ V, 0 < ω z) {L : Set ℂ}
     (hL : IsCompact L) (hLV : L ⊆ V) {A : Set ℂ} (hA : MeasurableSet A) (hAL : A ⊆ L)
@@ -186,7 +174,7 @@ theorem weightedVariation_indicator_eq_lintegral {ω : ℂ → ℝ} (hω0 : ∀ 
     weightedVariation ω (A.indicator fun _ => 1) =
       ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal (ω z) ∂μH[1]
 
-/-! M03 `Gaussian.lean` -/
+/-! M03 `Gaussian.lean` (and `Gaussian/*.lean`) -/
 theorem gaussEnergy3_le (a : ℂ → ℝ) (n : ℕ) {r : ℝ} (hr : 0 ≤ r) (f : ℂ → ℝ) :
     gaussEnergy3 a n r f ≤ ENNReal.ofReal (r + n * r ^ 3 + 1 / n) * gaussEnergy a n r f
 
@@ -198,7 +186,7 @@ theorem lintegral_abs_clm_mul_exp_dA (ℓ : ℂ →L[ℝ] ℝ) {b : ℝ} (hb : 0
     ∫⁻ h : ℂ, ENNReal.ofReal (|ℓ h| * Real.exp (-(b * ‖h‖ ^ 2))) ∂dA =
       ENNReal.ofReal (‖ℓ‖ / (√π * b ^ (3 / 2 : ℝ)))
 
-/-! M05 `Smooth.lean` -/
+/-! M05 `Smooth.lean` (and `Smooth/*.lean`) -/
 theorem tendsto_gaussEnergy_smooth {a : ℂ → ℝ} {V : Set ℂ} (hV : IsOpen V)
     (ha : ContinuousOn a V) (hapos : ∀ z ∈ V, 0 < a z) {M : ℝ} (hM : 0 < M) {g : ℂ → ℝ}
     (hg : ContDiff ℝ 2 g) (hgc : HasCompactSupport g) (hgV : tsupport g ⊆ V) :
@@ -217,7 +205,7 @@ theorem gaussEnergy_smooth_le {a : ℂ → ℝ} {V : Set ℂ} (hV : IsOpen V)
           (ENNReal.ofReal √n)⁻¹ * gaussEnergy3 a n (M * Real.log n / √n) g ≤
             ENNReal.ofReal (C / √n) * ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z)
 
-/-! M04a `Polarization.lean` -/
+/-! M04a `Polarization.lean` (and `Polarization/*.lean`) -/
 theorem norm_diag_sub_le {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
     (hQ : BulkPotential Q Qc U) (hE : KernelEstimates Q Qc U K) {L : Set ℂ} (hL : IsCompact L)
     (hLU : L ⊆ U) :
@@ -231,7 +219,7 @@ theorem norm_sq_sub_modelKernel_le {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ �
         C * (‖z - w‖ + n * ‖z - w‖ ^ 3 + 1 / n) * modelKernel (qLap Q) n w z
           + C * Real.exp (-(c * n * ‖z - w‖ ^ 2)) + C / n ^ 2
 
-/-! M04 `Reduction.lean` -/
+/-! M04 `Reduction.lean` (and `Reduction/*.lean`) -/
 theorem exists_pairEnergy_gaussEnergy {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
     (hQ : BulkPotential Q Qc U) (hK : IsReproducingFamily K) (hE : KernelEstimates Q Qc U K)
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) :
@@ -244,7 +232,7 @@ theorem exists_pairEnergy_gaussEnergy {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : �
             + ENNReal.ofReal C * gaussEnergy3 (qLap Q) n (M * Real.log n / √n) f
             + ENNReal.ofReal (C / n) * ∫⁻ z, ‖f z‖ₑ
 
-/-! M06 `Bulk.lean` -/
+/-! M06 `Bulk.lean` (and `Bulk/*.lean`) -/
 -- ★
 theorem prop51 {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
     (hQ : BulkPotential Q Qc U) (hK : IsReproducingFamily K) (hE : KernelEstimates Q Qc U K)
@@ -260,9 +248,9 @@ theorem prop51_printed_false {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ
     (hfL : Function.support f ⊆ L) (h0 : weightedVariation (fun z => √(qLap Q z)) f ≠ 0)
     (htop : weightedVariation (fun z => √(qLap Q z)) f ≠ ⊤) :
     ¬ Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * pairEnergy (K n) f) atTop
-      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun z => √(qLap Q z)) f)) :=
-  sorry
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun z => √(qLap Q z)) f))
 
+-- ★
 theorem theorem11 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
     {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
@@ -294,10 +282,10 @@ theorem cor58 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
           + ENNReal.ofReal C *
             (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1)
 
-/-! M07 `Ginibre.lean` -/
+/-! M07 `Ginibre.lean` (and `Ginibre/*.lean`) -/
 -- ★
-theorem ginibre_isOrthonormalPolys (n : ℕ) : IsOrthonormalPolys ginibreQ n (ginibrePoly n) :=
-  sorry
+theorem ginibre_isOrthonormalPolys (n : ℕ) : IsOrthonormalPolys ginibreQ n (ginibrePoly n) where
+  natDegree_eq j hj
 
 theorem corrKernel_ginibre (n : ℕ) (z w : ℂ) :
     corrKernel ginibreQ n (ginibrePoly n) z w =
@@ -310,9 +298,16 @@ theorem norm_corrKernel_ginibre_le (n : ℕ) (z w : ℂ) :
 theorem qLap_ginibreQ (z : ℂ) : qLap ginibreQ z = 1
 
 -- ★
-theorem ginibre_bulkPotential : BulkPotential ginibreQ ginibreQc (ball 0 1)
+theorem ginibre_bulkPotential : BulkPotential ginibreQ ginibreQc (ball 0 1) where
+  contDiff
 
-/-! M07b `GinibreBulk.lean` -/
+-- ★
+theorem ginibre_kernelEstimates :
+    KernelEstimates ginibreQ ginibreQc (ball 0 1)
+      (fun n => corrKernel ginibreQ n (ginibrePoly n)) where
+  firstOrder _ hL hLU
+
+/-! M07b `GinibreBulk.lean` (and `GinibreBulk/*.lean`) -/
 -- ★
 theorem theorem11_ginibre {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ ball 0 1) {A : Set ℂ}
     (hA : MeasurableSet A) (hAL : A ⊆ L) :
@@ -327,7 +322,7 @@ theorem prop51_printed_false_ginibre :
           pairEnergy (corrKernel ginibreQ n (ginibrePoly n)) f) atTop
         (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun _ => 1) f))
 
-/-! M08 `Erfc.lean` -/
+/-! M08 `Erfc.lean` (and `Erfc/*.lean`) -/
 theorem erfc_ofReal (x : ℝ) :
     erfc x = (((2 / √π) * ∫ t in Ioi x, Real.exp (-t ^ 2) : ℝ) : ℂ)
 
@@ -357,7 +352,7 @@ theorem lemma14_integral_not_isBigO :
     ¬ (fun x : ℝ => ∫ t in Ioi (0 : ℝ), t * Real.exp (-2 * (x + t) ^ 2)) =O[atBot]
       (fun x => Real.exp (-2 * x ^ 2))
 
-/-! M09 `EdgeIntegrals.lean` -/
+/-! M09 `EdgeIntegrals.lean` (and `EdgeIntegrals/*.lean`) -/
 -- ★
 theorem integral_exp_mul_norm_erfc_sq (s : ℝ) :
     ∫ θ : ℝ, Real.exp (-θ ^ 2) * ‖erfc ((s + θ * I) / √2)‖ ^ 2 = 2 * √π * (erfc s).re
@@ -383,7 +378,7 @@ theorem edge_constant (δ : ℝ) :
     1 / π ^ 2 * (1 / 4) * (π / √2 * ∫ t in Ioi (√2 * δ), (erfc t * erfc (-t)).re) =
       edgeProfile (√2 * δ) / (2 * π * √π)
 
-/-! M10 `RiemannSum.lean` -/
+/-! M10 `RiemannSum.lean` (and `RiemannSum/*.lean`) -/
 -- ★
 theorem lemma42 {γ : ℝ} (hγ : 0 < γ) :
     ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ a b β : ℝ, -(γ / 2 * Real.log n) ≤ a →
@@ -403,7 +398,7 @@ theorem lemma42_printed_false {γ : ℝ} (hγ : 0 < γ) :
               - ((γ / (2 * √n) * Real.exp (-a ^ 2 - b ^ 2) : ℝ) : ℂ))‖ ≤
           C * (|a| + |b| + |β| + Real.log n) ^ 2 * Real.log n / n
 
-/-! M11 `Printed.lean` -/
+/-! M11 `Printed.lean` (and `Printed/*.lean`) -/
 -- ★
 theorem lemma13_printed_false :
     ¬ ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ w₀ : ℂ, ‖z₀‖ = 1 → ‖w₀‖ = 1 →

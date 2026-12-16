@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Regenerate the Lean block of blueprint/README.md §4 from the project files (pinned names)."""
+import pathlib, re
+root = pathlib.Path(__file__).resolve().parent.parent
+R = root / "CountingStatistics"
+order = [('M01','Kernel'),('M01b','Determinantal'),('M02','BV'),('M02b','Perimeter'),('M03','Gaussian'),
+         ('M05','Smooth'),('M04a','Polarization'),('M04','Reduction'),('M06','Bulk'),('M07','Ginibre'),
+         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed')]
+PINNED = {
+ 'M01': ['isReproducingFamily_corrKernel','pairEnergy_indicator_eq','kernelVariance_le_lintegral_diag'],
+ 'M01b': ['variance_linearStatistic','numberVariance_eq_kernelVariance'],
+ 'M02': ['weightedVariation_le_lintegral','lintegral_le_weightedVariation'],
+ 'M02b': ['weightedVariation_indicator_eq_lintegral'],
+ 'M03': ['gaussEnergy3_le','lintegral_norm_rpow_mul_exp_dA','lintegral_abs_clm_mul_exp_dA'],
+ 'M05': ['tendsto_gaussEnergy_smooth','gaussEnergy_smooth_le'],
+ 'M04a': ['norm_diag_sub_le','norm_sq_sub_modelKernel_le'],
+ 'M04': ['exists_pairEnergy_gaussEnergy'],
+ 'M06': ['prop51','prop51_printed_false','theorem11','theorem11_hausdorff','cor58'],
+ 'M07': ['ginibre_isOrthonormalPolys','corrKernel_ginibre','norm_corrKernel_ginibre_le','qLap_ginibreQ',
+         'ginibre_bulkPotential','ginibre_kernelEstimates'],
+ 'M07b': ['theorem11_ginibre','prop51_printed_false_ginibre'],
+ 'M08': ['erfc_ofReal','re_erfc_mul_I','closedForm26','closedForm26_printed_false','lemma14_integral',
+         'lemma14_integral_not_isBigO'],
+ 'M09': ['integral_exp_mul_norm_erfc_sq','lemma62','edgeProfile_zero','tendsto_edgeProfile_atBot',
+         'tendsto_edgeProfile_atTop','edge_constant'],
+ 'M10': ['lemma42','lemma42_printed_false'],
+ 'M11': ['lemma13_printed_false','lemma14_printed_false','lemma63_integral','theorem12_printed_false'],
+}
+MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVariance_eq_kernelVariance',
+ 'weightedVariation_indicator_eq_lintegral','prop51','prop51_printed_false','theorem11',
+ 'theorem11_hausdorff','cor58','ginibre_isOrthonormalPolys','ginibre_bulkPotential',
+ 'ginibre_kernelEstimates','theorem11_ginibre','prop51_printed_false_ginibre','closedForm26',
+ 'closedForm26_printed_false','lemma14_integral','lemma14_integral_not_isBigO',
+ 'integral_exp_mul_norm_erfc_sq','lemma62','edgeProfile_zero','tendsto_edgeProfile_atBot',
+ 'tendsto_edgeProfile_atTop','edge_constant','lemma42','lemma42_printed_false','lemma13_printed_false',
+ 'lemma14_printed_false','lemma63_integral','theorem12_printed_false'}
+files = {p: p.read_text() for p in sorted(R.rglob("*.lean"))}
+out = ["```lean"]
+missing = []
+for tag, name in order:
+    out.append(f"/-! {tag} `{name}.lean` (and `{name}/*.lean`) -/")
+    for nm in PINNED[tag]:
+        hits = [m.group(0) for t in files.values()
+                for m in re.finditer(r"^theorem " + re.escape(nm) + r"\b.*?(?= :=)", t, re.M | re.S)]
+        if len(hits) != 1:
+            missing.append(f"{nm}: {len(hits)}"); continue
+        if nm in MAIN: out.append("-- ★")
+        out.append(hits[0] + "\n")
+out.append("```")
+if missing: raise SystemExit("not found exactly once: " + ", ".join(missing))
+r = root / "blueprint" / "README.md"; t = r.read_text()
+i = t.index("```lean", t.index("## 4. Pinned statements")); j = t.index("\n```\n", i + 7) + 5
+r.write_text(t[:i] + "\n".join(out) + "\n" + t[j:])
+print("README §4 regenerated:", sum(len(v) for v in PINNED.values()), "statements")
