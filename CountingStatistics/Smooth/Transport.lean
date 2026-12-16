@@ -97,7 +97,22 @@ theorem lintegral_enorm_fderiv_congr {g : ℂ → ℝ} {a a' : ℂ → ℝ} (h :
 `tsupport g`. -/
 theorem lintegral_enorm_fderiv_mul_sqrt_lt_top {g : ℂ → ℝ} (hg : ContDiff ℝ 1 g)
     (hgc : HasCompactSupport g) {a : ℂ → ℝ} {a₁ : ℝ} (ha : ∀ z ∈ tsupport g, a z ≤ a₁) :
-    ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z) < ∞ := sorry
+    ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z) < ∞ := by
+  obtain ⟨C, hC⟩ := (hgc.fderiv ℝ).exists_bound_of_continuous (hg.continuous_fderiv one_ne_zero)
+  calc ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z)
+      ≤ ∫⁻ z, (tsupport g).indicator (fun _ => ENNReal.ofReal (C * √a₁)) z := by
+        refine lintegral_mono fun z => ?_
+        by_cases hz : z ∈ tsupport g
+        · rw [indicator_of_mem hz, ← ofReal_norm, ← ENNReal.ofReal_mul (norm_nonneg _)]
+          refine ENNReal.ofReal_le_ofReal ?_
+          exact mul_le_mul (hC z) (Real.sqrt_le_sqrt (ha z hz)) (Real.sqrt_nonneg _)
+            ((norm_nonneg _).trans (hC z))
+        · rw [fderiv_of_notMem_tsupport ℝ hz, ← ofReal_norm, norm_zero, ENNReal.ofReal_zero,
+            zero_mul]
+          exact zero_le
+    _ < ∞ := by
+        rw [lintegral_indicator_const (isClosed_tsupport g).measurableSet]
+        exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hgc.isCompact.measure_lt_top
 
 /-- Fundamental theorem of calculus along a segment:
 `|g(w+h) - g(w)| ≤ ∫_0^1 |Dg(w + th) h| dt`. -/

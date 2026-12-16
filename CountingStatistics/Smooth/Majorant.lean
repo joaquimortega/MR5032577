@@ -109,13 +109,113 @@ theorem majKernel_lip_le_uniform {a₀ x K r : ℝ} (ha₀ : 0 < a₀) (hx : a�
   unfold majKernel
   gcongr
 
+/-- Pointwise bound for `|ℓ h| majKernel` on `|h| < r` (Lipschitz case). -/
+theorem abs_mul_majKernel_lip_le (ℓ : ℂ →L[ℝ] ℝ) {a₀ x K r : ℝ} (ha₀ : 0 < a₀) (hx : a₀ ≤ x)
+    (hK : 0 ≤ K) (hr1 : r ≤ 1) (hKr : K * r ≤ a₀ / 2) (n : ℕ) {h : ℂ} (hh : ‖h‖ < r) :
+    |ℓ h| * majKernel a₀ x (K * ‖h‖) n h ≤
+      (n : ℝ) ^ 2 * x ^ 2 * (|ℓ h| * Real.exp (-((n : ℝ) * x * ‖h‖ ^ 2))) +
+      ‖ℓ‖ * (n : ℝ) ^ 3 * x ^ 2 * K * (‖h‖ ^ 4 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) +
+      ‖ℓ‖ * (n : ℝ) ^ 2 * x ^ 2 * (2 * (K / a₀) + (K / a₀) ^ 2) *
+        (‖h‖ ^ 2 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) := by
+  have hm := majKernel_lip_le ha₀ hx hK hr1 hKr n hh
+  have hl : |ℓ h| ≤ ‖ℓ‖ * ‖h‖ := by simpa [Real.norm_eq_abs] using ℓ.le_opNorm h
+  have h0 : 0 ≤ |ℓ h| := abs_nonneg _
+  have : 0 ≤ ‖h‖ := norm_nonneg h
+  have : 0 ≤ K / a₀ := by positivity
+  have := Real.exp_pos (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))
+  have : 0 ≤ x := ha₀.le.trans hx
+  calc |ℓ h| * majKernel a₀ x (K * ‖h‖) n h
+      ≤ |ℓ h| * ((n : ℝ) ^ 2 * x ^ 2 * Real.exp (-((n : ℝ) * x * ‖h‖ ^ 2)) +
+        (n : ℝ) ^ 2 * x ^ 2 * ((n : ℝ) * K * ‖h‖ ^ 3 + (2 * (K / a₀) + (K / a₀) ^ 2) * ‖h‖) *
+          Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) := mul_le_mul_of_nonneg_left hm h0
+    _ ≤ (n : ℝ) ^ 2 * x ^ 2 * (|ℓ h| * Real.exp (-((n : ℝ) * x * ‖h‖ ^ 2))) +
+        (‖ℓ‖ * ‖h‖) * ((n : ℝ) ^ 2 * x ^ 2 * ((n : ℝ) * K * ‖h‖ ^ 3 +
+          (2 * (K / a₀) + (K / a₀) ^ 2) * ‖h‖) * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) := by
+        rw [mul_add, ← mul_assoc, mul_comm (|ℓ h|), mul_assoc]
+        gcongr
+    _ = _ := by ring
+
 /-- Lipschitz case, weight `1`: for `x ≥ a₀ > 0`, `K ≥ 0`, `r ≤ 1`, `K r ≤ a₀/2`,
 `∫_{|h|<r} |ℓ(h)| majKernel a₀ x (K|h|) n h dA(h) ≤ ‖ℓ‖ √(nx)/√π + ‖ℓ‖ (24 K/a₀ + 4 (K/a₀)²)`. -/
 theorem lintegral_ball_majKernel_lip_le (ℓ : ℂ →L[ℝ] ℝ) {a₀ x K r : ℝ} (ha₀ : 0 < a₀)
     (hx : a₀ ≤ x) (hK : 0 ≤ K) (hr1 : r ≤ 1) (hKr : K * r ≤ a₀ / 2) (n : ℕ) :
     ∫⁻ h in ball (0 : ℂ) r, ‖ℓ h‖ₑ * ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h) ∂dA ≤
       ENNReal.ofReal (‖ℓ‖ * √(n * x) / √π) +
-        ENNReal.ofReal (‖ℓ‖ * (24 * (K / a₀) + 4 * (K / a₀) ^ 2)) := sorry
+        ENNReal.ofReal (‖ℓ‖ * (24 * (K / a₀) + 4 * (K / a₀) ^ 2)) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [majKernel]
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.2 hn
+  have hx0 : 0 < x := ha₀.trans_le hx
+  have hb : 0 < (n : ℝ) * x := mul_pos hn' hx0
+  have hb2 : 0 < (n : ℝ) * x / 2 := half_pos hb
+  have : 0 ≤ K / a₀ := by positivity
+  set C₁ := 2 * (K / a₀) + (K / a₀) ^ 2 with hC₁
+  have : 0 ≤ C₁ := by positivity
+  have hpt : ∀ h ∈ ball (0 : ℂ) r,
+      ‖ℓ h‖ₑ * ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h) ≤
+        ENNReal.ofReal ((n : ℝ) ^ 2 * x ^ 2) *
+            ENNReal.ofReal (|ℓ h| * Real.exp (-((n : ℝ) * x * ‖h‖ ^ 2))) +
+          ENNReal.ofReal (‖ℓ‖ * (n : ℝ) ^ 3 * x ^ 2 * K) *
+            ENNReal.ofReal (‖h‖ ^ 4 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) +
+          ENNReal.ofReal (‖ℓ‖ * (n : ℝ) ^ 2 * x ^ 2 * C₁) *
+            ENNReal.ofReal (‖h‖ ^ 2 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) := by
+    intro h hh
+    have hh' : ‖h‖ < r := by simpa using hh
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (abs_nonneg _),
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
+      ← ENNReal.ofReal_add (by positivity) (by positivity)]
+    exact ENNReal.ofReal_le_ofReal (abs_mul_majKernel_lip_le ℓ ha₀ hx hK hr1 hKr n hh')
+  refine (setLIntegral_mono' measurableSet_ball hpt).trans
+    ((setLIntegral_le_lintegral _ _).trans ?_)
+  rw [lintegral_add_left (by fun_prop), lintegral_add_left (by fun_prop),
+    lintegral_const_mul _ (by fun_prop), lintegral_const_mul _ (by fun_prop),
+    lintegral_const_mul _ (by fun_prop), lintegral_abs_clm_mul_exp_dA ℓ hb,
+    lintegral_norm_pow_four_mul_exp_dA hb2, lintegral_norm_sq_mul_exp_dA hb2,
+    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_mul (by positivity), add_assoc,
+    ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  have : 0 < √((n : ℝ) * x) := Real.sqrt_pos.2 hb
+  have h32 : ((n : ℝ) * x) ^ (3 / 2 : ℝ) = (n : ℝ) * x * √((n : ℝ) * x) := by
+    rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hb, Real.rpow_one,
+      ← Real.sqrt_eq_rpow]
+  gcongr
+  · apply le_of_eq
+    rw [h32]
+    have : 0 < √π := Real.sqrt_pos.2 Real.pi_pos
+    field_simp
+    rw [Real.sq_sqrt hb.le]; ring
+  · have : ‖ℓ‖ * (n : ℝ) ^ 3 * x ^ 2 * K * (2 / ((n : ℝ) * x / 2) ^ 3) = 16 * ‖ℓ‖ * K / x := by
+      field_simp; ring
+    have h2 : ‖ℓ‖ * (n : ℝ) ^ 2 * x ^ 2 * C₁ * (1 / ((n : ℝ) * x / 2) ^ 2) = 4 * ‖ℓ‖ * C₁ := by
+      field_simp; ring
+    rw [this, h2, hC₁]
+    have h3 : K / x ≤ K / a₀ := div_le_div_of_nonneg_left hK ha₀ hx
+    have hl := norm_nonneg ℓ
+    rw [show 16 * ‖ℓ‖ * K / x = 16 * (‖ℓ‖ * (K / x)) by ring]
+    nlinarith [mul_le_mul_of_nonneg_left h3 hl]
+
+
+/-- Pointwise bound for the weighted majorant `|ℓ h| (|h| + n|h|³) majKernel` on `|h| < r`. -/
+theorem abs_mul_weight_majKernel_lip_le (ℓ : ℂ →L[ℝ] ℝ) {a₀ x K r : ℝ} (ha₀ : 0 < a₀)
+    (hx : a₀ ≤ x) (hK : 0 ≤ K) (hr1 : r ≤ 1) (hKr : K * r ≤ a₀ / 2) (n : ℕ) {h : ℂ}
+    (hh : ‖h‖ < r) :
+    |ℓ h| * ((‖h‖ + n * ‖h‖ ^ 3) * majKernel a₀ x (K * ‖h‖) n h) ≤
+      ‖ℓ‖ * (1 + K / a₀) ^ 2 * (n : ℝ) ^ 2 * x ^ 2 *
+          (‖h‖ ^ 2 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) +
+        ‖ℓ‖ * (1 + K / a₀) ^ 2 * (n : ℝ) ^ 3 * x ^ 2 *
+          (‖h‖ ^ 4 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) := by
+  have hm := majKernel_lip_le_uniform ha₀ hx hK hr1 hKr n hh
+  have hl : |ℓ h| ≤ ‖ℓ‖ * ‖h‖ := by simpa [Real.norm_eq_abs] using ℓ.le_opNorm h
+  have : 0 ≤ |ℓ h| := abs_nonneg _
+  have : 0 ≤ ‖h‖ := norm_nonneg h
+  have : 0 ≤ (‖h‖ + n * ‖h‖ ^ 3) := by positivity
+  have := majKernel_nonneg ha₀ (mul_nonneg hK (norm_nonneg h)) x n h
+  calc |ℓ h| * ((‖h‖ + n * ‖h‖ ^ 3) * majKernel a₀ x (K * ‖h‖) n h)
+      ≤ (‖ℓ‖ * ‖h‖) * ((‖h‖ + n * ‖h‖ ^ 3) * ((1 + K / a₀) ^ 2 *
+          ((n : ℝ) ^ 2 * x ^ 2 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))))) := by
+        gcongr
+    _ = _ := by ring
 
 /-- Lipschitz case, weight `|h| + n|h|³` (the relative error of (21), NOTEBOOK N-12):
 `∫_{|h|<r} |ℓ(h)| (|h| + n|h|³) majKernel a₀ x (K|h|) n h dA(h) ≤
@@ -124,7 +224,44 @@ theorem lintegral_ball_majKernel_lip_weight_le (ℓ : ℂ →L[ℝ] ℝ) {a₀ x
     (hx : a₀ ≤ x) (hK : 0 ≤ K) (hr1 : r ≤ 1) (hKr : K * r ≤ a₀ / 2) (n : ℕ) :
     ∫⁻ h in ball (0 : ℂ) r, ‖ℓ h‖ₑ * (ENNReal.ofReal (‖h‖ + n * ‖h‖ ^ 3) *
         ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h)) ∂dA ≤
-      ENNReal.ofReal (‖ℓ‖ * ((1 + K / a₀) ^ 2 * (4 + 16 / a₀))) := sorry
+      ENNReal.ofReal (‖ℓ‖ * ((1 + K / a₀) ^ 2 * (4 + 16 / a₀))) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [majKernel]
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.2 hn
+  have hx0 : 0 < x := ha₀.trans_le hx
+  have hb : 0 < (n : ℝ) * x := mul_pos hn' hx0
+  have hb2 : 0 < (n : ℝ) * x / 2 := half_pos hb
+  have : 0 ≤ K / a₀ := by positivity
+  have hpt : ∀ h ∈ ball (0 : ℂ) r,
+      ‖ℓ h‖ₑ * (ENNReal.ofReal (‖h‖ + n * ‖h‖ ^ 3) *
+        ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h)) ≤
+        ENNReal.ofReal (‖ℓ‖ * (1 + K / a₀) ^ 2 * (n : ℝ) ^ 2 * x ^ 2) *
+            ENNReal.ofReal (‖h‖ ^ 2 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) +
+          ENNReal.ofReal (‖ℓ‖ * (1 + K / a₀) ^ 2 * (n : ℝ) ^ 3 * x ^ 2) *
+            ENNReal.ofReal (‖h‖ ^ 4 * Real.exp (-((n : ℝ) * x / 2 * ‖h‖ ^ 2))) := by
+    intro h hh
+    have hh' : ‖h‖ < r := by simpa using hh
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (abs_nonneg _),
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_add (by positivity) (by positivity)]
+    exact ENNReal.ofReal_le_ofReal (abs_mul_weight_majKernel_lip_le ℓ ha₀ hx hK hr1 hKr n hh')
+  refine (setLIntegral_mono' measurableSet_ball hpt).trans
+    ((setLIntegral_le_lintegral _ _).trans ?_)
+  rw [lintegral_add_left (by fun_prop), lintegral_const_mul _ (by fun_prop),
+    lintegral_const_mul _ (by fun_prop), lintegral_norm_pow_four_mul_exp_dA hb2,
+    lintegral_norm_sq_mul_exp_dA hb2, ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have e1 : ‖ℓ‖ * (1 + K / a₀) ^ 2 * (n : ℝ) ^ 2 * x ^ 2 * (1 / ((n : ℝ) * x / 2) ^ 2) =
+      ‖ℓ‖ * (1 + K / a₀) ^ 2 * 4 := by field_simp; ring
+  have e2 : ‖ℓ‖ * (1 + K / a₀) ^ 2 * (n : ℝ) ^ 3 * x ^ 2 * (2 / ((n : ℝ) * x / 2) ^ 3) =
+      ‖ℓ‖ * (1 + K / a₀) ^ 2 * (16 / x) := by field_simp; ring
+  rw [e1, e2]
+  have h3 : 16 / x ≤ 16 / a₀ := div_le_div_of_nonneg_left (by norm_num) ha₀ hx
+  have : 0 ≤ ‖ℓ‖ * (1 + K / a₀) ^ 2 := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left h3 this]
 
 /-- The real inequality behind `lintegral_majKernel_const_le`: for `x ≥ a₀ > 0`,
 `0 ≤ ε ≤ a₀/2`, `n > 0`: `(1 + ε/a₀)² n²x² / (n(x - ε))^{3/2} ≤ (1 + 2ε/a₀)⁴ √(nx)`
@@ -201,6 +338,19 @@ theorem lintegral_majKernel_const_le (ℓ : ℂ →L[ℝ] ℝ) {a₀ x ε : ℝ}
     _ ≤ (1 + 2 * ε / a₀) ^ 4 * √((n : ℝ) * x) * (‖ℓ‖ / √π) := by gcongr
     _ = _ := by ring
 
+/-- `ofReal (‖ℓ‖ √x κ) = ‖ℓ‖ₑ * ofReal √x * ofReal κ`. -/
+theorem ofReal_norm_mul_sqrt_mul (ℓ : ℂ →L[ℝ] ℝ) (x κ : ℝ) :
+    ENNReal.ofReal (‖ℓ‖ * √x * κ) = ‖ℓ‖ₑ * ENNReal.ofReal √x * ENNReal.ofReal κ := by
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm]
+
+/-- `C ≤ √x · (C/√a₀)` for `x ≥ a₀ > 0`, `C ≥ 0`. -/
+theorem le_sqrt_mul_div {a₀ x C : ℝ} (ha₀ : 0 < a₀) (hx : a₀ ≤ x) (hC : 0 ≤ C) :
+    C ≤ √x * (C / √a₀) := by
+  have : 0 < √a₀ := Real.sqrt_pos.2 ha₀
+  calc C = C / √a₀ * √a₀ := by field_simp
+    _ ≤ C / √a₀ * √x := by gcongr
+    _ = _ := by ring
+
 /-- Per-point form of `lintegral_ball_majKernel_lip_le` (Lemma 5.6):
 `∫_{|h|<r} |ℓ(h)| majKernel a₀ x (K|h|) n h dA(h) ≤ ‖ℓ‖ √x (√n/√π + C_L/√a₀)`,
 `C_L = 24 K/a₀ + 4 (K/a₀)²`. -/
@@ -208,7 +358,18 @@ theorem lintegral_ball_majKernel_lip_le_sqrt (ℓ : ℂ →L[ℝ] ℝ) {a₀ x K
     (hx : a₀ ≤ x) (hK : 0 ≤ K) (hr1 : r ≤ 1) (hKr : K * r ≤ a₀ / 2) (n : ℕ) :
     ∫⁻ h in ball (0 : ℂ) r, ‖ℓ h‖ₑ * ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h) ∂dA ≤
       ‖ℓ‖ₑ * ENNReal.ofReal √x *
-        ENNReal.ofReal (√n / √π + (24 * (K / a₀) + 4 * (K / a₀) ^ 2) / √a₀) := sorry
+        ENNReal.ofReal (√n / √π + (24 * (K / a₀) + 4 * (K / a₀) ^ 2) / √a₀) := by
+  refine (lintegral_ball_majKernel_lip_le ℓ ha₀ hx hK hr1 hKr n).trans ?_
+  have : 0 ≤ K / a₀ := by positivity
+  have hCL : 0 ≤ 24 * (K / a₀) + 4 * (K / a₀) ^ 2 := by positivity
+  have : 0 ≤ √n / √π + (24 * (K / a₀) + 4 * (K / a₀) ^ 2) / √a₀ := by positivity
+  rw [← ofReal_norm_mul_sqrt_mul ℓ x, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h1 : ‖ℓ‖ * √(n * x) / √π = ‖ℓ‖ * √x * (√n / √π) := by
+    rw [Real.sqrt_mul (Nat.cast_nonneg n)]; ring
+  have h2 := mul_le_mul_of_nonneg_left (le_sqrt_mul_div ha₀ hx hCL) (norm_nonneg ℓ)
+  rw [h1]
+  nlinarith [h2]
 
 /-- Per-point bound for the weight `|h| + n|h|³ + 1/n` of `gaussEnergy3` (Lemma 5.6):
 `≤ ‖ℓ‖ √x (A₃ + (1/n)(√n/√π + C_L/√a₀))`, `A₃ = (1 + K/a₀)² (4 + 16/a₀)/√a₀`. -/
@@ -218,12 +379,58 @@ theorem lintegral_ball_majKernel_lip_weight3_le_sqrt (ℓ : ℂ →L[ℝ] ℝ) {
         ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h)) ∂dA ≤
       ‖ℓ‖ₑ * ENNReal.ofReal √x *
         ENNReal.ofReal ((1 + K / a₀) ^ 2 * (4 + 16 / a₀) / √a₀ +
-          1 / n * (√n / √π + (24 * (K / a₀) + 4 * (K / a₀) ^ 2) / √a₀)) := sorry
+          1 / n * (√n / √π + (24 * (K / a₀) + 4 * (K / a₀) ^ 2) / √a₀)) := by
+  have : 0 ≤ K / a₀ := by positivity
+  have : 0 < √a₀ := Real.sqrt_pos.2 ha₀
+  have : 0 < x := ha₀.trans_le hx
+  have hA : 0 ≤ (1 + K / a₀) ^ 2 * (4 + 16 / a₀) / √a₀ := by positivity
+  have hsplit : ∀ h : ℂ, ‖ℓ h‖ₑ * (ENNReal.ofReal (‖h‖ + n * ‖h‖ ^ 3 + 1 / n) *
+        ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h)) =
+      ‖ℓ h‖ₑ * (ENNReal.ofReal (‖h‖ + n * ‖h‖ ^ 3) *
+        ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h)) +
+      ENNReal.ofReal (1 / n) * (‖ℓ h‖ₑ * ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h)) := by
+    intro h
+    rw [ENNReal.ofReal_add (by positivity) (by positivity)]
+    ring
+  simp_rw [hsplit]
+  have hm1 : Measurable fun h : ℂ => ‖ℓ h‖ₑ * (ENNReal.ofReal (‖h‖ + n * ‖h‖ ^ 3) *
+        ENNReal.ofReal (majKernel a₀ x (K * ‖h‖) n h)) := by
+    unfold majKernel; fun_prop
+  rw [lintegral_add_left hm1, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  have hw := lintegral_ball_majKernel_lip_weight_le ℓ ha₀ hx hK hr1 hKr n
+  have hl := lintegral_ball_majKernel_lip_le_sqrt ℓ ha₀ hx hK hr1 hKr n
+  have hP : 0 ≤ (1 + K / a₀) ^ 2 * (4 + 16 / a₀) := by positivity
+  have ha : ENNReal.ofReal (‖ℓ‖ * ((1 + K / a₀) ^ 2 * (4 + 16 / a₀))) ≤
+      ‖ℓ‖ₑ * ENNReal.ofReal √x * ENNReal.ofReal ((1 + K / a₀) ^ 2 * (4 + 16 / a₀) / √a₀) := by
+    rw [← ofReal_norm_mul_sqrt_mul]
+    refine ENNReal.ofReal_le_ofReal ?_
+    calc ‖ℓ‖ * ((1 + K / a₀) ^ 2 * (4 + 16 / a₀))
+        ≤ ‖ℓ‖ * (√x * ((1 + K / a₀) ^ 2 * (4 + 16 / a₀) / √a₀)) :=
+          mul_le_mul_of_nonneg_left (le_sqrt_mul_div ha₀ hx hP) (norm_nonneg _)
+      _ = _ := by ring
+  have hb : ENNReal.ofReal (1 / n) * (‖ℓ‖ₑ * ENNReal.ofReal √x * ENNReal.ofReal
+          (√n / √π + (24 * (K / a₀) + 4 * (K / a₀) ^ 2) / √a₀)) =
+      ‖ℓ‖ₑ * ENNReal.ofReal √x * ENNReal.ofReal (1 / n * (√n / √π +
+          (24 * (K / a₀) + 4 * (K / a₀) ^ 2) / √a₀)) := by
+    rw [ENNReal.ofReal_mul (by positivity)]; ring
+  calc _ ≤ ENNReal.ofReal (‖ℓ‖ * ((1 + K / a₀) ^ 2 * (4 + 16 / a₀))) +
+        ENNReal.ofReal (1 / n) * (‖ℓ‖ₑ * ENNReal.ofReal √x * ENNReal.ofReal
+          (√n / √π + (24 * (K / a₀) + 4 * (K / a₀) ^ 2) / √a₀)) := add_le_add hw (by gcongr)
+    _ ≤ _ := by
+        rw [hb]
+        refine (add_le_add_left ha _).trans (le_of_eq ?_)
+        rw [← mul_add, ← ENNReal.ofReal_add hA (by positivity)]
 
 /-- Per-point form of `lintegral_majKernel_const_le` on a disc (Lemma 5.4, upper bound). -/
 theorem setLIntegral_ball_majKernel_const_le_sqrt (ℓ : ℂ →L[ℝ] ℝ) {a₀ x ε : ℝ} (ha₀ : 0 < a₀)
     (hx : a₀ ≤ x) (hε : 0 ≤ ε) (hε' : ε ≤ a₀ / 2) (n : ℕ) (r : ℝ) :
     ∫⁻ h in ball (0 : ℂ) r, ‖ℓ h‖ₑ * ENNReal.ofReal (majKernel a₀ x ε n h) ∂dA ≤
-      ‖ℓ‖ₑ * ENNReal.ofReal √x * ENNReal.ofReal ((1 + 2 * ε / a₀) ^ 4 * (√n / √π)) := sorry
+      ‖ℓ‖ₑ * ENNReal.ofReal √x * ENNReal.ofReal ((1 + 2 * ε / a₀) ^ 4 * (√n / √π)) := by
+  refine (setLIntegral_le_lintegral _ _).trans
+    ((lintegral_majKernel_const_le ℓ ha₀ hx hε hε' n).trans ?_)
+  rw [← ofReal_norm_mul_sqrt_mul ℓ x]
+  refine le_of_eq (congrArg ENNReal.ofReal ?_)
+  rw [Real.sqrt_mul (Nat.cast_nonneg n)]
+  ring
 
 end CS

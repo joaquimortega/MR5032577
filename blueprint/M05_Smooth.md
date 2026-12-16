@@ -728,3 +728,15 @@ New (proposed):
 - F8: §2.2 needs `C ≥ 0` (take `max C 0`).
 - The finiteness `gaussEnergy (qLap Q) n r f < ⊤` for `f ∈ L¹` (F4) is `gaussEnergy_lt_top` in
   `Bulk/Energy.lean` (M06); rv3 also compiled a version (`LtTop.lean` in the scratchpad).
+
+## Implementation notes
+
+- All 11 `sorry`s of `Transport.lean`, `Majorant.lean`, `Smooth.lean` are proved following §2.2–§2.7.
+- New helpers: `abs_mul_majKernel_lip_le`, `abs_mul_weight_majKernel_lip_le`,
+  `ofReal_norm_mul_sqrt_mul`, `le_sqrt_mul_div` (`Majorant.lean`);
+  `lintegral_lintegral_ball_le`, `inv_mul_ofReal_mul_inv_mul`,
+  `ofReal_le_setLIntegral_ball_modelKernel`, `lintegral_norm_sq_mul_modelKernel_dA`,
+  `tendsto_error_term`, `eventually_le_one_add_pow` (`Smooth.lean`).
+- `gaussEnergy3_le_lip`: the constant `C₃` is reached more simply than in §2.5, from `1/n ≤ 1`
+  and `√n/n ≤ 1` (no comparison with `√n`).
+- `gaussEnergy_smooth_le`: `C = max C₁ C₃`; no use of `hM` (it is not a hypothesis any more).

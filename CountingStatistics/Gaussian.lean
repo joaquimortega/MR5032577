@@ -81,7 +81,16 @@ theorem setLIntegral_ball_eq (F : ℂ → ℝ≥0∞) (w : ℂ) (r : ℝ) :
 /-- `w ↦ ∫_{B(w,r)} F(w, z) dA(z)` is measurable for jointly measurable `F`. -/
 theorem measurable_setLIntegral_ball {F : ℂ → ℂ → ℝ≥0∞}
     (hF : Measurable (Function.uncurry F)) (r : ℝ) :
-    Measurable fun w => ∫⁻ z in ball w r, F w z ∂dA := sorry
+    Measurable fun w => ∫⁻ z in ball w r, F w z ∂dA := by
+  have hS : MeasurableSet {p : ℂ × ℂ | dist p.2 p.1 < r} :=
+    measurableSet_lt (measurable_snd.dist measurable_fst) measurable_const
+  have : (fun w => ∫⁻ z in ball w r, F w z ∂dA) = fun w => ∫⁻ z,
+      {p : ℂ × ℂ | dist p.2 p.1 < r}.indicator (Function.uncurry F) (w, z) ∂dA := by
+    funext w
+    rw [← lintegral_indicator measurableSet_ball]
+    congr 1
+  rw [this]
+  exact (hF.indicator hS).lintegral_prod_right'
 
 /-- `r_n = M log n / √n → 0`. -/
 theorem tendsto_radius (M : ℝ) :
@@ -340,14 +349,57 @@ theorem continuous_modelKernel (a : ℂ → ℝ) (n : ℕ) (w : ℂ) :
 
 /-- Mass of the model kernel: `∫ n² a(w)² e^{-n a(w)|z-w|²} dA(z) = n a(w)`. -/
 theorem lintegral_modelKernel_dA {a : ℂ → ℝ} (n : ℕ) {w : ℂ} (hw : 0 < a w) :
-    ∫⁻ z, ENNReal.ofReal (modelKernel a n w z) ∂dA = ENNReal.ofReal (n * a w) := sorry
+    ∫⁻ z, ENNReal.ofReal (modelKernel a n w z) ∂dA = ENNReal.ofReal (n * a w) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [modelKernel]
+  have : (0 : ℝ) < n := by exact_mod_cast hn
+  have hb : 0 < (n : ℝ) * a w := by positivity
+  rw [← lintegral_add_left_eq_self (fun z => ENNReal.ofReal (modelKernel a n w z)) w]
+  simp_rw [modelKernel_add]
+  have : ∀ h : ℂ, ENNReal.ofReal ((n : ℝ) ^ 2 * a w ^ 2 * Real.exp (-((n : ℝ) * a w * ‖h‖ ^ 2))) =
+      ENNReal.ofReal ((n : ℝ) ^ 2 * a w ^ 2) *
+        ENNReal.ofReal (Real.exp (-(((n : ℝ) * a w) * ‖h‖ ^ 2))) := fun h => by
+    rw [ENNReal.ofReal_mul (by positivity)]
+  simp_rw [this]
+  rw [lintegral_const_mul _ (by fun_prop), lintegral_exp_dA hb,
+    ← ENNReal.ofReal_mul (by positivity)]
+  congr 1
+  have : (n : ℝ) ≠ 0 := by positivity
+  have : a w ≠ 0 := hw.ne'
+  field_simp
 
 /-- Directional moment of the model kernel:
 `∫ |ℓ(h)| n² a(w)² e^{-n a(w)|h|²} dA(h) = ‖ℓ‖ √(n a(w)) / √π`. -/
 theorem lintegral_enorm_clm_mul_modelKernel_dA (ℓ : ℂ →L[ℝ] ℝ) {a : ℂ → ℝ} (n : ℕ) {w : ℂ}
     (hw : 0 < a w) :
     ∫⁻ h, ‖ℓ h‖ₑ * ENNReal.ofReal (modelKernel a n w (w + h)) ∂dA =
-      ENNReal.ofReal (‖ℓ‖ * √(n * a w) / √π) := sorry
+      ENNReal.ofReal (‖ℓ‖ * √(n * a w) / √π) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [modelKernel]
+  have : (0 : ℝ) < n := by exact_mod_cast hn
+  have hb : 0 < (n : ℝ) * a w := by positivity
+  simp_rw [modelKernel_add, Real.eNorm_eq_ofReal_abs]
+  have : ∀ h : ℂ, ENNReal.ofReal |ℓ h| *
+      ENNReal.ofReal ((n : ℝ) ^ 2 * a w ^ 2 * Real.exp (-((n : ℝ) * a w * ‖h‖ ^ 2))) =
+      ENNReal.ofReal ((n : ℝ) ^ 2 * a w ^ 2) *
+        ENNReal.ofReal (|ℓ h| * Real.exp (-(((n : ℝ) * a w) * ‖h‖ ^ 2))) := fun h => by
+    rw [← ENNReal.ofReal_mul (abs_nonneg _), ← ENNReal.ofReal_mul (by positivity)]
+    congr 1; ring
+  simp_rw [this]
+  rw [lintegral_const_mul _ (by fun_prop), lintegral_abs_clm_mul_exp_dA ℓ hb,
+    ← ENNReal.ofReal_mul (by positivity)]
+  congr 1
+  have h32 : ((n : ℝ) * a w) ^ (3 / 2 : ℝ) = ((n : ℝ) * a w) * √((n : ℝ) * a w) := by
+    rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hb, Real.rpow_one,
+      ← Real.sqrt_eq_rpow]
+  have : 0 < √((n : ℝ) * a w) := Real.sqrt_pos.2 hb
+  have : 0 < √π := Real.sqrt_pos.2 Real.pi_pos
+  have hsq : √((n : ℝ) * a w) ^ 2 = (n : ℝ) * a w := Real.sq_sqrt hb.le
+  rw [h32]
+  have e : (n : ℝ) ^ 2 * a w ^ 2 = ((n : ℝ) * a w) ^ 2 := by ring
+  rw [e]
+  field_simp
+  linear_combination (-‖ℓ‖) * hsq
 
 /-- The majorant `(1 + e/a₀)² n² x² e^{-n (x - e) |h|²}` of the model kernel whose coefficient
 `y` satisfies `|y - x| ≤ e`, `x ≥ a₀ > 0` (proof of Lemma 5.6, p. 25). -/
@@ -463,11 +515,129 @@ theorem gaussEnergy_mono_radius (a : ℂ → ℝ) (n : ℕ) {r r' : ℝ} (hrr' :
 /-- Triangle inequality `G(f) ≤ G(g) + G(f - g)` (only `g` needs to be measurable). -/
 theorem gaussEnergy_le_add {a : ℂ → ℝ} (ha : Measurable a) {g : ℂ → ℝ} (hg : Measurable g)
     (n : ℕ) (r : ℝ) (f : ℂ → ℝ) :
-    gaussEnergy a n r f ≤ gaussEnergy a n r g + gaussEnergy a n r (f - g) := sorry
+    gaussEnergy a n r f ≤ gaussEnergy a n r g + gaussEnergy a n r (f - g) := by
+  unfold gaussEnergy
+  have hpt : ∀ w, ∫⁻ z in ball w r, ‖f z - f w‖ₑ * ENNReal.ofReal (modelKernel a n w z) ∂dA ≤
+      ∫⁻ z in ball w r, ‖g z - g w‖ₑ * ENNReal.ofReal (modelKernel a n w z) ∂dA +
+        ∫⁻ z in ball w r, ‖(f - g) z - (f - g) w‖ₑ * ENNReal.ofReal (modelKernel a n w z) ∂dA := by
+    intro w
+    have hm : Measurable fun z => ‖g z - g w‖ₑ * ENNReal.ofReal (modelKernel a n w z) :=
+      ((hg.sub measurable_const).eNorm).mul
+        (ENNReal.measurable_ofReal.comp (continuous_modelKernel a n w).measurable)
+    rw [← lintegral_add_left hm]
+    refine lintegral_mono fun z => ?_
+    rw [← add_mul]
+    gcongr
+    calc ‖f z - f w‖ₑ = ‖(g z - g w) + ((f - g) z - (f - g) w)‖ₑ := by
+          congr 1; simp only [Pi.sub_apply]; ring
+      _ ≤ _ := eNorm_add_le _ _
+  have hmeas : Measurable fun w => ∫⁻ z in ball w r,
+      ‖g z - g w‖ₑ * ENNReal.ofReal (modelKernel a n w z) ∂dA := by
+    refine measurable_setLIntegral_ball (F := fun w z =>
+      ‖g z - g w‖ₑ * ENNReal.ofReal (modelKernel a n w z)) ?_ r
+    have h1 : Measurable fun p : ℂ × ℂ => ‖g p.2 - g p.1‖ₑ :=
+      ((hg.comp measurable_snd).sub (hg.comp measurable_fst)).eNorm
+    exact h1.mul (ENNReal.measurable_ofReal.comp (measurable_modelKernel ha n))
+  calc _ ≤ _ := lintegral_mono hpt
+    _ = _ := lintegral_add_left hmeas _
+
+/-- The majorant `n² a₁² e^{-n a₀ |u|²}` of the model kernel (for `a₀ ≤ a ≤ a₁`), used in
+`gaussEnergy_le_lintegral`. -/
+private noncomputable def kbar (a₀ a₁ : ℝ) (n : ℕ) (u : ℂ) : ℝ≥0∞ :=
+  ENNReal.ofReal ((n : ℝ) ^ 2 * a₁ ^ 2 * Real.exp (-((n : ℝ) * a₀ * ‖u‖ ^ 2)))
+
+private theorem measurable_kbar (a₀ a₁ : ℝ) (n : ℕ) : Measurable (kbar a₀ a₁ n) := by
+  unfold kbar; fun_prop
+
+private theorem modelKernel_le_kbar {a : ℂ → ℝ} {a₀ a₁ : ℝ} (ha₀ : 0 < a₀)
+    (hbd : ∀ w, a₀ ≤ a w ∧ a w ≤ a₁) (n : ℕ) (w z : ℂ) :
+    ENNReal.ofReal (modelKernel a n w z) ≤ kbar a₀ a₁ n (w - z) := by
+  unfold kbar
+  refine ENNReal.ofReal_le_ofReal ?_
+  obtain ⟨h0, h1⟩ := hbd w
+  have hw : 0 ≤ a w := ha₀.le.trans h0
+  have hsq : a w ^ 2 ≤ a₁ ^ 2 := pow_le_pow_left₀ hw h1 2
+  have hexp : Real.exp (-((n : ℝ) * a w * ‖z - w‖ ^ 2)) ≤
+      Real.exp (-((n : ℝ) * a₀ * ‖w - z‖ ^ 2)) := by
+    apply Real.exp_le_exp.2
+    rw [norm_sub_rev w z]
+    have : (n : ℝ) * a₀ * ‖z - w‖ ^ 2 ≤ (n : ℝ) * a w * ‖z - w‖ ^ 2 := by gcongr
+    linarith
+  unfold modelKernel
+  gcongr
 
 /-- Finiteness: `G(f) ≤ n (a₁ + a₁²/a₀) ‖f‖_{L¹(dA)}` when `a₀ ≤ a ≤ a₁`. -/
 theorem gaussEnergy_le_lintegral {a : ℂ → ℝ} {a₀ a₁ : ℝ} (ha₀ : 0 < a₀)
     (hbd : ∀ w, a₀ ≤ a w ∧ a w ≤ a₁) {f : ℂ → ℝ} (hf : AEMeasurable f dA) (n : ℕ) (r : ℝ) :
-    gaussEnergy a n r f ≤ ENNReal.ofReal (n * (a₁ + a₁ ^ 2 / a₀)) * ∫⁻ w, ‖f w‖ₑ ∂dA := sorry
+    gaussEnergy a n r f ≤ ENNReal.ofReal (n * (a₁ + a₁ ^ 2 / a₀)) * ∫⁻ w, ‖f w‖ₑ ∂dA := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [gaussEnergy, modelKernel]
+  have : (0 : ℝ) < n := by exact_mod_cast hn
+  have : 0 < a₁ := ha₀.trans_le ((hbd 0).1.trans (hbd 0).2)
+  have hf' : AEMeasurable (fun w => ‖f w‖ₑ) dA := hf.eNorm
+  have hker : ∀ w, Measurable fun z => ENNReal.ofReal (modelKernel a n w z) := fun w =>
+    ENNReal.measurable_ofReal.comp (continuous_modelKernel a n w).measurable
+  -- step 1 and 2
+  have hin : ∀ w, ∫⁻ z in ball w r, ‖f z - f w‖ₑ * ENNReal.ofReal (modelKernel a n w z) ∂dA ≤
+      ∫⁻ z, ‖f z‖ₑ * kbar a₀ a₁ n (w - z) ∂dA + ‖f w‖ₑ * ENNReal.ofReal (n * a₁) := by
+    intro w
+    calc ∫⁻ z in ball w r, ‖f z - f w‖ₑ * ENNReal.ofReal (modelKernel a n w z) ∂dA
+        ≤ ∫⁻ z, ‖f z - f w‖ₑ * ENNReal.ofReal (modelKernel a n w z) ∂dA :=
+          setLIntegral_le_lintegral _ _
+      _ ≤ ∫⁻ z, (‖f z‖ₑ * kbar a₀ a₁ n (w - z) +
+            ‖f w‖ₑ * ENNReal.ofReal (modelKernel a n w z)) ∂dA := by
+          refine lintegral_mono fun z => ?_
+          calc ‖f z - f w‖ₑ * ENNReal.ofReal (modelKernel a n w z)
+              ≤ (‖f z‖ₑ + ‖f w‖ₑ) * ENNReal.ofReal (modelKernel a n w z) := by
+                gcongr; exact eNorm_sub_le
+            _ = ‖f z‖ₑ * ENNReal.ofReal (modelKernel a n w z) +
+                ‖f w‖ₑ * ENNReal.ofReal (modelKernel a n w z) := add_mul _ _ _
+            _ ≤ _ := by gcongr; exact modelKernel_le_kbar ha₀ hbd n w z
+      _ = ∫⁻ z, ‖f z‖ₑ * kbar a₀ a₁ n (w - z) ∂dA +
+            ‖f w‖ₑ * ∫⁻ z, ENNReal.ofReal (modelKernel a n w z) ∂dA := by
+          rw [lintegral_add_right _ ((hker w).const_mul _), lintegral_const_mul _ (hker w)]
+      _ ≤ _ := by
+          rw [lintegral_modelKernel_dA n (ha₀.trans_le (hbd w).1)]
+          gcongr
+          exact (hbd w).2
+  have hkb : ∫⁻ u, kbar a₀ a₁ n u ∂dA = ENNReal.ofReal ((n : ℝ) * (a₁ ^ 2 / a₀)) := by
+    have hb : 0 < (n : ℝ) * a₀ := by positivity
+    have : ∀ u : ℂ, kbar a₀ a₁ n u = ENNReal.ofReal ((n : ℝ) ^ 2 * a₁ ^ 2) *
+        ENNReal.ofReal (Real.exp (-(((n : ℝ) * a₀) * ‖u‖ ^ 2))) := fun u => by
+      unfold kbar; rw [ENNReal.ofReal_mul (by positivity)]
+    simp_rw [this]
+    rw [lintegral_const_mul _ (by fun_prop), lintegral_exp_dA hb,
+      ← ENNReal.ofReal_mul (by positivity)]
+    congr 1
+    field_simp
+  have hswap : ∫⁻ w, ∫⁻ z, ‖f z‖ₑ * kbar a₀ a₁ n (w - z) ∂dA ∂dA =
+      ENNReal.ofReal ((n : ℝ) * (a₁ ^ 2 / a₀)) * ∫⁻ z, ‖f z‖ₑ ∂dA := by
+    have hae : AEMeasurable (Function.uncurry fun w z : ℂ => ‖f z‖ₑ * kbar a₀ a₁ n (w - z))
+        (dA.prod dA) := by
+      have h1 : AEMeasurable (fun p : ℂ × ℂ => ‖f p.2‖ₑ) (dA.prod dA) := hf'.comp_snd
+      have h2 : Measurable fun p : ℂ × ℂ => kbar a₀ a₁ n (p.1 - p.2) :=
+        (measurable_kbar a₀ a₁ n).comp (measurable_fst.sub measurable_snd)
+      exact h1.mul h2.aemeasurable
+    rw [lintegral_lintegral_swap hae]
+    have : ∀ z, ∫⁻ w, ‖f z‖ₑ * kbar a₀ a₁ n (w - z) ∂dA =
+        ‖f z‖ₑ * ENNReal.ofReal ((n : ℝ) * (a₁ ^ 2 / a₀)) := fun z => by
+      have hm : Measurable fun w : ℂ => kbar a₀ a₁ n (w - z) :=
+        (measurable_kbar a₀ a₁ n).comp (measurable_id.sub_const z)
+      rw [lintegral_const_mul _ hm,
+        lintegral_sub_right_eq_self (fun u => kbar a₀ a₁ n u) z, hkb]
+    simp_rw [this]
+    rw [lintegral_mul_const'' _ hf']
+    ring
+  calc gaussEnergy a n r f
+      ≤ ∫⁻ w, (∫⁻ z, ‖f z‖ₑ * kbar a₀ a₁ n (w - z) ∂dA +
+          ‖f w‖ₑ * ENNReal.ofReal (n * a₁)) ∂dA := lintegral_mono hin
+    _ = ENNReal.ofReal ((n : ℝ) * (a₁ ^ 2 / a₀)) * ∫⁻ z, ‖f z‖ₑ ∂dA +
+          ENNReal.ofReal (n * a₁) * ∫⁻ z, ‖f z‖ₑ ∂dA := by
+        rw [lintegral_add_right' _ (hf'.mul_const _), hswap, lintegral_mul_const'' _ hf']
+        ring
+    _ = _ := by
+        rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 2
+        ring
 
 end CS

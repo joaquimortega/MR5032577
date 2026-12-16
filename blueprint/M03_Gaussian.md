@@ -495,3 +495,11 @@ are already in the consolidated NOTEBOOK and are confirmed here by a Lean proof:
 - F8: §2.2 needs `C ≥ 0` (take `max C 0`).
 - The finiteness `gaussEnergy (qLap Q) n r f < ⊤` for `f ∈ L¹` (F4) is `gaussEnergy_lt_top` in
   `Bulk/Energy.lean` (M06); rv3 also compiled a version (`LtTop.lean` in the scratchpad).
+
+## Implementation notes
+
+- All five `sorry`s are proved as in §2.4–§2.5 and §2.1 (`measurable_setLIntegral_ball`: the
+  M04 proof). `gaussEnergy_le_lintegral` uses three private helpers `kbar`, `measurable_kbar`,
+  `modelKernel_le_kbar` (the majorant `n² a₁² e^{-n a₀ |u|²}`).
+- Lean details: `eNorm_sub_le` takes no explicit arguments; `Real.eNorm_eq_ofReal_abs`,
+  `Measurable.eNorm`; `mul_le_mul_right h a : a * b ≤ a * c` in this Mathlib.
