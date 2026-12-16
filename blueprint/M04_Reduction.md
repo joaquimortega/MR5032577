@@ -814,3 +814,18 @@ the coordinator's choice, recorded in `Defs.lean`.)
   in the proof (`(hK.measurable n).comp …`).
 - F8: `Reduction.lean` does not need `import CountingStatistics.Kernel` (keep it only if a later
   proof uses Kernel's `dA` API).
+
+## Implementation notes
+
+All declarations of `Reduction.lean` are proved; no statement changed, no new helper declarations.
+Deviations from the blueprint:
+- `lintegral_exp_neg_mul_norm_sub_sq` uses `CS.lintegral_exp_dA` (M03) directly (the `k = 0` case).
+- `far_le`, `lintegral_ball_enorm_sub_mul_le`: the joint measurability terms are built from
+  `hf.comp measurable_snd` and `(hK.measurable n).comp measurable_swap` bound to named `have`s;
+  composing `hA.comp (measurable_const.prodMk measurable_id)` against the concrete `fun z => ...`
+  target made `whnf` time out, so the slices `z ↦ ...` are built directly.
+  `simp_rw` with the symmetry `‖K n z w‖ₑ = ‖K n w z‖ₑ` also loops/times out; use `congr 1` +
+  `lintegral_congr` instead.
+- `pairEnergy_congr_ae`: the a.e. statement for `dA` comes from
+  `Measure.smul_absolutelyContinuous.ae_le` after `unfold dA`.
+- Name: the lemma is `eNorm_ne_top` (root namespace), not `ENNReal.eNorm_ne_top`.
