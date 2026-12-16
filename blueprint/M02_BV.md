@@ -667,3 +667,21 @@ theorem lintegral_norm_sub_comp_add_le {f : ℂ → ℝ} (hf : Integrable f) (h 
     ∫⁻ z, ‖f (z + h) - f z‖ₑ ≤ ‖h‖ₑ * weightedVariation (fun _ => 1) f
 ```
 
+
+## Review rv4 (applied by the coordinator)
+
+`reviews/rv4_M02.md`: minor fixes, no blocker, no major; every statement true. For implementers:
+- F1: smooth cutoff: use Tau Ceti's `IsCompact.exists_contDiff_cutoff_eventuallyEq_one` (two-line
+  proof); ignore the mollifier fallback. `Perimeter.lean` lines ~128–159 are a template for the
+  localisation proof.
+- F2: `mul_le_mul_left'` does not exist (use `mul_le_mul_right` or `gcongr`); in §3.4 use
+  `lintegral_mul_const`, not `lintegral_mul_const'`; give `z₀` explicitly in §3.3 and
+  `μ := volume` in §3.9; §4.1's integration by parts lemma takes differentiability on the support.
+- F3, F4 (authorised statement changes of non-pinned helpers): drop the unused `hψ` of
+  `divergence_const_smul` (proof via `fderiv_const_smul_field`); `norm_mollify_le` may drop `hf`
+  and `[CompleteSpace E]`; drop the redundant `hω` of `weightedVariation_mollify_le_mul` — and
+  update every caller (M06 files included, `CountingStatistics/Bulk/*.lean`) in the same commit.
+- F5: split §3.8 (duality), §5.3 ((B2)) and §4.1 as proposed in rv4; Tau Ceti's
+  `MeasureTheory.integral_mul_convolution_eq_integral_mul_integral_comp_sub` covers steps 1–2 of §3.8.
+- F6: `enorm_mollify_sub_mollify_le` is used by M06 (keep it public); add the named lemma
+  `∫⁻ ofReal ρ = 1` for the mollifier proposed in rv4 (M06 cites "M02 3.4").

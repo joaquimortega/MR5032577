@@ -16,8 +16,8 @@ items (B1)–(B7) of `blueprint/README.md` §5.2:
 
 * (B1) `weightedVariation_le_lintegral`: `[g]^ω ≤ ∫ |∇g| ω` for `g ∈ C¹_c` (pinned);
 * (B2) `lintegral_le_weightedVariation`: `∫ |∇g| ω ≤ [g]^ω` for `g ∈ C¹_c` and a
-  continuous weight `ω ≥ 0` (pin corrected by the coordinator; the first pin was false)
-  (it does not assume `ω ≥ 0` away from `tsupport g`; see `blueprint/M02_BV.md`, Requests);
+  continuous weight `ω ≥ 0` everywhere (the first pin, with `0 < ω` only on `tsupport g`, was
+  false: if `ω < 0` somewhere there is no test field);
 * (B3) `weightedVariation_mollify_le`, `weightedVariation_mollify_le_mul` (`BV/Mollify.lean`);
 * (B4) `weightedVariation_le_liminf` (`BV/Basic.lean`);
 * (B5) `tendsto_lintegral_mollify_sub` (`BV/Mollify.lean`);

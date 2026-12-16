@@ -370,7 +370,11 @@ matter of choosing it).
   compact `K′` must contain `Ω + B(0, δ log n/√n)`, not just `Ω`, and the last step needs
   `inf_{K′} ΔQ > 0`.
 - p. 28 (Lemma 5.9): "`𝒦_n(u+v,u+v) = 𝒦_n(v,v) + O(1/j)`" should be `𝒦_n(v,v)(1 + O(1/j)) + O(1)`
-  (by (16) the difference is `O(n/j) + O(1)`); harmless.
+  (by (16) the difference is `O(n/j) + O(1)`); harmless. The translation estimate
+  `‖f(·+h) - f‖_{L¹} ≲ |h| [f]^{√ΔQ}_BV` holds with the unweighted `[f]_BV` (the weighted form needs
+  a constant depending on `K`, hidden in "≲"). (rv4.)
+- p. 13 vs p. 26: (23) is stated with weighted `L¹` convergence, Lemma 5.7 uses plain `L¹`
+  convergence (harmless for `f` supported in `K`). (rv4.)
 
 ## N-17 (G). Lemma 4.2's additive error and the zeros of `erfc` (author's report)
 
