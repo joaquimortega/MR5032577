@@ -469,3 +469,16 @@ extra argument `hne` (see the file). For implementers:
   `Ginibre/*.lean`) instead of new copies `corrKernel_ginibre_ofReal`, `exp_sub_sum_range_le`.
 - F4: the body of `lemma63G` is in the Lean file (the §5 block is truncated).
 - F5: keep `isAddHaarMeasure_dA` where it is for now (the quality pass moves it next to `sFinite_dA`).
+
+## Implementation notes
+
+All 12 `sorry`s of `Printed.lean` are replaced.
+- `corrKernel_ginibre_ofReal` is `corrKernel_ginibre_self` plus `Complex.norm_real` (rv2 F3).
+- `exp_sub_sum_range_le` is proved directly (tail of `HasSum`, as in §2.2) because the M07 lemma
+  `exp_sub_truncExp_le` only covers `y = n`.
+- `one_sub_exp_le_poisson` uses `exp_sub_truncExp_le n (s²)` (M07), not `exp_sub_sum_range_le`.
+- New helper: `intervalIntegrable_inv_four_sin_sq` (integrability of `1/(4 sin²(u/2))`).
+- `hasDerivAt_neg_half_cot_half`: `Real.cot` is not definitionally `cos/sin`, so the function is
+  rewritten with `Real.cot_eq_cos_div_sin` before `HasDerivAt.div`.
+- `integral_lemma63G`: the three pieces use `IntervalIntegrable.congr_uIoo` and
+  `integral_congr_Ioo_of_le` (open intervals, no endpoint issues).

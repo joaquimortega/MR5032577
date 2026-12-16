@@ -644,3 +644,15 @@ theorem lemma42_printed_endpoint_false {γ : ℝ} (hγ : 0 < γ) :
 - F10: `lemma42_printed_endpoint_false` is pinned (main result); ignore the paragraph
   "Problem: hb" and the resolved Requests.
 - F11: §4.4 (D) uses `norm_trapezoid_le` and the tail bounds of §4.2.
+
+## Implementation notes
+
+All 25 `sorry`s of `RiemannSum.lean` are replaced; the proofs follow the blueprint with these
+deviations / additions.
+- New helpers: `one_le_log_of_sixteen_le` (`n ≥ 16 → 1 ≤ log n`, from `Real.exp_one_lt_d9`) and
+  `printed_false_aux` (the final `linarith` step of `lemma42_printed_false`).
+- `lemma42_printed_false`: the contradiction is `exp(-2) ≤ ‖I‖ ≤ ‖S‖ + ‖D‖ + ‖E‖ < 3/4 exp(-2)`
+  (all three of `S`, `E`, `D` are `< exp(-2)/4`), slightly simpler than the final line of §4.4.
+- `lemma42_printed_endpoint_false`: `H'` is applied with a single `h0` (rv2 F7).
+- Some `norm_num`/`field_simp` closers of the blueprint were replaced by explicit `rw` chains;
+  no mathematical change.
