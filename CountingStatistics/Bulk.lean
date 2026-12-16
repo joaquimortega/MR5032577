@@ -7,6 +7,7 @@ import CountingStatistics.BV
 import CountingStatistics.Smooth
 import CountingStatistics.Reduction
 import CountingStatistics.Determinantal
+import CountingStatistics.Perimeter
 
 /-!
 # The bulk theorem
@@ -50,9 +51,7 @@ theorem theorem11_hausdorff {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotenti
     {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
-    (hAL : A ⊆ L)
-    (hDG : weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) =
-      ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]) :
+    (hAL : A ⊆ L) (hper : weightedVariation (fun _ => 1) (A.indicator fun _ => 1) ≠ ⊤) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := sorry

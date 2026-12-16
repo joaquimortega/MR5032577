@@ -35,12 +35,12 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | First-order approximation (14)–(15) [Berman, AHM Thm 2.3], off-diagonal decay (17) [AHM Thm 2.12] | **hypotheses** (`KernelEstimates`), the results the paper quotes | — |
 | (16) on compact sets, (21) | derived from (14)–(15); (21) as printed omits an `O(|z-w|)` relative error (N-12) | `norm_diag_sub_le`, `norm_sq_sub_modelKernel_le` |
 | Weighted BV (Section 3) | defined in corrected form (N-02); approximation facts (22)–(23) proved in the form needed | `weightedVariation` |
-| Structure theorem (24) (De Giorgi) | hypothesis of `theorem11_hausdorff` only | — |
+| Structure theorem (24) (De Giorgi, Federer) | proved for `C¹` weights and sets of finite perimeter, from Tau Ceti | `weightedVariation_indicator_eq_lintegral` |
 | Proposition 5.1 | proved, **corrected constant `1/(π√π)`** (N-01), for all `f ∈ L¹` with compact support in the bulk, including `[f]_BV = ∞` (N-04) | `prop51`; printed constant false: `prop51_printed_false`, `prop51_printed_false_ginibre` |
 | Lemmas 5.2, 5.3 | proved (reduction to a Gaussian model energy) | `exists_pairEnergy_gaussEnergy` |
 | Lemmas 5.4, 5.6, Corollary 5.5 | proved for the model energy, corrected constant | `tendsto_gaussEnergy_smooth`, `gaussEnergy_smooth_le` |
 | Lemmas 5.7, 5.9 | proved (route of §5 below) | internal to `Bulk.lean` |
-| Theorem 1.1 | proved from the kernel estimates; weighted-perimeter form, and `ℋ¹` form under (24) | `theorem11`, `theorem11_hausdorff` |
+| Theorem 1.1 | proved from the kernel estimates; weighted-perimeter form for every Borel `A ⋐ S̊_Q`, and the printed `ℋ¹(∂_*A)` form for `A` of finite perimeter (N-20) | `theorem11`, `theorem11_hausdorff` |
 | Corollary 5.8 | proved, with the `O(1)` made explicit as `C([𝟙_A] + 1)` and `A ⊂ K ⋐ S̊_Q` (N-15) | `cor58` |
 | Ginibre ensemble `Q = |z|²` | the hypotheses (14), (15), (17) are **proved** (non-vacuity); Theorem 1.1 unconditional for Ginibre | `ginibre_kernelEstimates`, `theorem11_ginibre` |
 | Equation (26) (closed form of the Gaussian integral) | corrected form proved; printed form false | `closedForm26`, `closedForm26_printed_false` |
@@ -51,7 +51,8 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | `f(δ)`: `f(0) = 1/2`, `f(-∞) = 1`, `f(∞) = 0` (p. 7) | proved | `edgeProfile_zero`, `tendsto_edgeProfile_atBot`, `tendsto_edgeProfile_atTop` |
 | Constant of the proof of Theorem 1.2 | proved | `edge_constant` |
 | Integral in the proof of Lemma 6.3 | proved (exact value `2π cot(r/2)`) | `lemma63_integral` |
-| Theorem 1.2, Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **not formalized**: they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
+| Theorem 1.2 as printed | **false** (N-08): the scaling counterexample `Q_R = |z|²/R²` | `theorem12_printed_false` |
+| Theorem 1.2 (corrected), Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **not formalized**: they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
 
 ## 2. Conventions (binding)
 
@@ -76,16 +77,21 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
    `Function.support f ⊆ L`).
 8. **Limits** are `Tendsto … atTop (𝓝 …)` in `ℝ≥0∞`, with the normalisation
    `(ENNReal.ofReal √n)⁻¹ * …`.
-9. **Files.** `Defs.lean` is a `module` importing only Mathlib (it is copied into
+9. **Toolchain and libraries.** Lean `v4.37.0-rc2`, Mathlib `a7bad5ae`, and Tau Ceti
+   (`github.com/TauCetiProject/TauCeti`, commit `b1f62893`, Apache-2.0) as a Lake dependency:
+   the toolchain of Tau Ceti's `main` (Tau Ceti does not yet build on `v4.37.0`). Tau Ceti may be
+   used anywhere (search it like Mathlib: `.lake/packages/TauCeti/TauCeti`); `Perimeter.lean` uses
+   its bounded variation library.
+10. **Files.** `Defs.lean` is a `module` importing only Mathlib (it is copied into
    `CSChallenge.lean`). All other files are plain files with the copyright header of `Defs.lean`
    and a module docstring. Lines ≤ 100 characters. No `sorry`, `axiom`, `admit`,
    `native_decide`, `set_option` in finished files; linter warnings are fixed in the code, never
    suppressed. Build with `scripts/lbuild <target>` (memory cap, at most 4 builds at once).
-10. **Statements are pinned** in §4. Only the coordinator changes a pinned statement, when it
+11. **Statements are pinned** in §4. Only the coordinator changes a pinned statement, when it
     is found false or has an unused hypothesis (NOTEBOOK, implementation log). After the review
     the statements are tagged `scaffold-reviewed`; `scripts/check_statements.py` compares a tree
     with that tag.
-11. `GaussEnergy.lean` (written by the coordinator) defines the model kernel
+12. `GaussEnergy.lean` (written by the coordinator) defines the model kernel
     `modelKernel a n w z = n² a(w)² e^{-n a(w)|z-w|²}` and the energies `gaussEnergy`,
     `gaussEnergy3`, the interface between M04, M05 and M06.
 
@@ -97,6 +103,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M01 | `Kernel.lean` | `corrKernel` is a reproducing family; `kernelVariance ≤ ∫_A K(z,z) dA`; `pairEnergy (𝟙_A) = 2 kernelVariance` | M00 | G1 |
 | M01b | `Determinantal.lean` (+ `Determinantal/*.lean`) | (8), (9): Vandermonde, Andreief, law (3) as a determinantal process | M01 | G8 |
 | M02 | `BV.lean` (+ `BV/*.lean`) | weighted variation toolbox (§5.2) | M00 | G2 |
+| M02b | `Perimeter.lean` | (24) from Tau Ceti (De Giorgi, Federer, weighted variation measure) | M00, Tau Ceti | G9 |
 | M03 | `Gaussian.lean` | Gaussian moments `∫ |e·h| e^{-b|h|²} dA(h)`, truncated versions | M00 | G3 |
 | M04a | `Polarization.lean` | (16), (21) derived from (14)–(15): Taylor expansion of the polarization | M00 | G7 |
 | M04 | `Reduction.lean` | Lemmas 5.2, 5.3: pair energy ≈ Gaussian energy | M00, M01, M03, M04a | G4 |
@@ -156,6 +163,28 @@ theorem weightedVariation_le_lintegral (ω : ℂ → ℝ) {g : ℂ → ℝ} (hg 
 theorem lintegral_le_weightedVariation {ω : ℂ → ℝ} (hω : Continuous ω) {g : ℂ → ℝ}
     (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g) (hpos : ∀ z ∈ tsupport g, 0 < ω z) :
     ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal (ω z) ≤ weightedVariation ω g
+
+/-! M02b `Perimeter.lean` -/
+theorem (`TauCeti.essentialBoundary_inter_ae_eq_reducedBoundary`).
+
+Stub with the statements pinned in `blueprint/README.md` §4 (proofs `sorry`); the blueprint
+author of this module completes the scaffold.
+-/
+
+open MeasureTheory Metric Set Filter
+open scoped ENNReal NNReal Topology Real
+
+namespace CS
+
+/-- **(24)**: for a set `A` of finite perimeter, compactly contained in an open set `V` on which
+the weight `ω ≥ 0` is positive and `C¹`, the weighted perimeter is the integral of `ω` against the
+one-dimensional Hausdorff measure on the measure theoretic boundary. -/
+theorem weightedVariation_indicator_eq_lintegral {ω : ℂ → ℝ} (hω0 : ∀ z, 0 ≤ ω z) {V : Set ℂ}
+    (hV : IsOpen V) (hω : ContDiffOn ℝ 1 ω V) (hωpos : ∀ z ∈ V, 0 < ω z) {L : Set ℂ}
+    (hL : IsCompact L) (hLV : L ⊆ V) {A : Set ℂ} (hA : MeasurableSet A) (hAL : A ⊆ L)
+    (hper : weightedVariation (fun _ => 1) (A.indicator fun _ => 1) ≠ ⊤) :
+    weightedVariation ω (A.indicator fun _ => 1) =
+      ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal (ω z) ∂μH[1]
 
 /-! M03 `Gaussian.lean` -/
 theorem gaussEnergy3_le (a : ℂ → ℝ) (n : ℕ) {r : ℝ} (hr : 0 ≤ r) (f : ℂ → ℝ) :
@@ -248,9 +277,7 @@ theorem theorem11_hausdorff {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotenti
     {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
-    (hAL : A ⊆ L)
-    (hDG : weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) =
-      ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]) :
+    (hAL : A ⊆ L) (hper : weightedVariation (fun _ => 1) (A.indicator fun _ => 1) ≠ ⊤) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
@@ -403,6 +430,13 @@ theorem lemma63_integral {r : ℝ} (hr : 0 < r) (hrπ : r ≤ π) :
         {u : ℝ × ℝ | r ≤ |Complex.arg (cexp ((u.1 - u.2) * I))|}.indicator
           (fun u => 1 / ‖cexp ((u.1 - u.2) * I) - 1‖ ^ 2) (θ₁, θ₂) =
       2 * π * Real.cot (r / 2)
+
+-- ★
+theorem theorem12_printed_false :
+    ¬ ∀ R : ℝ, 0 < R →
+      Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+          numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n (closedBall 0 R)) atTop
+        (𝓝 (ENNReal.ofReal (edgeProfile 0 / (R * √π))))
 
 ```
 

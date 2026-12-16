@@ -10,7 +10,15 @@ relaxedAutoImplicit = false
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.0"
+rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
+
+# Tau Ceti (github.com/TauCetiProject/TauCeti, Apache-2.0): bounded variation, De Giorgi's
+# structure theorem and Federer's theorem, used for the Hausdorff form of Theorem 1.1. Pinned to
+# a commit of `main` whose Mathlib pin (above) and toolchain (v4.37.0-rc2) we follow.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "b1f62893dc0edf54f08fcd82ee0a71ad9ed3fd70"
 
 [[lean_lib]]
 name = "CountingStatistics"

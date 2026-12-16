@@ -4,6 +4,7 @@ import CountingStatistics.Kernel
 import CountingStatistics.Determinantal
 import CountingStatistics.Polarization
 import CountingStatistics.BV
+import CountingStatistics.Perimeter
 import CountingStatistics.Gaussian
 import CountingStatistics.Smooth
 import CountingStatistics.Reduction

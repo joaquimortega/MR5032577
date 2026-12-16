@@ -45,4 +45,16 @@ theorem lemma63_integral {r : ℝ} (hr : 0 < r) (hrπ : r ≤ π) :
       2 * π * Real.cot (r / 2) := sorry
 
 
+/-- **Theorem 1.2 is false as printed** (NOTEBOOK N-08). For `Q_R(z) = |z|²/R²` (the Ginibre
+ensemble dilated by `R`) the droplet is the closed disc `S_Q = D̄(0, R)`, `ΔQ = 1/R²`,
+`φ(z) = z/R`, so `dω = |φ'| dℋ¹ = R⁻¹ dℋ¹` on `∂S_Q`, and `A_n(0) = S_Q`; the printed right side
+is `f(0)/(2π√π) ∫_{∂S_Q} √ΔQ dω = f(0)/(R√π)`. It depends on `R`, while the number variance does
+not (the law (3) is invariant under the dilation `z ↦ R z`), so the printed formula cannot hold
+for two radii. (With arc length `dℋ¹` in place of `dω` the right side is `f(0)/√π` for all `R`.) -/
+theorem theorem12_printed_false :
+    ¬ ∀ R : ℝ, 0 < R →
+      Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+          numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n (closedBall 0 R)) atTop
+        (𝓝 (ENNReal.ofReal (edgeProfile 0 / (R * √π)))) := sorry
+
 end CS
