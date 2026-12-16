@@ -46,6 +46,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-24 | 3 | C | Orthonormality "for `j, k = 0, 1, …`": only `j, k < n` is needed (and finite) | `IsOrthonormalPolys` |
 | N-25 | 2–4 | C | (8), (9) are proved here from (3) (Andreief) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
 | N-26 | 10–11 | C | (14) needs "`w ∈ K`"; the `min(d_K, |z-w|)` in (17) is essential | `KernelEstimates` |
+| N-27 | 4 | **E** | `lim N_A/n = ∫_A ΔQ dA` needs `A ∩ S_Q` | — |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -375,7 +376,13 @@ only for `j < n(1+η) - 1` (e.g. `Q = 2 log(1+|z|²)` satisfies (2) and has fini
 ## N-25 (C). (8) and (9) (pp. 2–4)
 
 The paper quotes (4), (8), (9) as standard. Here the law of the eigenvalues is (3), and (8), (9) are
-proved from it (Vandermonde, Andreief's identity, the reproducing property). The reproducing
+proved from it (Vandermonde, Andreief's identity, and the `t`, `t²` coefficients of
+`det(I + tG_f) = E ∏ (1 + t f(z_i))`, where `G_f = [∫ f p_j p̄_k e^{-nQ} dA]`); this route needs neither
+Gaudin's integration lemma nor the reproducing property: `Var 𝔛(f) = tr G_{f²} - tr(G_f²)` and
+`∫_A ∫_{Aᶜ} |𝒦_n|² = tr(G_A(I - G_A))`. The normalisation is `Z_n = n! ∏ κ_j^{-2}` (`κ_j` the leading
+coefficients; `𝒵_n` of (1) is a different constant). The `p_j = p_{n,j}` depend on `n`. (8) states
+no hypothesis on `f` (here: bounded measurable); the first line of (9) drops the square, harmless
+for `0/1` values; continuity of `Q` is not needed. (M01b author.) The reproducing
 property in the form `∫ |𝒦_n(z,w)|² dA(z) = 𝒦_n(w,w)`, used on p. 12 ("by the reproducing property
 of the kernel, it defines a probability measure"), is not stated; p. 10 gives the polynomial
 reproducing formula, from which it follows by orthonormality (`isReproducingFamily_corrKernel`).
@@ -387,6 +394,14 @@ reproducing formula, from which it follows by orthonormality (`isReproducingFami
 not said. In (17) the `min(d_K, |z - w|)` is essential: for Ginibre at fixed `n`,
 `|𝒦_n(z,w)| e^{n(Q-Q̌)(z)/2}/n` decays only polynomially as `|z| → ∞`, so `e^{-ε√n|z-w|}` alone would be
 false. (M07 author.)
+
+## N-27 (E). The law of large numbers (p. 4)
+
+**Printed.** "one infers that `lim_{n→∞} (1/n) N_A^{(n)} = ∫_A ΔQ(z) dA(z)` for any measurable set `A`".
+
+**Correction.** `∫_{A ∩ S_Q} ΔQ dA = σ_Q(A)` (the equilibrium measure `dσ_Q = ΔQ 𝟙_{S_Q} dA`, p. 11);
+the mode of convergence (in expectation, in probability, almost surely) is not said. Counterexample
+to the printed form: Ginibre, `A = B(0, 2)`: `N_A/n ≤ 1` but `∫_A ΔQ dA = 4`. (M01b author.)
 
 ## Implementation log
 
