@@ -795,7 +795,7 @@ the coordinator's choice, recorded in `Defs.lean`.)
 - **R-1 (coordinator, shared helpers).** These general facts are in `CS.Reduction` to avoid name
   clashes with parallel modules. Consider moving them to `GaussEnergy.lean` (or a small shared
   file) as public lemmas/instances: `sFinite_dA` (as an instance; `SigmaFinite dA` is not found by
-  `infer_instance` even after `unfold dA`), `IsAddRightInvariant dA` (from
+  `infer_instance` even after `unfold dA`), `Measure.IsAddRightInvariant dA` (from
   `isAddRightInvariant_smul`), `dA_ball`, `lintegral_dA`, `continuous_qLap`, `tendsto_radius`.
 - **R-2 (M03).** `lintegral_norm_rpow_mul_exp_dA` at `k = 0` is used once
   (`lintegral_exp_neg_mul_norm_sub_sq`). A Mathlib fallback is given in §3.1.
@@ -803,3 +803,14 @@ the coordinator's choice, recorded in `Defs.lean`.)
   `M` from `exists_offDiag_lintegral_le`. Its constants `C` may be negative; M04 takes `max C 0`.
 - **R-4 (imports).** `Reduction.lean` uses nothing from `Kernel.lean` (M01). The import
   `CountingStatistics.Kernel` can be dropped if M06 imports `Kernel` directly. Left unchanged.
+
+## Review rv1 (applied by the coordinator)
+
+`reviews/rv1_M04.md`: verdict *minor fixes*, no blocker. For implementers:
+- F2: in §3.8 write `rw [lintegral_dA (fun z => ‖f z‖ₑ)] at hD` (a bare `rw` hits the wrong integral).
+- F3: the instance is `Measure.IsAddRightInvariant dA`.
+- F4: in `pairEnergy_congr_ae` use `simp only [hz, hw]`, not `rw [hz, hw]`.
+- F5: `fun_prop` does not prove the joint measurability involving `K`; use the explicit term given
+  in the proof (`(hK.measurable n).comp …`).
+- F8: `Reduction.lean` does not need `import CountingStatistics.Kernel` (keep it only if a later
+  proof uses Kernel's `dA` API).

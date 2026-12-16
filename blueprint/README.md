@@ -169,13 +169,12 @@ theorem lintegral_le_weightedVariation {ω : ℂ → ℝ} (hω : Continuous ω) 
 -- ★
 theorem weightedVariation_indicator_eq_lintegral {ω : ℂ → ℝ} (hω0 : ∀ z, 0 ≤ ω z) {V : Set ℂ}
     (hV : IsOpen V) (hω : ContDiffOn ℝ 1 ω V) (hωpos : ∀ z ∈ V, 0 < ω z) {L : Set ℂ}
-    (hL : IsCompact L) (hLV : L ⊆ V) {A : Set ℂ} (hA : MeasurableSet A) (hAL : A ⊆ L)
-    (hper : weightedVariation (fun _ => 1) (A.indicator fun _ => 1) ≠ ⊤) :
+    (hL : IsCompact L) (hLV : L ⊆ V) {A : Set ℂ} (hA : MeasurableSet A) (hAL : A ⊆ L) :
     weightedVariation ω (A.indicator fun _ => 1) =
       ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal (ω z) ∂μH[1]
 
 /-! M03 `Gaussian.lean` (and `Gaussian/*.lean`) -/
-theorem gaussEnergy3_le (a : ℂ → ℝ) (n : ℕ) {r : ℝ} (hr : 0 ≤ r) (f : ℂ → ℝ) :
+theorem gaussEnergy3_le (a : ℂ → ℝ) (n : ℕ) (r : ℝ) (f : ℂ → ℝ) :
     gaussEnergy3 a n r f ≤ ENNReal.ofReal (r + n * r ^ 3 + 1 / n) * gaussEnergy a n r f
 
 theorem lintegral_norm_rpow_mul_exp_dA {k : ℝ} (hk : 0 ≤ k) {b : ℝ} (hb : 0 < b) :
@@ -196,9 +195,8 @@ theorem tendsto_gaussEnergy_smooth {a : ℂ → ℝ} {V : Set ℂ} (hV : IsOpen 
 
 theorem gaussEnergy_smooth_le {a : ℂ → ℝ} {V : Set ℂ} (hV : IsOpen V)
     (hal : LocallyLipschitzOn V a) (hapos : ∀ z ∈ V, 0 < a z) {L : Set ℂ} (hL : IsCompact L)
-    (hLV : L ⊆ V) {M : ℝ} (hM : 0 < M) :
-    ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ g : ℂ → ℝ, ContDiff ℝ 1 g → HasCompactSupport g →
-      tsupport g ⊆ L →
+    (hLV : L ⊆ V) (M : ℝ) :
+    ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ g : ℂ → ℝ, ContDiff ℝ 1 g → tsupport g ⊆ L →
         (ENNReal.ofReal √n)⁻¹ * gaussEnergy a n (M * Real.log n / √n) g ≤
             ENNReal.ofReal (1 / (π * √π) + C / √n) *
               ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z) ∧
@@ -382,7 +380,6 @@ theorem edge_constant (δ : ℝ) :
 -- ★
 theorem lemma42 {γ : ℝ} (hγ : 0 < γ) :
     ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ a b β : ℝ, -(γ / 2 * Real.log n) ≤ a →
-      -(γ / 2 * Real.log n) ≤ b →
         ‖∑ j ∈ Finset.Icc 1 ⌊√n * Real.log n⌋₊, ((γ / √n : ℝ) : ℂ) *
               cexp (-(a + j * γ / √n) ^ 2 - (b + j * γ / √n) ^ 2 + β * (j * γ / √n) * I)
             - ((∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I))
@@ -396,6 +393,15 @@ theorem lemma42_printed_false {γ : ℝ} (hγ : 0 < γ) :
               cexp (-(a + j * γ / √n) ^ 2 - (b + j * γ / √n) ^ 2 + β * (j * γ / √n) * I)
             - ((∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I))
               - ((γ / (2 * √n) * Real.exp (-a ^ 2 - b ^ 2) : ℝ) : ℂ))‖ ≤
+          C * (|a| + |b| + |β| + Real.log n) ^ 2 * Real.log n / n
+
+-- ★
+theorem lemma42_printed_endpoint_false {γ : ℝ} (hγ : 0 < γ) :
+    ¬ ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ a b β : ℝ, -(γ / 2 * Real.log n) ≤ a →
+      -(γ / 2 * Real.log n) ≤ b →
+        ‖∑ j ∈ Finset.Icc 1 ⌊√n * Real.log n⌋₊, ((γ / √n : ℝ) : ℂ) *
+              cexp (-(a + j * γ / √n) ^ 2 - (b + j * γ / √n) ^ 2 + β * (j * γ / √n) * I)
+            - ∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I)‖ ≤
           C * (|a| + |b| + |β| + Real.log n) ^ 2 * Real.log n / n
 
 /-! M11 `Printed.lean` (and `Printed/*.lean`) -/
@@ -444,7 +450,7 @@ neighbourhood of `L`, `L₂` of `L₁`, on which `a` is uniformly continuous, Li
 scales and `a₀ ≤ a ≤ a₁`, `a₀ > 0`.
 
 ### 5.1 Reduction (M04, Lemmas 5.2, 5.3)
-1. *Off-diagonal* (Lemma 5.2). For `w ∈ L₁`, (17) and `Q - Qc ≥ η' log |z|² - C'` (from
+1. *Off-diagonal* (Lemma 5.2). For `w ∈ L` (the points of `support f`), (17) and `Q - Qc ≥ η' log |z|² - C'` (from
    `growth`, `obstacle_growth`, `obstacle_le`) give
    `∫_{|z-w| ≥ r_n} |K_n(z,w)|² dA(z) ≤ C n^{2 - 2εM}` for `n ≥ n₀`. With
    `|f(z) - f(w)| ≤ |f(z)| + |f(w)|`, symmetry (`norm_symm`) and `support f ⊆ L`, the part of
@@ -493,7 +499,8 @@ For `g ∈ C¹_c`: `|g(w+h) - g(w)| ≤ ∫_0^1 |∇g(w + th)·h| dt`; substitut
   `E_n ≤ C m(ε) [f]^1` uniformly in `n`. Then
   `liminf n^{-1/2} G_n(f) ≥ (1 + Cm(ε))⁻¹ c ∫ |∇f_ε| ω - C m(ε)[f]^1 ≥ (1+Cm(ε))⁻¹ c [f_ε]^ω - …`
   by M05 and (B1); let `ε → 0` with (B4), (B5).
-- Combine with M04 (`G_n ≤ F_n + C G³_n + C n⁻¹ ‖f‖₁` and `G³_n ≤ (n r_n³ + 1/n) G_n`):
+- Combine with M04 (`G_n ≤ F_n + C G³_n + C n⁻¹ ‖f‖₁` and `G³_n ≤ (r_n + n r_n³ + 1/n) G_n`; the
+  absorption needs `G_n(f) < ⊤`, e.g. `G_n(f) ≤ 2n²A²r_n²‖f‖_{dA}`, rv1 F1):
   `liminf n^{-1/2} F_n(f) ≥ c [f]^ω`.
 
 ### 5.5 Upper bound (M06; Lemma 5.7)
