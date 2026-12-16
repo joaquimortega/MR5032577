@@ -1077,3 +1077,48 @@ Also the cosmetic F7 (`GinibreBulk.lean` docstring
 "§ 12" → "§ 9"; `Bulk/Lower.lean` "§§ 5–7" → "§§ 5–6"). The finiteness lemma `gaussEnergy_lt_top`
 (Bulk/Energy.lean) settles rv1 F1 / rv3 F4. M02's implementer changes three helper statements
 (rv4 F3, F4) and their call sites in Bulk/*.lean — merge main before starting.
+
+## Implementation notes
+
+All declarations of `Bulk.lean`, `Bulk/{Limits,Potential,Energy,Compare,Lower,Upper}.lean` are
+proved (no `sorry`). Authorised statement changes applied: F1 (drop `HasCompactSupport g →` in
+`exists_pairEnergy_le_of_contDiff`), F2 (drop `hm : 0 ≤ m` in `modelKernel_shift_le`: it follows
+from `|a v' - a v| ≤ m`), F11 (drop `Measurable f →` in
+`exists_eventually_gaussEnergy_le_pairEnergy`). F7 cosmetics done.
+
+* **Idioms.** `mul_le_mul_left'` does not exist: `gcongr` is used (sometimes
+  `gcongr ENNReal.ofReal _ * ?_` or `mul_le_mul_right`); `ENNReal.mul_eq_mul_right` /
+  `mul_left_inj` do not exist in `ℝ≥0∞`: cancel with `ENNReal.mul_inv_cancel`
+  (`prop51_printed_false`). Deprecated names: `Measurable.eNorm`, `eNorm_add_le`,
+  `eNorm_ne_top`.
+* **Parsing trap (important).** In the frozen statement of `exists_pairEnergy_le_of_contDiff`,
+  `ofReal P * ∫⁻ z, ‖Dg z‖ₑ * ofReal √ΔQ + ofReal (C/n) * ∫⁻ ‖g‖ₑ` parses with the binder
+  `∫⁻ z,` extending over the `+` term, so the right side is `⊤` unless `g = 0` a.e. The frozen
+  statement is kept (modulo F1) and proved from the new helper
+  `exists_pairEnergy_le_of_contDiff'` (correct parenthesisation `(∫⁻ z, …)`), through
+  `mul_add_le_mul_lintegral_add`; the primed lemma is the one used downstream. The coordinator
+  may wish to replace the frozen statement by the primed one.
+* **Limits.** As in the doc; `le_liminf_of_approx` uses
+  `Monotone.map_liminf_of_continuousAt` and `liminf_le_of_frequently_le'`.
+* **Potential.** As in the doc (`contDiffAt_qLap` via `iteratedFDeriv_right (n := 3)`).
+* **Energy.** New helper `apply_eq_of_support_subset_of_notMem_thickening` (the vanishing of
+  `f z - f w` outside the thickening of a set containing `support f`; used in 4.6, 4.7).
+* **Compare** (route change). `gaussEnergy_mollify_le_lintegral` works in the `(w, h)` form
+  (`gaussEnergy_eq`), so the disc `ball 0 r` is fixed and the Tonelli swaps need only joint
+  measurability; translation by `lintegral_add_right_eq_self` then `setLIntegral_ball_eq`.
+  Helpers: `exp_le_one_add_mul_exp`, `lintegral_swap3`, `lintegral_translate_gauss`,
+  `gauss_const_eq`, `pointwise_shift_le`. `lintegral_const_mul` (unprimed) is used since `[f]^1`
+  may be `⊤`.
+* **Lower.** Helpers: `exists_lower_setup`, `mem_cthickening_two_mul_add`,
+  `thickening_subset_cthickening_two_mul`, `contDiff_two_mollify`,
+  `weightedVariation_le_liminf_mollify`, `mul_weightedVariation_le_liminf`,
+  `exists_small_oscillation`, `scaled_le_inv_mul`. `exists_eventually_gaussEnergy_le_pairEnergy`
+  takes `C := max C₄ 0`; `exists_eventually_gaussEnergy_mollify_le` takes `n ≥ 1` eventually.
+* **Upper.** `exists_pairEnergy_le` takes `C := C₁` (constant of the smooth lemma) and
+  `n₀ := max n₁ n_d`; `C₄'`, `C₅'` are absorbed in the smooth lemma (`C := C₅' + C₄'C₅' + C₄'`).
+  Helpers: `le_ofReal_sqrt_mul_of_inv_mul_le`, `gauss_le_of_smooth`, `support_sub_subset'`,
+  `pairEnergy_le_mollify_add`, `pairEnergy_le_of_mollify`, `pairEnergy_le_one_add` (`k → ∞`),
+  `pairEnergy_le_of_forall_eta` (`η → 0`), `pairEnergy_le_of_measurable`. In `ℝ≥0∞`, `gcongr`
+  sometimes mis-splits sums: `mul_le_mul'` is used there; limits need `ENNReal.Tendsto.mul_const`.
+* **Bulk.lean.** New helper `half_bound_le` (the `ℝ≥0∞` bookkeeping of the large-`n` case of
+  `cor58`). `theorem11` and `prop51` as in the doc.
