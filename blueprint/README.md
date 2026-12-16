@@ -1,0 +1,439 @@
+# Blueprint: *Universality for fluctuations of counting statistics of random normal matrices*
+
+J. Marzo, L. Molag, J. Ortega-Cerdà, J. London Math. Soc. (2) **113** (2026), e70462, 35 pp.
+(MR5032577, DOI 10.1112/jlms.70462).
+
+This file is the design of the formalization. It is **binding** for blueprint authors, referees
+and implementers: scope, conventions, module plan, pinned statements, and the proof route of
+Section 5.
+
+Sources: the printed PDF `literature/2026JLMS.pdf` (35 pages, "k of 35"; **authoritative**;
+read it with the Read tool, `pages: "21-27"`, formulas must be read from the page images) and the
+authors' TeX `literature/MarzoMolagOrtegaCerdaApril6.tex` (arXiv v5, close to the print; useful
+for searching). Cite PDF pages as "p. k" and equations by their printed numbers (1)–(32).
+
+## 1. What the paper claims and what is formalized
+
+The paper studies the number variance `Var N_A^{(n)}` of the eigenvalues of random normal
+matrices with potential `Q`. Its two theorems are:
+- **Theorem 1.1** (bulk; for `A ⋐ S̊_Q` Borel):
+  `lim Var N_A / √n = (1/(2π√π)) ∫_{∂_*A} √ΔQ dℋ¹`.
+- **Theorem 1.2** (edge, microscopic dilations `A_n(δ)` of the droplet):
+  `lim Var N_{A_n(δ)} / √n = f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dω`.
+
+Theorem 1.1 is derived in Section 5 from Proposition 5.1, a norm representation result for
+weighted BV functions. Its inputs are the kernel estimates (16), (17), (18), (21) of Section 2,
+quoted from the literature, and the structure theorem of De Giorgi (24). Theorem 1.2 rests on
+Lemmas 1.3, 1.4 (Section 4), which are derived from the Hedenmalm–Wennman expansion (25) of the
+orthogonal polynomials and the estimates of Ameur–Cronvall.
+
+| Paper | Status | Lean (namespace `CS`) |
+|---|---|---|
+| Correlation kernel (5), reproducing property (p. 10) | defined from an orthonormal polynomial system; reproducing property proved | `corrKernel`, `isReproducingFamily_corrKernel` |
+| Number variance (8)–(9) | **defined** by the kernel formula (9) (the point process is not formalized) | `numberVariance`, `kernelVariance` |
+| Kernel estimates (16), (17), (18), (21) | **hypotheses** (`KernelEstimates`), quoted results | — |
+| Weighted BV (Section 3) | defined in corrected form (N-02); approximation facts (22)–(23) proved in the form needed | `weightedVariation` |
+| Structure theorem (24) (De Giorgi) | hypothesis of `theorem11_hausdorff` only | — |
+| Proposition 5.1 | proved, **corrected constant `1/(π√π)`** (N-01), for all `f ∈ L¹` with compact support in the bulk, including `[f]_BV = ∞` (N-04) | `prop51`; printed constant false: `prop51_printed_false`, `prop51_printed_false_ginibre` |
+| Lemmas 5.2, 5.3 | proved (reduction to a Gaussian model energy) | `exists_pairEnergy_gaussEnergy` |
+| Lemmas 5.4, 5.6, Corollary 5.5 | proved for the model energy, corrected constant | `tendsto_gaussEnergy_smooth`, `gaussEnergy_smooth_le` |
+| Lemmas 5.7, 5.9 | proved (route of §5 below) | internal to `Bulk.lean` |
+| Theorem 1.1 | proved from the kernel estimates; weighted-perimeter form, and `ℋ¹` form under (24) | `theorem11`, `theorem11_hausdorff` |
+| Corollary 5.8 | proved, with the `O(1)` made explicit as `C([𝟙_A] + 1)` and `A ⊂ K ⋐ S̊_Q` (N-15) | `cor58` |
+| Ginibre ensemble `Q = |z|²` | the kernel estimates are **proved** (non-vacuity); Theorem 1.1 unconditional for Ginibre | `ginibre_kernelEstimates`, `theorem11_ginibre` |
+| Equation (26) (closed form of the Gaussian integral) | corrected form proved; printed form false | `closedForm26`, `closedForm26_printed_false` |
+| Lemma 4.2 | corrected uniformity proved; printed uniformity ("for ξ, η ∈ ℂ") false | `lemma42`, `lemma42_printed_false` |
+| Lemma 1.3 | **false as printed** (sign; also additive error, N-05, N-17) — Ginibre counterexample | `lemma13_printed_false` |
+| Lemma 1.4 | **false as printed** for `Re ξ ≪ 0` (N-07) — Ginibre counterexample; the integral of its proof computed, not `O(e^{-2x²})` | `lemma14_printed_false`, `lemma14_integral`, `lemma14_integral_not_isBigO` |
+| Lemma 6.2 and (32) | proved | `integral_exp_mul_norm_erfc_sq`, `lemma62` |
+| `f(δ)`: `f(0) = 1/2`, `f(-∞) = 1`, `f(∞) = 0` (p. 7) | proved | `edgeProfile_zero`, `tendsto_edgeProfile_atBot`, `tendsto_edgeProfile_atTop` |
+| Constant of the proof of Theorem 1.2 | proved | `edge_constant` |
+| Integral in the proof of Lemma 6.3 | proved (exact value `2π cot(r/2)`) | `lemma63_integral` |
+| Theorem 1.2, Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **not formalized**: they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
+
+## 2. Conventions (binding)
+
+1. **Namespace** `CS`; library `CountingStatistics`; files as in §3. Auxiliary files
+   `CountingStatistics/<Module>/*.lean` when a file would exceed ~1000 lines.
+2. **Measures.** `dA = π⁻¹ • volume` (`CS.dA`) for the kernel integrals, as in the paper; the
+   `L¹` norm and `[f]_BV` use `volume` (`dx dy`), as in Section 5 (p. 21). Integrals of
+   nonnegative quantities are `ℝ≥0∞` lintegrals (`∫⁻`, `‖·‖ₑ`, `ENNReal.ofReal`).
+3. **Laplacian.** `CS.qLap Q = Δ Q / 4` is the paper's quarter Laplacian; Mathlib's `Δ` is the
+   standard one. `qLap ginibreQ = 1`.
+4. **Gradient, divergence.** `|∇g(z)| = ‖fderiv ℝ g z‖` for `g : ℂ → ℝ`; vector fields are
+   `ψ : ℂ → ℂ`, `CS.divergence ψ`.
+5. **Weighted variation** `CS.weightedVariation ω f` (corrected definition, N-02): sup over
+   `ψ ∈ C_c^∞`, `‖ψ‖ ≤ ω`, of `ofReal (∫ f div ψ)`. The weight of the paper is
+   `ω = fun z => √(qLap Q z)` (only its values near the support of `f` matter).
+6. **Kernels.** An abstract kernel family is `K : ℕ → ℂ → ℂ → ℂ`, with
+   `IsReproducingFamily K` (measurable, `|K(z,w)| = |K(w,z)|`, `∫|K(z,w)|² dA(z) = |K(w,w)|`)
+   and `KernelEstimates Q Qc U K` ((16), (17), (18), (21)). `U` stands for `S̊_Q`, `Qc` for the
+   obstacle function `Q̌`; `BulkPotential Q Qc U` collects the hypotheses of Theorem 1.1 on `Q`.
+   The theorems hold for every `U` and `Qc` satisfying the hypotheses (a generalisation).
+7. **`A ⋐ S̊_Q`** is expressed by a compact `L` with `L ⊆ U` and `A ⊆ L` (resp.
+   `Function.support f ⊆ L`).
+8. **Limits** are `Tendsto … atTop (𝓝 …)` in `ℝ≥0∞`, with the normalisation
+   `(ENNReal.ofReal √n)⁻¹ * …`.
+9. **Files.** `Defs.lean` is a `module` importing only Mathlib (it is copied into
+   `CSChallenge.lean`). All other files are plain files with the copyright header of `Defs.lean`
+   and a module docstring. Lines ≤ 100 characters. No `sorry`, `axiom`, `admit`,
+   `native_decide`, `set_option` in finished files; linter warnings are fixed in the code, never
+   suppressed. Build with `scripts/lbuild <target>` (memory cap, at most 4 builds at once).
+10. **Statements are pinned** in §4. Only the coordinator changes a pinned statement, when it
+    is found false or has an unused hypothesis (NOTEBOOK, implementation log). After the review
+    the statements are tagged `scaffold-reviewed`; `scripts/check_statements.py` compares a tree
+    with that tag.
+11. `GaussEnergy.lean` (written by the coordinator) defines the model kernel
+    `modelKernel a n w z = n² a(w)² e^{-n a(w)|z-w|²}` and the energies `gaussEnergy`,
+    `gaussEnergy3`, the interface between M04, M05 and M06.
+
+## 3. Modules
+
+| Module | File(s) | Content | Depends on | Blueprint group |
+|---|---|---|---|---|
+| M00 | `Defs.lean`, `GaussEnergy.lean` | definitions (coordinator) | Mathlib | — |
+| M01 | `Kernel.lean` | `corrKernel` is a reproducing family; `kernelVariance ≤ ∫_A K(z,z) dA`; `pairEnergy (𝟙_A) = 2 kernelVariance` | M00 | G1 |
+| M02 | `BV.lean` (+ `BV/*.lean`) | weighted variation toolbox (§5.2) | M00 | G2 |
+| M03 | `Gaussian.lean` | Gaussian moments `∫ |e·h| e^{-b|h|²} dA(h)`, truncated versions | M00 | G3 |
+| M04 | `Reduction.lean` | Lemmas 5.2, 5.3: pair energy ≈ Gaussian energy | M00, M01, M03 | G4 |
+| M05 | `Smooth.lean` | Lemmas 5.4, 5.6, Cor. 5.5 for the Gaussian energy | M00, M03 | G3 |
+| M06 | `Bulk.lean` | mollification comparison (Lemma 5.9), lower/upper bounds (Lemma 5.7), Prop. 5.1, Thm 1.1, Cor. 5.8 | M01–M05 | G2 |
+| M07 | `Ginibre.lean` (+ `Ginibre/*.lean`) | Ginibre orthonormal system, kernel formula, kernel estimates, `BulkPotential` | M00, M01 | G1 |
+| M07b | `GinibreBulk.lean` | `theorem11_ginibre`, `prop51_printed_false_ginibre` | M06, M07 | G2 |
+| M08 | `Erfc.lean` | `erfc` toolbox, (26), the integral of Lemma 1.4 | M00 | G5 |
+| M09 | `EdgeIntegrals.lean` | (32), Lemma 6.2, `f(δ)`, the constant of Theorem 1.2 | M08 | G5 |
+| M10 | `RiemannSum.lean` | trapezoid rule, Lemma 4.2 (corrected and printed) | M00 | G6 |
+| M11 | `Printed.lean` | Lemma 1.3, 1.4 printed forms false (Ginibre), Lemma 6.3 integral | M07, M08 | G6 |
+| M12 | `Main.lean` | imports every module with a main result | all | coordinator |
+
+## 4. Pinned statements
+
+All in `namespace CS`, with
+`open MeasureTheory Metric Set Filter Polynomial Complex` and
+`open scoped ENNReal NNReal Topology Real ComplexConjugate`. Every statement below has been
+checked to elaborate against `Defs.lean` and `GaussEnergy.lean`. Each must appear **verbatim**
+(name, binders, statement) in the file of its module, with a docstring citing the paper
+(page, equation/lemma number) and, where relevant, the NOTEBOOK entry. Main results (for
+comparator) are marked ★; the others are interfaces between modules.
+
+```lean
+/-! M01 `Kernel.lean` -/
+-- ★
+theorem isReproducingFamily_corrKernel {Q : ℂ → ℝ} (hQ : Continuous Q) {p : ℕ → ℕ → ℂ[X]}
+    (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
+    IsReproducingFamily (fun n => corrKernel Q n (p n))
+
+/-! M02 `BV.lean` -/
+theorem weightedVariation_le_lintegral (ω : ℂ → ℝ) {g : ℂ → ℝ} (hg : ContDiff ℝ 1 g)
+    (hgc : HasCompactSupport g) :
+    weightedVariation ω g ≤ ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal (ω z)
+
+theorem lintegral_le_weightedVariation {ω : ℂ → ℝ} (hω : Continuous ω) {g : ℂ → ℝ}
+    (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g) (hpos : ∀ z ∈ tsupport g, 0 < ω z) :
+    ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal (ω z) ≤ weightedVariation ω g
+
+/-! M03/M05 `Gaussian.lean`, `Smooth.lean` -/
+theorem gaussEnergy3_le (a : ℂ → ℝ) (n : ℕ) {r : ℝ} (hr : 0 ≤ r) (f : ℂ → ℝ) :
+    gaussEnergy3 a n r f ≤ ENNReal.ofReal (n * r ^ 3 + 1 / n) * gaussEnergy a n r f
+
+theorem tendsto_gaussEnergy_smooth {a : ℂ → ℝ} {V : Set ℂ} (hV : IsOpen V)
+    (ha : ContinuousOn a V) (hapos : ∀ z ∈ V, 0 < a z) {M : ℝ} (hM : 0 < M) {g : ℂ → ℝ}
+    (hg : ContDiff ℝ 2 g) (hgc : HasCompactSupport g) (hgV : tsupport g ⊆ V) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * gaussEnergy a n (M * Real.log n / √n) g)
+      atTop (𝓝 (ENNReal.ofReal (1 / (π * √π)) *
+        ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z)))
+
+theorem gaussEnergy_smooth_le {a : ℂ → ℝ} {V : Set ℂ} (hV : IsOpen V)
+    (hal : LocallyLipschitzOn V a) (hapos : ∀ z ∈ V, 0 < a z) {L : Set ℂ} (hL : IsCompact L)
+    (hLV : L ⊆ V) {M : ℝ} (hM : 0 < M) :
+    ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ g : ℂ → ℝ, ContDiff ℝ 1 g → HasCompactSupport g →
+      tsupport g ⊆ L →
+        (ENNReal.ofReal √n)⁻¹ * gaussEnergy a n (M * Real.log n / √n) g ≤
+            ENNReal.ofReal (1 / (π * √π) + C / √n) *
+              ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z) ∧
+          (ENNReal.ofReal √n)⁻¹ * gaussEnergy3 a n (M * Real.log n / √n) g ≤
+            ENNReal.ofReal (C / √n) * ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z)
+
+/-! M04 `Reduction.lean` -/
+theorem exists_pairEnergy_gaussEnergy {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
+    (hQ : BulkPotential Q Qc U) (hK : IsReproducingFamily K) (hE : KernelEstimates Q Qc U K)
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) :
+    ∃ M : ℝ, 0 < M ∧ ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ f : ℂ → ℝ, Integrable f →
+      Function.support f ⊆ L →
+        pairEnergy (K n) f ≤ gaussEnergy (qLap Q) n (M * Real.log n / √n) f
+            + ENNReal.ofReal C * gaussEnergy3 (qLap Q) n (M * Real.log n / √n) f
+            + ENNReal.ofReal (C / n) * ∫⁻ z, ‖f z‖ₑ ∧
+        gaussEnergy (qLap Q) n (M * Real.log n / √n) f ≤ pairEnergy (K n) f
+            + ENNReal.ofReal C * gaussEnergy3 (qLap Q) n (M * Real.log n / √n) f
+            + ENNReal.ofReal (C / n) * ∫⁻ z, ‖f z‖ₑ
+
+/-! M06 `Bulk.lean` -/
+-- ★ Proposition 5.1 (corrected constant, N-01; support in the bulk, N-03; [f] = ∞ allowed, N-04)
+theorem prop51 {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
+    (hQ : BulkPotential Q Qc U) (hK : IsReproducingFamily K) (hE : KernelEstimates Q Qc U K)
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {f : ℂ → ℝ} (hf : Integrable f)
+    (hfL : Function.support f ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * pairEnergy (K n) f) atTop
+      (𝓝 (ENNReal.ofReal (1 / (π * √π)) * weightedVariation (fun z => √(qLap Q z)) f))
+
+-- ★ the printed constant of Proposition 5.1 is false whenever 0 < [f] < ∞
+theorem prop51_printed_false {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
+    (hQ : BulkPotential Q Qc U) (hK : IsReproducingFamily K) (hE : KernelEstimates Q Qc U K)
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {f : ℂ → ℝ} (hf : Integrable f)
+    (hfL : Function.support f ⊆ L) (h0 : weightedVariation (fun z => √(qLap Q z)) f ≠ 0)
+    (htop : weightedVariation (fun z => √(qLap Q z)) f ≠ ⊤) :
+    ¬ Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * pairEnergy (K n) f) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun z => √(qLap Q z)) f))
+
+-- ★ Theorem 1.1 (weighted perimeter form)
+theorem theorem11 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
+    (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (p n) A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)))
+
+-- ★ Theorem 1.1 (ℋ¹ form, under De Giorgi's (24) for A)
+theorem theorem11_hausdorff {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
+    (hAL : A ⊆ L)
+    (hDG : weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) =
+      ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (p n) A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
+
+-- ★ Corollary 5.8 (N-15)
+theorem cor58 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) :
+    ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
+      numberVariance Q n (p n) A ≤
+        ENNReal.ofReal (√n / (2 * π * √π)) *
+            weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)
+          + ENNReal.ofReal C *
+            (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1)
+
+/-! M07 `Ginibre.lean` -/
+-- ★
+theorem ginibre_isOrthonormalPolys (n : ℕ) : IsOrthonormalPolys ginibreQ n (ginibrePoly n)
+
+theorem corrKernel_ginibre (n : ℕ) (z w : ℂ) :
+    corrKernel ginibreQ n (ginibrePoly n) z w =
+      (n : ℂ) * (Real.exp (-(n * (‖z‖ ^ 2 + ‖w‖ ^ 2)) / 2) : ℂ) *
+        ∑ j ∈ Finset.range n, ((n : ℂ) * z * conj w) ^ j / (j.factorial : ℂ)
+
+theorem norm_corrKernel_ginibre_le (n : ℕ) (z w : ℂ) :
+    ‖corrKernel ginibreQ n (ginibrePoly n) z w‖ ≤ n
+
+theorem qLap_ginibreQ (z : ℂ) : qLap ginibreQ z = 1
+
+-- ★
+theorem ginibre_bulkPotential : BulkPotential ginibreQ ginibreQc (ball 0 1)
+
+-- ★
+theorem ginibre_kernelEstimates :
+    KernelEstimates ginibreQ ginibreQc (ball 0 1) (fun n => corrKernel ginibreQ n (ginibrePoly n))
+
+/-! M07b `GinibreBulk.lean` -/
+-- ★ Theorem 1.1 for the Ginibre ensemble, unconditionally ([Lin], [LMOC])
+theorem theorem11_ginibre {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ ball 0 1) {A : Set ℂ}
+    (hA : MeasurableSet A) (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance ginibreQ n (ginibrePoly n) A)
+      atTop (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        weightedVariation (fun _ => 1) (A.indicator fun _ => 1)))
+
+-- ★ the printed constant of Proposition 5.1 fails for the Ginibre ensemble
+theorem prop51_printed_false_ginibre :
+    ∃ f : ℂ → ℝ, Integrable f ∧ HasCompactSupport f ∧ tsupport f ⊆ ball 0 1 ∧
+      ¬ Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+          pairEnergy (corrKernel ginibreQ n (ginibrePoly n)) f) atTop
+        (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun _ => 1) f))
+
+/-! M08 `Erfc.lean` -/
+theorem erfc_ofReal (x : ℝ) :
+    erfc x = (((2 / √π) * ∫ t in Ioi x, Real.exp (-t ^ 2) : ℝ) : ℂ)
+
+theorem re_erfc_mul_I (y : ℝ) : (erfc (y * I)).re = 1
+
+-- ★ (26), corrected (N-06)
+theorem closedForm26 (a b β : ℝ) :
+    ((2 * √2 / √π : ℝ) : ℂ) *
+        ∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I) =
+      cexp (-(a - b) ^ 2 / 2 - β * (a + b) / 2 * I - β ^ 2 / 8) *
+        erfc ((a + b) / √2 - β / (2 * √2) * I)
+
+-- ★ (26) as printed is false
+theorem closedForm26_printed_false :
+    ¬ ∀ a b β : ℝ, ((2 * √2 / √π : ℝ) : ℂ) *
+        ∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I) =
+      cexp (-a ^ 2 / 2 - b ^ 2 / 2 - (a + b) * β / 2 * I + β ^ 2 / 8) *
+        erfc ((a + b) / √2 - β / (2 * √2) * I)
+
+-- ★ the integral in the proof of Lemma 1.4
+theorem lemma14_integral (x : ℝ) :
+    ∫ t in Ioi (0 : ℝ), t * Real.exp (-2 * (x + t) ^ 2) =
+      Real.exp (-2 * x ^ 2) / 4 - √π / (2 * √2) * x * (erfc (√2 * x)).re
+
+-- ★ ... which is not O(e^{-2x²}) as x → -∞ (N-07)
+theorem lemma14_integral_not_isBigO :
+    ¬ (fun x : ℝ => ∫ t in Ioi (0 : ℝ), t * Real.exp (-2 * (x + t) ^ 2)) =O[atBot]
+      (fun x => Real.exp (-2 * x ^ 2))
+
+/-! M09 `EdgeIntegrals.lean` -/
+-- ★ (32)
+theorem integral_exp_mul_norm_erfc_sq (s : ℝ) :
+    ∫ θ : ℝ, Real.exp (-θ ^ 2) * ‖erfc ((s + θ * I) / √2)‖ ^ 2 = 2 * √π * (erfc s).re
+
+-- ★ Lemma 6.2 (with c = √ΔQ(z₀)/|φ'(z₀)| and ε_n = M √(log n) → ∞)
+theorem lemma62 (δ c : ℝ) (hc : 0 < c) (ε : ℕ → ℝ) (hε : Tendsto ε atTop atTop) :
+    Tendsto (fun n : ℕ => ∫ η in -ε n..δ, ∫ ξ in δ..ε n,
+        ∫ θ in -(c * √(Real.log n))..(c * √(Real.log n)),
+          Real.exp (-(ξ - η) ^ 2 - θ ^ 2) * ‖erfc ((ξ + η + θ * I) / √2)‖ ^ 2) atTop
+      (𝓝 (π / √2 * ∫ t in Ioi (√2 * δ), (erfc t * erfc (-t)).re))
+
+-- ★ (p. 7)
+theorem edgeProfile_zero : edgeProfile 0 = 1 / 2
+-- ★
+theorem tendsto_edgeProfile_atBot : Tendsto edgeProfile atBot (𝓝 1)
+-- ★
+theorem tendsto_edgeProfile_atTop : Tendsto edgeProfile atTop (𝓝 0)
+
+-- ★ the constant in the proof of Theorem 1.2 (p. 33)
+theorem edge_constant (δ : ℝ) :
+    1 / π ^ 2 * (1 / 4) * (π / √2 * ∫ t in Ioi (√2 * δ), (erfc t * erfc (-t)).re) =
+      edgeProfile (√2 * δ) / (2 * π * √π)
+
+/-! M10 `RiemannSum.lean` -/
+-- ★ Lemma 4.2, corrected (N-09): uniformly for Re ξ, Re η ≥ -(γ₀/2) log n
+theorem lemma42 {γ : ℝ} (hγ : 0 < γ) :
+    ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ a b β : ℝ, -(γ / 2 * Real.log n) ≤ a →
+      -(γ / 2 * Real.log n) ≤ b →
+        ‖∑ j ∈ Finset.Icc 1 ⌊√n * Real.log n⌋₊, ((γ / √n : ℝ) : ℂ) *
+              cexp (-(a + j * γ / √n) ^ 2 - (b + j * γ / √n) ^ 2 + β * (j * γ / √n) * I)
+            - ((∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I))
+              - ((γ / (2 * √n) * Real.exp (-a ^ 2 - b ^ 2) : ℝ) : ℂ))‖ ≤
+          C * (|a| + |b| + |β| + Real.log n) ^ 2 * Real.log n / n
+
+-- ★ Lemma 4.2 as printed ("uniformly for ξ, η ∈ ℂ") is false
+theorem lemma42_printed_false {γ : ℝ} (hγ : 0 < γ) :
+    ¬ ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ a b β : ℝ,
+        ‖∑ j ∈ Finset.Icc 1 ⌊√n * Real.log n⌋₊, ((γ / √n : ℝ) : ℂ) *
+              cexp (-(a + j * γ / √n) ^ 2 - (b + j * γ / √n) ^ 2 + β * (j * γ / √n) * I)
+            - ((∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I))
+              - ((γ / (2 * √n) * Real.exp (-a ^ 2 - b ^ 2) : ℝ) : ℂ))‖ ≤
+          C * (|a| + |b| + |β| + Real.log n) ^ 2 * Real.log n / n
+
+/-! M11 `Printed.lean` -/
+-- ★ Lemma 1.3 as printed is false: Ginibre (S_Q = closed unit disc, φ = id, n⃗(z₀) = z₀,
+-- ΔQ = 1), z₀ = 1, w₀ = e^{-iτ}, τ = √(log n / n), ξ = η = 0 (N-05)
+theorem lemma13_printed_false :
+    ¬ ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ w₀ : ℂ, ‖z₀‖ = 1 → ‖w₀‖ = 1 →
+      ‖z₀ - w₀‖ ≤ √(Real.log n / n) → ∀ ξ η : ℂ, ‖ξ‖ ≤ √(Real.log n) → ‖η‖ ≤ √(Real.log n) →
+        |‖corrKernel ginibreQ n (ginibrePoly n) (z₀ + z₀ * ξ / √n) (w₀ + w₀ * η / √n)‖ / n
+            - 1 / 2 * (‖cexp (-‖ξ - η‖ ^ 2 / 2 - n * Complex.log (z₀ * conj w₀) ^ 2 / 2)‖ *
+              ‖erfc ((ξ + conj η) / √2 + √n * Complex.log (z₀ * conj w₀) / √2)‖)| ≤
+          C * Real.log n ^ 3 / √n *
+            (‖cexp (-‖ξ - η‖ ^ 2 / 2 - n * Complex.log (z₀ * conj w₀) ^ 2 / 2)‖ *
+              ‖erfc ((ξ + conj η) / √2 + √n * Complex.log (z₀ * conj w₀) / √2)‖)
+
+-- ★ Lemma 1.4 as printed is false: Ginibre, z₀ = w₀ = 1, ξ = η = -2√(log n) (N-07)
+theorem lemma14_printed_false :
+    ¬ ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ w₀ : ℂ, ‖z₀‖ = 1 → ‖w₀‖ = 1 →
+      ∀ ξ η : ℂ, ‖ξ‖ ≤ 2 * √(Real.log n) → ‖η‖ ≤ 2 * √(Real.log n) →
+        ‖corrKernel ginibreQ n (ginibrePoly n) (z₀ + z₀ * ξ / √n) (w₀ + w₀ * η / √n)‖ / √n ≤
+          C * ‖(1 / (2 * π) : ℂ) /
+              ((z₀ + z₀ * ξ / √n) * conj (w₀ + w₀ * η / √n) - 1)‖ *
+            Real.exp (-ξ.re ^ 2 - η.re ^ 2)
+
+-- ★ the integral in the proof of Lemma 6.3 (with the circular distance d, N-10)
+theorem lemma63_integral {r : ℝ} (hr : 0 < r) (hrπ : r ≤ π) :
+    ∫ θ₁ in -π..π, ∫ θ₂ in -π..π,
+        {u : ℝ × ℝ | r ≤ |Complex.arg (cexp ((u.1 - u.2) * I))|}.indicator
+          (fun u => 1 / ‖cexp ((u.1 - u.2) * I) - 1‖ ^ 2) (θ₁, θ₂) =
+      2 * π * Real.cot (r / 2)
+```
+
+## 5. Proof route for Section 5 (binding outline; the module documents give the details)
+
+Notation: `a = qLap Q`, `ω = √a`, `r_n = M log n / √n`, `F_n(f) = pairEnergy (K n) f`,
+`G_n(f) = gaussEnergy a n r_n f`, `G³_n(f) = gaussEnergy3 a n r_n f`,
+`c = 1/(π√π)`, `‖f‖₁ = ∫⁻ ‖f‖ₑ`. Fix compacts `L ⊆ L₁ ⊆ L₂ ⊆ U`, `L₁` a closed
+neighbourhood of `L`, `L₂` of `L₁`, on which `a` is uniformly continuous, Lipschitz at small
+scales and `a₀ ≤ a ≤ a₁`, `a₀ > 0`.
+
+### 5.1 Reduction (M04, Lemmas 5.2, 5.3)
+1. *Off-diagonal* (Lemma 5.2). For `w ∈ L₁`, (17) and `Q - Qc ≥ η' log |z|² - C'` (from
+   `growth`, `obstacle_growth`, `obstacle_le`) give
+   `∫_{|z-w| ≥ r_n} |K_n(z,w)|² dA(z) ≤ C n^{2 - 2εM}` for `n ≥ n₀`. With
+   `|f(z) - f(w)| ≤ |f(z)| + |f(w)|`, symmetry (`norm_symm`) and `support f ⊆ L`, the part of
+   `F_n(f)` with `|z - w| ≥ r_n` is `≤ C n^{2-2εM} ‖f‖₁`; choose `M` with `2εM ≥ 3`.
+2. *Near-diagonal* (Lemma 5.3). For `w ∈ L₁`, `|z - w| < r_n`, (16) and (21) give
+   `||K_n(z,w)|² - modelKernel a n w z| ≤ C (n|z-w|³ + 1/n) modelKernel a n w z + C/n`.
+   (Write `|K|² = |K(w,w)| · B` and use `|K(w,w)| = n a(w)(1 + O(1/n))`, `|K(w,w)| ≥ n a₀/2`.)
+   For `w ∉ L₁` and `|z-w| < r_n < dist(L, L₁ᶜ)` the integrand `|f(z) - f(w)|` vanishes.
+   The additive `C/n` integrates to `≤ C n⁻¹ r_n² ‖f‖₁`. This gives the pinned two-sided bound.
+
+### 5.2 Weighted BV toolbox (M02)
+(B1) `weightedVariation_le_lintegral` (integration by parts, `C¹_c`).
+(B2) `lintegral_le_weightedVariation` (test fields `ψ_k = (ω ∇g / √(|∇g|² + 1/k))`, mollified;
+   `|ψ_k| ≤ (1 - c_k) ω` before mollification, `ω ≥ ω₀ > 0` near `tsupport g`).
+(B3) mollification: for a mollifier `ρ` supported in `B(0, ε)`,
+   `[f * ρ]^ω ≤ [f]^{ω_ε}`, `ω_ε(z) = sup_{|u| ≤ ε} ω(z + u)`; with localisation (B6),
+   `[f * ρ]^ω ≤ (1 + η(ε)) [f]^ω` for `f` supported in `L`, `η(ε) → 0`.
+(B4) lower semicontinuity under `L¹` convergence.
+(B5) `‖f * ρ_k - f‖₁ → 0` for `f ∈ L¹`.
+(B6) localisation and monotonicity in the weight: if `ω₁ ≤ ω₂` on a neighbourhood of a compact
+   containing `support f`, then `[f]^{ω₁} ≤ [f]^{ω₂}`; homogeneity `[f]^{tω} = t [f]^ω`.
+(B7) translation: `∫ |f(z + h) - f(z)| dz ≤ |h| [f]^1` for `f ∈ L¹` with compact support.
+The author of M02/M06 chooses the exact (non-pinned) statements.
+
+### 5.3 Smooth case (M05, Lemmas 5.4, 5.6; corrected constant)
+For `g ∈ C¹_c`: `|g(w+h) - g(w)| ≤ ∫_0^1 |∇g(w + th)·h| dt`; substitute `v = w + th`;
+`modelKernel a n (v - th) (v - th + h) ≤ (1 + C|h|) e^{C n |h|³} modelKernel a n v (v + h)` on
+`|h| ≤ r_n` (Lipschitz `a`); the exact moment
+`∫ |e·h| n² a² e^{-n a |h|²} dA(h) = √n √a / √π` (`|e| = 1`, M03) gives
+`n^{-1/2} G_n(g) ≤ (c + C/√n) ∫ |∇g| ω dx dy`, uniformly in `g` (Lemma 5.6), and similarly
+`n^{-1/2} G³_n(g) ≤ (C/√n) ∫ |∇g| ω`. The limit (Lemma 5.4) for `g ∈ C²_c`: lower bound from
+`|g(w+h) - g(w)| ≥ |∇g(w)·h| - ½‖D²g‖ |h|²`, the truncation tail `|h| ≥ r_n` being
+`O(n^{-κ})`. No dominated convergence is needed (cf. N-13).
+
+### 5.4 Lower bound (M06; Lemma 5.9 and N-04)
+- *Infinite variation.* `G_n(f) ≥ a₀² H_n(f)` with the frozen-exponent energy
+  `H_n(f) = ∫∫_{|h|<r_n} |f(w+h) - f(w)| n² e^{-n a₁ |h|²} dA dA`. For a mollifier `ρ`,
+  `H_n(f * ρ) ≤ H_n(f)` (Minkowski + translation invariance), and
+  `n^{-1/2} H_n(g) → c' ∫ |∇g|` for `g ∈ C²_c` (M05 with `a ≡ a₁`, weight changed). Hence
+  `liminf n^{-1/2} G_n(f) ≥ a₀² c' [f]^1` by (B1), (B4), (B5); `[f]^1 = ∞ ⟺ [f]^ω = ∞` for `f`
+  supported in `L` (B6). So if `[f]^ω = ∞` the limit is `∞`.
+- *Finite variation* (Lemma 5.9). With `f_ε = f * ρ_ε` and `m(ε)` the modulus of continuity of
+  `a` on `L₂`: `modelKernel a n (v+u) (v+u+h) ≤ (1 + C m(ε)) e^{n m(ε)|h|²} modelKernel a n v (v+h)`
+  for `|u| ≤ ε`, so `G_n(f_ε) ≤ (1 + C m(ε)) (G_n(f) + E_n)`, where by (B7)
+  `E_n ≤ C m(ε) [f]^1` uniformly in `n`. Then
+  `liminf n^{-1/2} G_n(f) ≥ (1 + Cm(ε))⁻¹ c ∫ |∇f_ε| ω - C m(ε)[f]^1 ≥ (1+Cm(ε))⁻¹ c [f_ε]^ω - …`
+  by M05 and (B1); let `ε → 0` with (B4), (B5).
+- Combine with M04 (`G_n ≤ F_n + C G³_n + C n⁻¹ ‖f‖₁` and `G³_n ≤ (n r_n³ + 1/n) G_n`):
+  `liminf n^{-1/2} F_n(f) ≥ c [f]^ω`.
+
+### 5.5 Upper bound (M06; Lemma 5.7)
+For fixed `n`: `|F_n(f) - F_n(g)| ≤ F_n(f - g) ≤ 2 C n ‖f - g‖_{L¹(dA)}` (reproducing property
+and (18)). With `g = f_ε` (supported in `L₁` for small `ε`) and M04, M05:
+`n^{-1/2} F_n(f) ≤ (c + C/√n)(1 + C n r_n³ …) ∫ |∇f_ε| ω + C n^{-3/2} ‖f‖₁ + 2Cn^{1/2}‖f - f_ε‖`.
+Let `ε → 0` first (n fixed): `∫ |∇f_ε| ω ≤ [f_ε]^ω ≤ (1 + η(ε)) [f]^ω` by (B2), (B3). Then
+`limsup n^{-1/2} F_n(f) ≤ c [f]^ω`. The same chain with the sharper M05 bound for `G³_n` gives
+Corollary 5.8: `Var_n(A) = ½ F_n(𝟙_A) ≤ (√n c/2)[𝟙_A]^ω + C([𝟙_A]^ω + 1)` for `n ≥ n₀`, and
+for `n < n₀` use `Var_n(A) ≤ ∫_A |K_n(z,z)| dA ≤ C n₀ |L|`.
+
+### 5.6 Theorem 1.1
+`pairEnergy (K n) (𝟙_A) = 2 kernelVariance (K n) A` (M01, symmetry + Tonelli); apply `prop51`
+with `isReproducingFamily_corrKernel`. The factor `½` gives `1/(2π√π)` (N-01).
+
+## 6. NOTEBOOK
+`NOTEBOOK.md` records every error, gap, clarification and simplification found in the paper,
+numbered N-xx (the draft numbering 1–17 is being consolidated). Agents propose entries
+("NOTEBOOK candidates") in their module documents; the coordinator verifies them against the
+PDF and records them.

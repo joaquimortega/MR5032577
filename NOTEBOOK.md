@@ -1,40 +1,40 @@
-# Preliminary findings (coordinator, before blueprint) — MR5032577
+# NOTEBOOK (draft, to be consolidated after the referee audit rv0) — MR5032577
 
 Paper: Marzo–Molag–Ortega-Cerdà, Universality for fluctuations of counting statistics of random
 normal matrices, JLMS 113 (2026) e70462 (35 pp). PDF authoritative; TeX = arXiv v5, matches closely.
 
 ## Candidate errors (to verify against PDF)
-1. Sec 5 constant: Prop 5.1, Lemma 5.4, Cor 5.5, Lemma 5.6, Lemma 5.7 state 1/(2π√π); correct is
+N-01. Sec 5 constant: Prop 5.1, Lemma 5.4, Cor 5.5, Lemma 5.6, Lemma 5.7 state 1/(2π√π); correct is
    1/(π√π) (Ginibre check: ∫∫|1_A(z)-1_A(w)||K|^2 = 2 Var ≈ √n L/(π√π)). Lemma 5.4 last equality
    off by 2; Lemma 5.6 writes 2/π where (1/π)·4 = 4/π. Thm 1.1 (Var) constant 1/(2π√π) is right
    because (9) has the factor 1/2 which the proof of Thm 1.1 omits: two errors cancel.
-2. Def of [f]^ω_BV (Sec 3): sup ∫ f (div φ) ω is the variation of fω, not ∫ω d|Df|; should be
+N-02. Def of [f]^ω_BV (Sec 3): sup ∫ f (div φ) ω is the variation of fω, not ∫ω d|Df|; should be
    sup{∫ f div ψ : |ψ| ≤ ω} (Baldi). Also dA (1/π) normalization inconsistent with (24) and
    Lemma 5.7 (uses Lebesgue L¹). (23) justification via ∇(fω) − f∇ω does not work.
-3. Prop 5.1 lacks supp f ⊂ S̊_Q (compact).
-4. Lower bound (Lemma 5.9 + final proof): needs liminf, written limsup; also uses [f]_BV < ∞, so
+N-03. Prop 5.1 lacks supp f ⊂ S̊_Q (compact).
+N-04. Lower bound (Lemma 5.9 + final proof): needs liminf, written limsup; also uses [f]_BV < ∞, so
    the case [f] = ∞ (claimed in Prop 5.1/Thm 1.1 for every Borel A) is not covered.
-5. Lemma 1.3: sign of nΔQ (log φφ̄)²/(2|φ'|²) wrong (printed RHS unbounded; contradicts
+N-05. Lemma 1.3: sign of nΔQ (log φφ̄)²/(2|φ'|²) wrong (printed RHS unbounded; contradicts
    |K| ≤ √(K(z,z)K(w,w)) ≤ Cn). Correct: exp(-½|ξ-η+√(nΔQ) L/|φ'||²), L = log(φ(z0)φ̄(w0)).
    Lemma 6.1 proof silently uses the correct sign.
-6. (26)/(27): closed form of ∫_0^∞ e^{-(a+t)^2-(b+t)^2+iβt} dt: correct constant
+N-06. (26)/(27): closed form of ∫_0^∞ e^{-(a+t)^2-(b+t)^2+iβt} dt: correct constant
    -(a-b)²/2 - iβ(a+b)/2 - β²/8; printed -a²/2-b²/2 ... + nα²/8 (two errors), and the inferred
    |e^{n(A0(z)+Ā0(w))}| is then wrong too; (27) lacks the factor 1/2.
-7. Lemma 1.4: false for Re ξ ≪ 0 (Ginibre, z0=w0, ξ=η=-2√log n: K(z,z) ≥ n/2 vs bound → 0).
+N-07. Lemma 1.4: false for Re ξ ≪ 0 (Ginibre, z0=w0, ξ=η=-2√log n: K(z,z) ≥ n/2 vs bound → 0).
    Proof step ∫_0^∞ t e^{-2(x+t)^2} dt = O(e^{-2x²}) false for x → -∞.
-8. Thm 1.2 / Sec 6: Jacobian of (z0,ξ) ↦ z0 + n(z0)ξ/√(..) wrt arclength has no |φ'(z0)|; I_n's
+N-08. Thm 1.2 / Sec 6: Jacobian of (z0,ξ) ↦ z0 + n(z0)ξ/√(..) wrt arclength has no |φ'(z0)|; I_n's
    |φ'(z0)||φ'(w0)| factors and the "transform t back" step: the correct local computation gives
    ∫ √ΔQ dH¹ (arc length), NOT the harmonic measure ∫√ΔQ |φ'| dH¹. Then δ → -∞ recovers Thm 1.1
    exactly (paper's remark says it does not). NEEDS NUMERICAL CONFIRMATION (elliptic Ginibre).
-9. Lemma 4.2: Q(z0) → ΔQ(z0); Euler–Maclaurin endpoint correction sign; "uniformly for ξ,η ∈ ℂ"
+N-09. Lemma 4.2: Q(z0) → ΔQ(z0); Euler–Maclaurin endpoint correction sign; "uniformly for ξ,η ∈ ℂ"
    too strong (tail truncation needs Re ξ, Re η ≳ -log n).
-10. Ĩ_n threshold log n/√n should be √(log n/n) (gap otherwise); dH¹(w0) twice in I_n, Ĩ_n.
-11. Lemma 5.4 DCT majorant depends on n; c_Q undefined (use ‖∇f‖∞ bound).
-12. Lemma 5.2: "uniformly for n = 1,2,..." only n ≥ n0; n^{2-εδ} after dividing by √n.
-13. (21) asserted as refinement of AHM (7.5), not literally in the literature.
-14. Cor 5.8: needs A ⊂ K ⋐ S̊_Q; O(1) depends on perimeter; hypotheses on Q differ from Thm 1.1.
-15. Lemma 6.2: limit follows by monotone convergence; (31) only needed for a rate.
-16. Typos: Suhb; equilibirum; sup{Q(z)} should be q(z); Herglotz dH¹(z) → dH¹(ζ), 1/(2π);
+N-10. Ĩ_n threshold log n/√n should be √(log n/n) (gap otherwise); dH¹(w0) twice in I_n, Ĩ_n.
+N-13. Lemma 5.4 DCT majorant depends on n; c_Q undefined (use ‖∇f‖∞ bound).
+N-11. Lemma 5.2: "uniformly for n = 1,2,..." only n ≥ n0; n^{2-εδ} after dividing by √n.
+N-12. (21) asserted as refinement of AHM (7.5), not literally in the literature.
+N-15. Cor 5.8: needs A ⊂ K ⋐ S̊_Q; O(1) depends on perimeter; hypotheses on Q differ from Thm 1.1.
+N-14. Lemma 6.2: limit follows by monotone convergence; (31) only needed for a rate.
+N-16. Typos: Suhb; equilibirum; sup{Q(z)} should be q(z); Herglotz dH¹(z) → dH¹(ζ), 1/(2π);
     ΔQ(w - 1/√n) missing zt; o(n) → o(√n) in Lemma 5.9; 1/√n missing in final proof; (27) says
     ξ,η = O(√n) instead of O(√log n).
 
@@ -50,7 +50,7 @@ D. Counterexamples: printed Lemma 1.3, printed Lemma 1.4 (Ginibre).
 Not formalized: Thm 1.2, Lemmas 1.3/1.4 positive forms, Sec 4 (HW expansions), (24), (8)/(9).
 
 ## Report from the author (J. Ortega-Cerdà, 2026-12-16)
-17. Lemma 4.2's additive error (and the endpoint term -(γ0/(2√n)) e^{-a²-b²}) is dropped in the
+N-17. Lemma 4.2's additive error (and the endpoint term -(γ0/(2√n)) e^{-a²-b²}) is dropped in the
     computations that follow it (§4, (26)–(27), proof of Lemma 1.3). This does not change the
     statement of Theorem 1.2 (checked by the author), only its proof. Lemma 1.3 as printed is
     missing an additive error term, and the relative form (1/2 + O(log³n/√n))·|erfc(...)| cannot
