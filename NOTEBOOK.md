@@ -45,6 +45,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-23 | 31, 33 | G | (30) is not uniform for `ξ + η ≪ 0`; the reduction to `I_n` uses external near-edge estimates | — |
 | N-24 | 3 | C | Orthonormality "for `j, k = 0, 1, …`": only `j, k < n` is needed (and finite) | `IsOrthonormalPolys` |
 | N-25 | 2–4 | C | (8), (9) are proved here from (3) (Andreief) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
+| N-26 | 10–11 | C | (14) needs "`w ∈ K`"; the `min(d_K, |z-w|)` in (17) is essential | `KernelEstimates` |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -323,7 +324,8 @@ Cauchy–Schwarz step discards). So the proof of Theorem 1.2 has a gap even afte
 ## N-19 (G). (18) (p. 12)
 
 "One immediate consequence of (17) is `𝒦_n(z,z) ≤ Cn` uniformly for `z ∈ ℂ`": (17) is stated for
-`w ∈ K` only. (18) holds (by [9]), and Section 5 only uses it on `K`, where it follows from (16).
+`w ∈ K` only. (18) holds (by [9]), and Section 5 only uses it on `K`, where it follows from (16). For Ginibre (18)
+holds on all of `ℂ` with `C = 1`.
 **Formalization:** not assumed; `norm_diag_sub_le` gives it on compacts from (14)–(15).
 
 ## N-20 (G/C). (24) for infinite perimeter (pp. 5, 13)
@@ -357,14 +359,25 @@ alone does not give it. (rv0 §F5, F8.)
 ## N-24 (C). Orthonormality (p. 3)
 
 "`∫ p_j p̄_k e^{-nQ} dA = δ_{jk}`, `j, k = 0, 1, …`": by (2) the moments `∫|z|^{2j} e^{-nQ}` are finite
-only for `j < n(1+η) - 1`; only `j, k < n` are needed for (5). **Formalization:**
+only for `j < n(1+η) - 1` (e.g. `Q = 2 log(1+|z|²)` satisfies (2) and has finite moments only for
+`j < 2n - 1`); only `j, k < n` are needed for (5). **Formalization:**
 `IsOrthonormalPolys` (Defs).
 
 ## N-25 (C). (8) and (9) (pp. 2–4)
 
 The paper quotes (4), (8), (9) as standard. Here the law of the eigenvalues is (3), and (8), (9) are
-proved from it (Vandermonde, Andreief's identity, the reproducing property).
+proved from it (Vandermonde, Andreief's identity, the reproducing property). The reproducing
+property in the form `∫ |𝒦_n(z,w)|² dA(z) = 𝒦_n(w,w)`, used on p. 12 ("by the reproducing property
+of the kernel, it defines a probability measure"), is not stated; p. 10 gives the polynomial
+reproducing formula, from which it follows by orthonormality (`isReproducingFamily_corrKernel`).
 **Formalization:** `variance_linearStatistic`, `numberVariance_eq_kernelVariance`.
+
+## N-26 (C). The hypotheses (14) and (17) (pp. 10–11)
+
+(14) holds "uniformly for `|z - w| < ε`" with `w ∈ K` (or `z, w` in a neighbourhood of `K`), which is
+not said. In (17) the `min(d_K, |z - w|)` is essential: for Ginibre at fixed `n`,
+`|𝒦_n(z,w)| e^{n(Q-Q̌)(z)/2}/n` decays only polynomially as `|z| → ∞`, so `e^{-ε√n|z-w|}` alone would be
+false. (M07 author.)
 
 ## Implementation log
 
