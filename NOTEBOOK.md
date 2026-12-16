@@ -47,6 +47,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-25 | 2–4 | C | (8), (9) are proved here from (3) (Andreief) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
 | N-26 | 10–11 | C | (14) needs "`w ∈ K`"; the `min(d_K, |z-w|)` in (17) is essential | `KernelEstimates` |
 | N-27 | 4 | **E** | `lim N_A/n = ∫_A ΔQ dA` needs `A ∩ S_Q` | — |
+| N-28 | 31 | G | The derivation of (31): a sign error and a conditionally convergent step | `integral_exp_mul_norm_erfc_sq` |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -88,6 +89,13 @@ The correct approximation is by mollification (as in Lemma 5.9). (rv0 §C1, C2.)
 **Formalization.** `CS.weightedVariation` is the corrected definition; the approximation facts are
 proved in `BV.lean` (or taken from Tau Ceti).
 
+Further (M02, M02b authors): the paper's pointer "[4, Thm 3.84] for `∇(ω𝟙_A)`" belongs to the
+printed definition; with the corrected one the route is `[𝟙_A]^ω = ∫ ω d|D𝟙_A|`, De Giorgi, Federer.
+The weight `√ΔQ` is only continuous and may vanish off `S_Q`, while [13] assumes a positive `C¹`
+weight; only the weight near the support matters (Section 5 works on `K ⋐ S̊_Q`). (22)–(23) give no
+control of the supports of the approximants, which Section 5 needs (the lemmas fix `K`);
+mollification gives it.
+
 ## N-03 (E). Proposition 5.1 needs the support in the bulk (p. 21)
 
 **Printed.** "Let `f : ℂ → ℝ` be a compactly supported function in `L¹(ℂ)`."
@@ -118,6 +126,9 @@ included).
 a₀² n² e^{-n a₁ |h|²}` on a compact neighbourhood of `K`, where `a₀ ≤ ΔQ ≤ a₁`; for this
 translation-invariant kernel, mollification decreases the energy (Minkowski), and the smooth case
 gives `liminf ≥ c [f]^1 = ∞`. (Blueprint README §5.4.) (rv0 §E3, E4.)
+
+Also (M06 author): passing to the limit in `j` (p. 29) needs the lower semicontinuity
+`[f] ≤ liminf_j [f_j]` under `L¹` convergence, which is not stated.
 
 ## N-05 (E). Lemma 1.3, equation (13): the sign of the `L²` term (p. 8)
 
@@ -169,6 +180,8 @@ that for points inside the droplet `𝒮` requires `φ` continued analytically a
 **Consequence.** N-18 (Lemma 6.3).
 
 **Formalization.** `lemma14_integral`, `lemma14_integral_not_isBigO`, `lemma14_printed_false`.
+
+Precisely (M08 author): for `x ≤ 0`, `∫_0^∞ t e^{-2(x+t)²} dt ≥ (√π/(2√2))|x|`.
 
 ## N-08 (E). Theorem 1.2: arc length, not the harmonic measure (pp. 1, 7, 29–31)
 
@@ -250,6 +263,9 @@ The shift by `w` in "`Q(z+w) - Q̌(z+w) ≥ C_Q log|z|`" is unnecessary, and the
 of `Q̌ = log|z|² + O(1)` requires `R ≥ e^{C/η}`.
 **Formalization:** `exists_pairEnergy_gaussEnergy` (with explicit constants).
 
+The exponents in the bound for `B_n^{(w)}` obtained from (17) are halved in the printed computation
+(`e^{-ε√nδ_n}` for `|𝒦_n|²`); still sufficient (M06 author).
+
 ## N-12 (E). (21) omits a relative error of order `|z - w|` (p. 12)
 
 **Printed.** `B_n^{(w)}(z) = (n²|B₀(w, z̄)|² + O(n))/(nΔQ(w) + O(1)) e^{-nΔQ(w)|z-w|² + O(n|z-w|³)} + O(n⁻²)
@@ -264,6 +280,14 @@ blueprint author of M04 (numerics for `Q = |z|⁴`: ratio `18.3, 37.6, 56.1` for
 **Formalization.** The formalization assumes (14)–(15) (the result of [14], [9] that the paper
 quotes) and derives the corrected form (`norm_sq_sub_modelKernel_le`).
 
+Further (M04a author): (21) uses `B₀(w, z̄)` while (15) has `B₀(z, w̄)`, so (14) is applied with `z`
+and `w` exchanged, using `|𝒦_n(z,w)| = |𝒦_n(w,z)|`; the exponent in the first line of (21) rests on
+the Hermitian symmetry `Q(z, w̄) = conj Q(w, z̄)` of the polarization (an identity theorem across
+`ℝ² ⊂ ℂ²`) and on the exact identity `Re(Q(z,w̄) - Q(z)/2 - Q(w)/2) = -½·(mixed second difference)`,
+neither stated; the additive `O(n⁻²)` absorbs the cross term `2 Re 𝒦¹ Ē` only through
+`e^{-s/2}/n ≤ (e^{-s} + n⁻²)/2`. Example: `Q = |z|² + |z|⁴` has `B₀(z,w) = 1 + 4zw`, relative
+deviation `8|w|n^{-3/4}/(1+4|w|²)` at `|z-w| = n^{-3/4}`, printed allowance `n^{-5/4} + n^{-1}`.
+
 ## N-13 (G/S). Lemma 5.4 (p. 24)
 
 The dominating function `C√ΔQ(w)∫_0^{√c_Q}‖∇f(w + zt/√n)‖ dt |z| e^{-|z|²}` depends on `n` (and
@@ -272,11 +296,26 @@ Simpler: `|f(w + z/√(nΔQ)) - f(w)| ≤ ‖∇f‖_∞ |z|/√(nΔQ)`, a fixed
 (The formalization avoids dominated convergence: Taylor bounds and the exact Gaussian moment.)
 (rv0 §E6.)
 
+Simplification (M05 author): Lemma 5.4 needs neither dominated convergence nor the pointwise
+limit: the upper bound follows by transporting along segments (`|g(w+h) - g(w)| ≤ ∫_0^1 |∇g(w+th)·h| dt`,
+`v = w + th`) with the modulus of continuity of `ΔQ`, the lower bound from a Taylor bound and the
+Gaussian tail; only continuity of `ΔQ` is needed. The directional moment
+`∫ |ℓ(h)| e^{-b|h|²} dA(h) = ‖ℓ‖/(√π b^{3/2})` follows from a rotation and Fubini (no `∫|cos θ| = 4`).
+In Lemma 5.6 the factor `e^{CnK|h|³}` is handled pointwise (`e^X ≤ 1 + X e^X`), with no `log n` loss.
+
 ## N-14 (S). Lemma 6.2 (p. 32)
 
 The integrand is nonnegative and the domains increase, so the limit is the integral over
 `η < δ < ξ`, `θ ∈ ℝ` by monotone convergence; the estimate (30) is needed only for a rate. (rv0 §F9.)
 **Formalization:** `lemma62`.
+
+Qualification (M09 author): monotone convergence needs `ε_n` increasing (true for the paper's
+`ε_n = M√(log n)`); for a general `ε_n → ∞` dominated convergence is used. The `t`-derivative
+identity of p. 32 can be replaced by the Tonelli identity
+`e^{-(ξ-η)²}·2√π erfc(ξ+η) = 8 ∫_{t>δ} e^{-2(ξ-δ+t)²} e^{-2(δ-η-t)²} dt` (no differentiation under
+the integral, no limit `t → ∞`). Closed form of `f` (p. 7): with `E(t) = erfc(t) erfc(-t)`,
+`f(δ) = (√(2π)/4)[-δE(δ) + e^{-δ²}(erfc(-δ) - erfc(δ))/√π + √(2/π) erfc(√2δ)]`, which gives
+`f(0) = ½`, `f(∓∞) = 1, 0` and `∫_ℝ E = 2√2/√π` directly.
 
 ## N-15 (G). Corollary 5.8 (p. 27)
 
@@ -312,6 +351,15 @@ all `A ⊂ K`" is false (a union of `m²` discs of radius `m⁻²` has perimeter
   (rv0 §F6, F7.)
 - TeX only (not in print): "equilibirum".
 
+- p. 5: the open-ball and closed-ball definitions of `∂_*A` agree (circles are Lebesgue null).
+- p. 8: the path of `∫_ζ^∞` in the definition of `erfc` for complex `ζ` is not specified (any path
+  to `+∞` inside `|arg| < π/4` eventually; the formalization uses the horizontal ray).
+- p. 25: `(1/n)𝒦_n(w - zt/√n, ·) = ΔQ(w) + O(|z|/√n + 1/n)` (the `1/n` is missing; harmless); the
+  compact `K′` must contain `Ω + B(0, δ log n/√n)`, not just `Ω`, and the last step needs
+  `inf_{K′} ΔQ > 0`.
+- p. 28 (Lemma 5.9): "`𝒦_n(u+v,u+v) = 𝒦_n(v,v) + O(1/j)`" should be `𝒦_n(v,v)(1 + O(1/j)) + O(1)`
+  (by (16) the difference is `O(n/j) + O(1)`); harmless.
+
 ## N-17 (G). Lemma 4.2's additive error and the zeros of `erfc` (author's report)
 
 Reported by J. Ortega-Cerdà (2026-12-16): Lemma 4.2's additive error (and its endpoint term) is
@@ -339,6 +387,9 @@ Cauchy–Schwarz step discards). So the proof of Theorem 1.2 has a gap even afte
 holds on all of `ℂ` with `C = 1`.
 **Formalization:** not assumed; `norm_diag_sub_le` gives it on compacts from (14)–(15).
 
+Simplification (M04a author): (16) on `K` follows from (14)–(15) at `z = w`
+(`𝒦¹_n(w,w) = n B₀(w,w̄) + B₁(w,w̄)`, `B₀(w,w̄) = ΔQ(w)`), and so does (18) on `K`.
+
 ## N-20 (G/C). (24) for infinite perimeter (pp. 5, 13)
 
 Theorem 1.1 is stated for every Borel `A ⋐ S̊_Q`. For `A` of infinite perimeter the left side is
@@ -346,6 +397,11 @@ Theorem 1.1 is stated for every Borel `A ⋐ S̊_Q`. For `A` of infinite perimet
 (`ℋ¹(∂_*A) < ∞ ⟹` finite perimeter), which is not cited. **Formalization:** `theorem11` (weighted
 perimeter form, all Borel `A ⋐ S̊_Q`), `theorem11_hausdorff` (the `ℋ¹(∂_*A)` form, for `A` of finite
 perimeter, from De Giorgi's and Federer's theorems in Tau Ceti).
+
+Update (M02b author): Federer's criterion (`ℋ¹(∂_*A) < ∞ ⟹` finite perimeter) is available in Tau
+Ceti, so the infinite-perimeter case is settled: Theorem 1.1 in its printed `ℋ¹` form holds for
+every Borel `A ⋐ S̊_Q` (both sides `∞` when `A` has infinite perimeter); the limit is finite iff `A`
+has finite perimeter (the corrected reading of the "Caccioppoli" remark, N-16).
 
 ## N-21 (G). Section 4 bookkeeping (pp. 14–18)
 
@@ -366,6 +422,10 @@ estimate was proved in the previous lemma" refers to a lemma that was commented 
 (30) is not uniform when `ξ + η ≪ 0` (harmless once the factor `e^{-(ξ-η)²}` is kept); the reduction
 of the variance to `I_n` and `Ĩ_n` needs the near-edge Gaussian decay of [9, Prop. 3.6], [5]; (17)
 alone does not give it. (rv0 §F5, F8.)
+
+Refinement of (30) (M09 author): `∫_T^∞ e^{-θ²}|erfc((s+iθ)/√2)|² dθ ≤ (8/(πT)) m(s)` with
+`m(s) = e^{-s²}` for `s ≥ 0` and `m(s) = 1` for `s < 0` (one integration by parts of the Fourier
+representation); with both tails the error in the "Hence" display is `≤ 8/(πT)`.
 
 ## N-24 (C). Orthonormality (p. 3)
 
@@ -396,6 +456,9 @@ not said. In (17) the `min(d_K, |z - w|)` is essential: for Ginibre at fixed `n`
 `|𝒦_n(z,w)| e^{n(Q-Q̌)(z)/2}/n` decays only polynomially as `|z| → ∞`, so `e^{-ε√n|z-w|}` alone would be
 false. (M07 author.)
 
+`B₁ = ½∂_z∂_w log B₀` needs a branch of `log B₀`; the principal branch works near the diagonal
+since `B₀(z, w̄) ≈ ΔQ(w) > 0` (M04a author).
+
 ## N-27 (E). The law of large numbers (p. 4)
 
 **Printed.** "one infers that `lim_{n→∞} (1/n) N_A^{(n)} = ∫_A ΔQ(z) dA(z)` for any measurable set `A`".
@@ -403,6 +466,17 @@ false. (M07 author.)
 **Correction.** `∫_{A ∩ S_Q} ΔQ dA = σ_Q(A)` (the equilibrium measure `dσ_Q = ΔQ 𝟙_{S_Q} dA`, p. 11);
 the mode of convergence (in expectation, in probability, almost surely) is not said. Counterexample
 to the printed form: Ginibre, `A = B(0, 2)`: `N_A/n ≤ 1` but `∫_A ΔQ dA = 4`. (M01b author.)
+
+## N-28 (G). The derivation of (31) (p. 31)
+
+(31) is correct, but its derivation is not: with `x, y > 0` and `(x - ζ)²`, the third line is the
+expansion of `|erfc(-ζ)|²` and evaluates to `2√π erfc(-(ξ+η))` (numerically `5.938` at `ξ+η = 0.7`
+against `2√π erfc(-0.7) = 5.948` and `2√π erfc(0.7) = 1.142`); the step from the third to the fourth
+line replaces the even continuous function `erfc(|x₋| + ξ + η)` by `2H(x₋) erfc(x₋ + ξ + η)`, which
+makes the `θ`-integral only conditionally convergent, and "Fourier inversion" is then applied at a
+jump. Fix: keep `|x₋|` (inversion at a continuity point), or use Plancherel for
+`h_s(t) = 𝟙_{t>0} e^{-√2 s t - t²}`: `e^{-θ²}|erfc((s+iθ)/√2)|² = (4/π) e^{-s²}|ĥ_s(√2θ)|²`
+(the formalization). (M09 author; this corrects rv0 §F6, which found lines 3–4 correct.)
 
 ## Implementation log
 
