@@ -709,3 +709,22 @@ New (proposed):
 4. M06 can use `tendsto_gaussEnergy_smooth` with `a = fun _ => a₁` and `V = univ`
    (`continuousOn_const`, `isOpen_univ`): `gaussEnergy (fun _ => a₁) n r g = a₁² H_n(g)` for the
    frozen energy of README §5.4, and `gaussEnergyW_le_transport` for the comparison of Lemma 5.9.
+
+## Review rv3 (applied by the coordinator)
+
+`reviews/rv3_M03_M05.md`: M03 and M05 minor fixes, no blocker. For implementers:
+- F1: `gaussEnergy3_le` is already proved (no `hr`).
+- F2: `mul_le_mul_left'`/`mul_le_mul_right'` do not exist in this Mathlib (and `add_le_add_left` has
+  changed meaning): use `gcongr`, `mul_le_mul_of_nonneg_left/right`, `ENNReal.mul_le_mul_left`,
+  checking the side with `exact?`.
+- F3: after the coordinator's drops, `gaussEnergy_smooth_le` takes `(M : ℝ)` and its binder list is
+  `intro n hn g hg hgL` (no `HasCompactSupport`); §2.5, §2.8 and the old Requests 1–3 are stale.
+- F5: dead declarations (`lintegral_enorm_clm_mul_modelKernel_dA`, `gaussEnergy_le_add`,
+  `majKernel_nonneg`, `gaussEnergy_mono_radius`): prove them only if cheap; the quality pass removes
+  unused ones. `measurable_setLIntegral_ball` exists also in `CS.Reduction` (proved there): reuse
+  that proof.
+- F6: split the three long proofs as proposed in rv3 (statements typechecked there; see
+  `/tmp/claude-1000/s/569030443773/scratchpad/Splits.lean`, `Lip.lean`, `Setup.lean`).
+- F8: §2.2 needs `C ≥ 0` (take `max C 0`).
+- The finiteness `gaussEnergy (qLap Q) n r f < ⊤` for `f ∈ L¹` (F4) is `gaussEnergy_lt_top` in
+  `Bulk/Energy.lean` (M06); rv3 also compiled a version (`LtTop.lean` in the scratchpad).

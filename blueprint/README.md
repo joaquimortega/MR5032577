@@ -497,7 +497,7 @@ For `g ∈ C¹_c`: `|g(w+h) - g(w)| ≤ ∫_0^1 |∇g(w + th)·h| dt`; substitut
 - *Finite variation* (Lemma 5.9). With `f_ε = f * ρ_ε` and `m(ε)` the modulus of continuity of
   `a` on `L₂`: `modelKernel a n (v+u) (v+u+h) ≤ (1 + C m(ε)) e^{n m(ε)|h|²} modelKernel a n v (v+h)`
   for `|u| ≤ ε`, so `G_n(f_ε) ≤ (1 + C m(ε)) (G_n(f) + E_n)`, where by (B7)
-  `E_n ≤ C m(ε) [f]^1` uniformly in `n`. Then
+  `E_n ≤ C m(ε) √n [f]^1` (so `n^{-1/2} E_n ≤ C m(ε) [f]^1` uniformly in `n`; rv3 F7). Then
   `liminf n^{-1/2} G_n(f) ≥ (1 + Cm(ε))⁻¹ c ∫ |∇f_ε| ω - C m(ε)[f]^1 ≥ (1+Cm(ε))⁻¹ c [f_ε]^ω - …`
   by M05 and (B1); let `ε → 0` with (B4), (B5).
 - Combine with M04 (`G_n ≤ F_n + C G³_n + C n⁻¹ ‖f‖₁` and `G³_n ≤ (r_n + n r_n³ + 1/n) G_n`; the
