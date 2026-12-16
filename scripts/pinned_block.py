@@ -23,7 +23,7 @@ PINNED = {
          'lemma14_integral_not_isBigO'],
  'M09': ['integral_exp_mul_norm_erfc_sq','lemma62','edgeProfile_zero','tendsto_edgeProfile_atBot',
          'tendsto_edgeProfile_atTop','edge_constant'],
- 'M10': ['lemma42','lemma42_printed_false'],
+ 'M10': ['lemma42','lemma42_printed_false','lemma42_printed_endpoint_false'],
  'M11': ['lemma13_printed_false','lemma14_printed_false','lemma63_integral','theorem12_printed_false'],
 }
 MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVariance_eq_kernelVariance',
@@ -32,7 +32,7 @@ MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVaria
  'ginibre_kernelEstimates','theorem11_ginibre','prop51_printed_false_ginibre','closedForm26',
  'closedForm26_printed_false','lemma14_integral','lemma14_integral_not_isBigO',
  'integral_exp_mul_norm_erfc_sq','lemma62','edgeProfile_zero','tendsto_edgeProfile_atBot',
- 'tendsto_edgeProfile_atTop','edge_constant','lemma42','lemma42_printed_false','lemma13_printed_false',
+ 'tendsto_edgeProfile_atTop','edge_constant','lemma42','lemma42_printed_false','lemma42_printed_endpoint_false','lemma13_printed_false',
  'lemma14_printed_false','lemma63_integral','theorem12_printed_false'}
 files = {p: p.read_text() for p in sorted(R.rglob("*.lean"))}
 out = ["```lean"]

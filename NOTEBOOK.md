@@ -28,7 +28,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-06 | 17–18 | **E** | The closed form of `∫_0^∞ e^{-(a+t)²-(b+t)²+iβt} dt` and (27) | `closedForm26`, `closedForm26_printed_false` |
 | N-07 | 9, 20–21 | **E** | Lemma 1.4 is false inside the droplet (`Re ξ ≪ 0`); `∫ t e^{-2(x+t)²} dt ≠ O(e^{-2x²})` | `lemma14_printed_false`, `lemma14_integral`, `lemma14_integral_not_isBigO` |
 | N-08 | 1, 7, 29–31 | **E** | **Theorem 1.2: the harmonic measure must be arc length** | `theorem12_printed_false` |
-| N-09 | 16–17 | **E** | Lemma 4.2: Euler–Maclaurin endpoint term; uniformity "for `ξ, η ∈ ℂ`" | `lemma42`, `lemma42_printed_false` |
+| N-09 | 16–17 | **E** | Lemma 4.2: the endpoint term is missing (false at `ξ = η = 0`); uniformity "for `ξ, η ∈ ℂ`" | `lemma42`, `lemma42_printed_endpoint_false`, `lemma42_printed_false` |
 | N-10 | 30, 32–33 | **G** | Thresholds on `d(z₀,w₀)` leave a band uncovered; linear vs circular distance | `lemma63_integral` |
 | N-11 | 21–22 | C | Lemma 5.2: "uniformly for `n = 1, 2, …`" and the exponent `n^{2-εδ}` | `exists_pairEnergy_gaussEnergy` |
 | N-12 | 12 | **E** | (21) drops a relative error `O(|z-w|)`; it is not in [9] as printed | `norm_sq_sub_modelKernel_le` |
@@ -161,7 +161,8 @@ inferred `|e^{n(A₀(z)+Ā₀(w))}|` (p. 18) is an artefact of this error (rv0 �
 **Problem.** The last equality fails for `Re ξ → -∞` (points inside the droplet), where the integral
 is `~ √(π/2)|Re ξ|` while `e^{-2(Re ξ)²} → 0`. The lemma itself fails there: for Ginibre, `z₀ = w₀ = 1`,
 `ξ = η = -2√(log n)`, `z = w = 1 - 2√(log n)/√n`, one has `𝒦_n(z,z) ≥ n/2` (Poisson tail), while
-the right side is `≤ C √n n^{-8}/√(log n)`. The bound is plausible for `Re ξ, Re η ≥ 0` (outside).
+the right side is `≤ C √n n^{-8}/√(log n)`. The bound is plausible for `Re ξ, Re η ≥ 0` (outside). Note also
+that for points inside the droplet `𝒮` requires `φ` continued analytically across `∂S_Q`.
 (rv0 §A5: the required constant grows to `1.5·10⁹` at `n = 6400`.)
 
 **Consequence.** N-18 (Lemma 6.3).
@@ -201,23 +202,31 @@ Ginibre (`ΔQ` constant, `∫|φ′| dℋ¹ = 2π` for every `τ`, arc length = 
 (the `τ = 0` row matches the exact formula `Σ p_j(1-p_j)` to six digits; the deficit pattern is the
 same for all `τ`). (rv0 §A1, F1, F2; scripts in the coordinator's scratch directory.)
 
-**Formalization.** `theorem12_printed_false` (the scaling argument, with `f(0) = ½`). Theorem 1.2
+**Formalization.** `theorem12_printed_false` (the scaling argument, with `f(0) = ½`; it works for
+either normalisation of the harmonic measure). Theorem 1.2
 itself is not formalized (README §1).
 
 ## N-09 (E). Lemma 4.2 (pp. 16–17)
 
-**Printed (PDF).** The Euler–Maclaurin estimate of the proof has no endpoint term; the lemma is
-stated "uniformly for `ξ, η ∈ ℂ` and `α ∈ ℝ`" (the TeX version has the endpoint term with the
-wrong sign and `Q(z₀)` for `ΔQ(z₀)`).
+**Printed (PDF).** The statement of Lemma 4.2 has no endpoint term (checked on the page image; the
+TeX, line 544, has `-|φ′(z₀)|/(4√(nQ(z₀))) e^{-(Re ξ)²-(Re η)²}`, with `Q` for `ΔQ`), the
+Euler–Maclaurin estimate of the proof has none either, and the lemma is stated "uniformly for
+`ξ, η ∈ ℂ` and `α ∈ ℝ`".
 
 **Correction.** The composite trapezoid rule:
 `|h Σ_{j=1}^m g(jh) - ∫_0^{mh} g + (h/2)(g(0) - g(mh))| ≤ (mh) h² sup|g″|/12` (the printed
-inequality fails for `g(t) = t`). The lemma's endpoint term `-(γ₀/(2√n)) e^{-(Re ξ)²-(Re η)²}` is
-right, but the uniformity holds only for `Re ξ, Re η ≥ -(γ₀/2) log n` (the tail `∫_{log n}^∞` is not
-small when `Re ξ ≈ -γ₀ log n`). In the application `ξ, η = O(√(log n))`, so nothing downstream is
-affected. (rv0 §D4.)
+inequality fails for `g(t) = t`). Hence the endpoint term `-(γ₀/(2√n)) e^{-(Re ξ)²-(Re η)²}`, of order
+`n^{-1/2}`, must be added to the statement: without it the printed lemma is false already at
+`ξ = η = 0`, `α = 0`. The uniformity holds for `Re ξ ≥ -(γ₀/2) log n` (one lower bound suffices,
+since `|e^{-(a+t)²-(b+t)²}| ≤ e^{-(a+t)²}`); for `Re ξ = Re η = -2γ₀ log n` the tail `∫_{log n}^∞` is
+not small. In the application `ξ, η = O(√(log n))`. Also, in the proof the nodes `g_n(j/m_n)`
+equal `f_n(j/√n)` only if `m_n = √n log n` exactly; a trapezoid rule with step `1/√n` avoids this.
+See N-17 for the consequences of the endpoint term downstream. (rv0 §D4, whose `√(π/8)` should be
+`√(π/2)` for this choice; M10 author.)
 
-**Formalization.** `lemma42` (corrected), `lemma42_printed_false` (`Re ξ = Re η = -γ₀ m/√n`).
+**Formalization.** `lemma42` (corrected, one-sided lower bound), `lemma42_printed_endpoint_false`
+(the statement as printed is false at `a = b = β = 0`), `lemma42_printed_false` (with the endpoint
+term, the uniformity in `ξ, η ∈ ℂ` is false: `a = b = -2γ log n`).
 
 ## N-10 (G). Thresholds in Section 6 (pp. 30, 32, 33)
 
