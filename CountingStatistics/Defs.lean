@@ -33,6 +33,10 @@ checked by `lake comparator`), so it must stay free of project imports.
   system of orthonormal polynomials (eq. (5)); the identities (8)–(9) are theorems.
 * The estimates (14)–(15) and (17) of Section 2, quoted by the paper from the literature, are
   hypotheses (`CS.KernelEstimates`); everything else used in Section 5 is derived from them.
+* Junk values (none reaches a main statement, see `reviews/rv6_defs_statements.md`): if the weight
+  `ω` is negative at some point there is no test field and `weightedVariation ω f = 0`; if the
+  normalising constant `Z_n = ∫ jointDensity` is infinite, `eigenvalueLaw Q n = 0` and
+  `numberVariance Q n A = 0` (under `IsOrthonormalPolys Q n p`, `Z_n ∈ (0, ∞)`).
 -/
 
 @[expose] public noncomputable section

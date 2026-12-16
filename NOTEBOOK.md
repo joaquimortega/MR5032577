@@ -253,6 +253,9 @@ See N-17 for the consequences of the endpoint term downstream. (rv0 §D4, whose 
 **Formalization.** `lemma42` (corrected, one-sided lower bound), `lemma42_printed_endpoint_false`
 (the statement as printed is false at `a = b = β = 0`), `lemma42_printed_false` (with the endpoint
 term, the uniformity in `ξ, η ∈ ℂ` is false: `a = b = -2γ log n`).
+(C, rv6) The application (Lemma 1.3 for all `z₀ ∈ ∂S_Q`) needs the estimate uniformly for
+`γ₀ = |φ′(z₀)|/(2√ΔQ(z₀))` in a compact subinterval of `(0, ∞)`, which the statement does not say
+(the proof gives it).
 
 ## N-10 (G). Thresholds in Section 6 (pp. 30, 32, 33)
 

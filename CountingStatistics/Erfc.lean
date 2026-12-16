@@ -449,8 +449,8 @@ theorem neg_add_sq_sub_add_sq (a b β t : ℝ) :
   ring
 
 /-- The closed form of `∫_0^∞ e^{-(a+t)²-(b+t)²+iβt} dt`, corrected (NOTEBOOK N-06): the
-unnumbered display at the bottom of p. 17 (with `a = Re ξ`, `b = Re η`, `β = √n α`), called
-The printed exponent `-a²/2 - b²/2 - i(a+b)β/2 + β²/8` must be
+unnumbered display at the bottom of p. 17 (with `a = Re ξ`, `b = Re η`, `β = √n α`). The
+printed exponent `-a²/2 - b²/2 - i(a+b)β/2 + β²/8` must be
 `-(a-b)²/2 - iβ(a+b)/2 - β²/8`. -/
 theorem integral_exp_quadratic_eq_erfc (a b β : ℝ) :
     ((2 * √2 / √π : ℝ) : ℂ) *

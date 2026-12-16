@@ -27,8 +27,9 @@ blocks = re.findall(r"^/--.*?-/\ntheorem .*?(?= :=(?: by sorry|\n  by sorry)\n)"
 assert len(blocks) == len(re.findall(r"^theorem ", stmts, flags=re.M)), \
     "every theorem in statements.lean needs a docstring and the proof `:= by sorry`"
 for b in blocks:
-    hits = [p for p, t in project.items() if (b + " :=") in t]
-    assert len(hits) == 1 and project[hits[0]].count(b + " :=") == 1, \
+    hits = [p for p, t in project.items() if (b + " :=") in t or (b + " where\n") in t]
+    assert len(hits) == 1 and (project[hits[0]].count(b + " :=") +
+                               project[hits[0]].count(b + " where\n")) == 1, \
         f"not a verbatim copy of exactly one project declaration:\n{b.splitlines()[0]}…"
 
 end = defs.rfind("end CS")

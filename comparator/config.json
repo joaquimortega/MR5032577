@@ -1,0 +1,43 @@
+{
+  "challenge_module": "CSChallenge",
+  "solution_module": "CSSolution",
+  "theorem_names": [
+    "CS.isReproducingFamily_corrKernel",
+    "CS.variance_linearStatistic",
+    "CS.numberVariance_eq_kernelVariance",
+    "CS.weightedVariation_indicator_eq_lintegral",
+    "CS.prop51",
+    "CS.prop51_printed_false",
+    "CS.theorem11",
+    "CS.theorem11_hausdorff",
+    "CS.cor58",
+    "CS.qLap_ginibreQ",
+    "CS.ginibre_isOrthonormalPolys",
+    "CS.ginibre_bulkPotential",
+    "CS.ginibre_kernelEstimates",
+    "CS.theorem11_ginibre",
+    "CS.prop51_printed_false_ginibre",
+    "CS.integral_exp_quadratic_eq_erfc",
+    "CS.integral_exp_quadratic_eq_erfc_printed_false",
+    "CS.lemma42",
+    "CS.lemma42_printed_endpoint_false",
+    "CS.lemma42_printed_false",
+    "CS.lemma13_printed_false",
+    "CS.lemma14_printed_false",
+    "CS.lemma14_integral",
+    "CS.lemma14_integral_not_isBigO",
+    "CS.integral_exp_mul_norm_erfc_sq",
+    "CS.lemma62",
+    "CS.edgeProfile_zero",
+    "CS.tendsto_edgeProfile_atBot",
+    "CS.tendsto_edgeProfile_atTop",
+    "CS.edge_constant",
+    "CS.lemma63_integral",
+    "CS.theorem12_printed_false"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
