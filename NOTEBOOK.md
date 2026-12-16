@@ -393,7 +393,7 @@ many `n < n₀`, and from the `½` of (9) (with the printed constant of Lemma 5.
 - p. 26–27, proof of Lemma 5.7: the error term `‖f_j‖_{L¹} O(n^{2-εδ})` (and `‖f‖_{L¹} O(n^{2-εδ})`) is on
   the right of an inequality whose left side is divided by `√n`; it should be `O(n^{3/2-εδ})`. As
   printed, "taking the limsup" needs `εδ > 2`, while p. 21 fixes only `δ > 3/(2ε)`. (rv5.)
-- p. 27, the regularisation before Lemma 5.9: `f_j(z) = ∫ f(z-u) φ_j(u) dA(u)` requires
+- (C) p. 27, the regularisation before Lemma 5.9: `f_j(z) = ∫ f(z-u) φ_j(u) dA(u)` requires
   `∫ φ_j dA = 1`, i.e. `∫ φ_j dx dy = π`; with a standard mollifier `f_j → f/π`. Harmless. (rv5.)
 
 ## N-17 (G). Lemma 4.2's additive error and the zeros of `erfc` (author's report)
