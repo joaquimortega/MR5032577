@@ -1122,3 +1122,11 @@ from `|a v' - a v| ≤ m`), F11 (drop `Measurable f →` in
   sometimes mis-splits sums: `mul_le_mul'` is used there; limits need `ENNReal.Tendsto.mul_const`.
 * **Bulk.lean.** New helper `half_bound_le` (the `ℝ≥0∞` bookkeeping of the large-`n` case of
   `cor58`). `theorem11` and `prop51` as in the doc.
+
+## Coordinator note (after merge)
+
+`exists_pairEnergy_le_of_contDiff` (7.2a) was stated with `ofReal P * ∫⁻ z, a z + c`: the binder
+of `∫⁻ z,` (body precedence 60) extends over `+ c`, so the right side was `⊤` unless `g = 0` a.e.
+The statement now parenthesises the integral, `ofReal P * (∫⁻ z, a z) + c` (the implementer's
+`exists_pairEnergy_le_of_contDiff'`, renamed). A scan of all statements of the project for an
+unparenthesised `∫`/`∫⁻` body with a top-level `+`/`-` finds no other case.

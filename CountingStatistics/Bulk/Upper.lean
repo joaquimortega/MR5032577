@@ -84,10 +84,9 @@ theorem gauss_le_of_smooth {n : ℕ} (hn : 0 < n) {G G3 I : ℝ≥0∞} {C₅ C�
     gcongr
 
 /-- The smooth case of the upper bound (Lemmas 5.2, 5.3, 5.6), uniformly in `g ∈ C¹_c` supported
-in a compact subset `L₁` of the bulk, with the intended parenthesisation: the integral
-`∫⁻ z, ‖Dg z‖ₑ √ΔQ(z)` is closed before the `+`.  (In the frozen statement of
-`exists_pairEnergy_le_of_contDiff` the binder `∫⁻ z,` extends over the `+` term.) -/
-theorem exists_pairEnergy_le_of_contDiff' {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
+in a compact subset `L₁` of the bulk.  The integral `∫⁻ z, ‖Dg z‖ₑ √ΔQ(z)` is parenthesised:
+the binder `∫⁻ z,` would otherwise extend over the `+` term. -/
+theorem exists_pairEnergy_le_of_contDiff {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
     (hQ : BulkPotential Q Qc U) (hK : IsReproducingFamily K) (hE : KernelEstimates Q Qc U K)
     {L₁ : Set ℂ} (hL₁ : IsCompact L₁) (hL₁U : L₁ ⊆ U) :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ n₀ : ℕ, 0 < n₀ ∧ ∀ n ≥ n₀, ∀ g : ℂ → ℝ, ContDiff ℝ 1 g →
@@ -129,38 +128,6 @@ theorem exists_pairEnergy_le_of_contDiff' {Q Qc : ℂ → ℝ} {U : Set ℂ} {K 
         (ENNReal.ofReal C₅' * I) + ENNReal.ofReal ((C₅' + C₄' * C₅' + C₄') / n) *
           ∫⁻ z, ‖g z‖ₑ := by gcongr
     _ ≤ _ := by gcongr
-
-/-- Absorbing a constant term into the integral that (mis)parses over it. -/
-theorem mul_add_le_mul_lintegral_add {a : ℂ → ℝ≥0∞} {P c : ℝ≥0∞} (hP : P ≠ 0) :
-    P * (∫⁻ z, a z) + c ≤ P * ∫⁻ z, (a z + c) := by
-  by_cases hc : c = 0
-  · simp [hc]
-  · rw [lintegral_add_right _ measurable_const, lintegral_const,
-      measure_univ_of_isAddLeftInvariant, ENNReal.mul_top hc, add_top, ENNReal.mul_top hP]
-    exact le_top
-
-/-- The smooth case of the upper bound (Lemmas 5.2, 5.3, 5.6), uniformly in `g ∈ C¹_c` supported
-in a compact subset `L₁` of the bulk.  NB: as printed, the binder of the first `∫⁻ z,` extends
-over the `+` term (so the right side is `⊤` unless `g = 0` a.e.); this is derived from the
-correctly parenthesised `exists_pairEnergy_le_of_contDiff'`, which is the one used downstream. -/
-theorem exists_pairEnergy_le_of_contDiff {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ → ℂ → ℂ}
-    (hQ : BulkPotential Q Qc U) (hK : IsReproducingFamily K) (hE : KernelEstimates Q Qc U K)
-    {L₁ : Set ℂ} (hL₁ : IsCompact L₁) (hL₁U : L₁ ⊆ U) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∃ n₀ : ℕ, 0 < n₀ ∧ ∀ n ≥ n₀, ∀ g : ℂ → ℝ, ContDiff ℝ 1 g →
-      tsupport g ⊆ L₁ →
-        pairEnergy (K n) g ≤
-          ENNReal.ofReal (√n / (π * √π) + C) *
-              ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(qLap Q z) +
-            ENNReal.ofReal (C / n) * ∫⁻ z, ‖g z‖ₑ := by
-  obtain ⟨C, hC, n₀, hn₀, h⟩ := exists_pairEnergy_le_of_contDiff' hQ hK hE hL₁ hL₁U
-  refine ⟨C, hC, n₀, hn₀, fun n hn g hg hgL => (h n hn g hg hgL).trans ?_⟩
-  refine mul_add_le_mul_lintegral_add (a := fun z => ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal
-    √(qLap Q z)) (c := ENNReal.ofReal (C / n) * ∫⁻ z, ‖g z‖ₑ) ?_
-  have hn' : 0 < n := hn₀.trans_le hn
-  have : 0 < √(n : ℝ) / (π * √π) + C := by
-    have : 0 < √(n : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 hn')
-    positivity
-  exact (ENNReal.ofReal_pos.2 this).ne'
 
 /-- `‖f - f_φ‖` is supported in `S` if both `f` and `f_φ` are. -/
 theorem support_sub_subset' {f g : ℂ → ℝ} {S : Set ℂ} (hf : Function.support f ⊆ S)
@@ -323,7 +290,7 @@ theorem exists_pairEnergy_le {Q Qc : ℂ → ℝ} {U : Set ℂ} {K : ℕ → ℂ
   have ha := Reduction.continuous_qLap hQ.contDiff
   obtain ⟨a₀, a₁, -, -, hb⟩ := exists_pos_bounds hL₁ ha.continuousOn
     fun z hz => hQ.qLap_pos z (hδU hz)
-  obtain ⟨C₁, hC₁, n₁, hn₁, hsm⟩ := exists_pairEnergy_le_of_contDiff' hQ hK hE hL₁ hδU
+  obtain ⟨C₁, hC₁, n₁, hn₁, hsm⟩ := exists_pairEnergy_le_of_contDiff hQ hK hE hL₁ hδU
   obtain ⟨C_d, n_d, hdiag⟩ := norm_diag_sub_le hQ hE hL₁ hδU
   refine ⟨C₁, hC₁, max n₁ n_d, fun n hn f hfi hfL => ?_⟩
   have hn1 : n₁ ≤ n := (le_max_left _ _).trans hn
