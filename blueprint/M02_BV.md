@@ -685,3 +685,20 @@ theorem lintegral_norm_sub_comp_add_le {f : ℂ → ℝ} (hf : Integrable f) (h 
   `MeasureTheory.integral_mul_convolution_eq_integral_mul_integral_comp_sub` covers steps 1–2 of §3.8.
 - F6: `enorm_mollify_sub_mollify_le` is used by M06 (keep it public); add the named lemma
   `∫⁻ ofReal ρ = 1` for the mollifier proposed in rv4 (M06 cites "M02 3.4").
+
+## Implementation notes
+
+All 31 `sorry`s are replaced (no deviation from the mathematics of the blueprint).
+- Statement changes (authorised by rv4 F3, F4): `divergence_const_smul` has no `hψ` (it is
+  `fderiv_const_smul_field`); `norm_mollify_le` has no `hf` and no `[CompleteSpace E]` (direct proof
+  via `norm_integral_le_of_norm_le`); `weightedVariation_mollify_le_mul` has no `hω` (if `ω` is
+  negative somewhere the left side is `0`, since no test field exists). No other module called them.
+- `exists_smooth_cutoff`: Tau Ceti's `IsCompact.exists_contDiff_cutoff_eventuallyEq_one` (F1);
+  `BV/Basic.lean` imports `TauCeti.Analysis.Calculus.BumpFunction.Cutoff`.
+- New helpers. `Basic`: `weightedVariation_const_mul_le` (the `c > 0` half of homogeneity).
+  `Mollify`: `lintegral_ofReal_normed` (`∫⁻ ρ_φ = 1`, F6), `integrable_normed_smul_comp_sub`,
+  `mollify_re`, `mollify_im`, `mollify_add`, `fderiv_mollify_apply`. `IBP`:
+  `integral_smul_fderiv_eq` (integration by parts in a direction `v`). `BV`: `gradJ_bounds`,
+  `tendsto_gradJ` (real-variable pointwise limit and bounds for (B2)).
+- `integral_mollify_mul` uses Tau Ceti's `integral_mul_convolution_eq_integral_mul_integral_comp_sub`
+  for the first Fubini step and a second explicit Fubini step with the reflection `ρ_φ(-t) = ρ_φ(t)`.
