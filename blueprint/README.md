@@ -40,7 +40,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Lemmas 5.2, 5.3 | proved (reduction to a Gaussian model energy) | `exists_pairEnergy_gaussEnergy` |
 | Lemmas 5.4, 5.6, Corollary 5.5 | proved for the model energy, corrected constant | `tendsto_gaussEnergy_smooth`, `gaussEnergy_smooth_le` |
 | Lemmas 5.7, 5.9 | proved (route of §5 below) | internal to `Bulk.lean` |
-| Theorem 1.1 | proved from the kernel estimates; weighted-perimeter form for every Borel `A ⋐ S̊_Q`, and the printed `ℋ¹(∂_*A)` form for `A` of finite perimeter (N-20) | `theorem11`, `theorem11_hausdorff` |
+| Theorem 1.1 | proved from the kernel estimates; weighted-perimeter form for every Borel `A ⋐ S̊_Q`, and the printed `ℋ¹(∂_*A)` form, both for every Borel `A ⋐ S̊_Q` (N-20; both sides `∞` for infinite perimeter) | `theorem11`, `theorem11_hausdorff` |
 | Corollary 5.8 | proved, with the `O(1)` made explicit as `C([𝟙_A] + 1)` and `A ⊂ K ⋐ S̊_Q` (N-15) | `cor58` |
 | Ginibre ensemble `Q = |z|²` | the hypotheses (14), (15), (17) are **proved** (non-vacuity); Theorem 1.1 unconditional for Ginibre | `ginibre_kernelEstimates`, `theorem11_ginibre` |
 | The closed form of the Gaussian integral (unnumbered display, p. 17) | corrected form proved; printed form false | `integral_exp_quadratic_eq_erfc`, `integral_exp_quadratic_eq_erfc_printed_false` |

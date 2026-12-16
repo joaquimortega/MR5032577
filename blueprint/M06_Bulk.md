@@ -1065,3 +1065,11 @@ theorem prop51_printed_false_ginibre :
         (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun _ => 1) f))
 ```
 
+
+## Review rv5 (applied by the coordinator)
+
+`reviews/rv5_M06_M07b.md`: minor fixes / OK, no blocker; the route closes (see its §A). For
+implementers: apply F1–F4 of rv5 (see the report) and the cosmetic F7 (`GinibreBulk.lean` docstring
+"§ 12" → "§ 9"; `Bulk/Lower.lean` "§§ 5–7" → "§§ 5–6"). The finiteness lemma `gaussEnergy_lt_top`
+(Bulk/Energy.lean) settles rv1 F1 / rv3 F4. M02's implementer changes three helper statements
+(rv4 F3, F4) and their call sites in Bulk/*.lean — merge main before starting.

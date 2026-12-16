@@ -130,6 +130,10 @@ gives `liminf ≥ c [f]^1 = ∞`. (Blueprint README §5.4.) (rv0 §E3, E4.)
 Also (M06 author): passing to the limit in `j` (p. 29) needs the lower semicontinuity
 `[f] ≤ liminf_j [f_j]` under `L¹` convergence, which is not stated.
 
+Nuance (rv5): the step `j → ∞` on p. 29 is fine if the `f_j` are approximants as in (23) with
+`∫|∇f_j|√ΔQ → [f]`, but (23) is asserted for unspecified approximants while Lemma 5.9 needs
+mollifications; lower semicontinuity closes the gap.
+
 ## N-05 (E). Lemma 1.3, equation (13): the sign of the `L²` term (p. 8)
 
 **Printed.** The exponent `-½|ξ-η|² - nΔQ(z₀) (log(φ(z₀)φ̄(w₀)))² / (2|φ′(z₀)|²)`.
@@ -311,6 +315,10 @@ Gaussian tail; only continuity of `ΔQ` is needed. The directional moment
 `∫ |ℓ(h)| e^{-b|h|²} dA(h) = ‖ℓ‖/(√π b^{3/2})` follows from a rotation and Fubini (no `∫|cos θ| = 4`).
 In Lemma 5.6 the factor `e^{CnK|h|³}` is handled pointwise (`e^X ≤ 1 + X e^X`), with no `log n` loss.
 
+Refinement (rv3): `c_Q` is not undefined but overloaded: p. 11 defines `c_Q` as the Robin-type
+constant of `Q̌ + 2U_Q = c_Q`, whereas the majorant of Lemma 5.4 needs a constant with
+`c_Q ≥ sup_Ω 1/ΔQ`.
+
 ## N-14 (S). Lemma 6.2 (p. 32)
 
 The integrand is nonnegative and the domains increase, so the limit is the integral over
@@ -338,6 +346,12 @@ all `A ⊂ K`" is false (a union of `m²` discs of radius `m⁻²` has perimeter
 (e) (corrected-paper author) The `O(1)` of (29) needs `δ ≥ 2/ε` in Lemma 5.2: with the paper's
 `δ > 3/(2ε)` the remaining `|A|·O(n^{2-εδ})` is only `o(√n)` (δ may be chosen freely, so this is a
 matter of choosing it).
+
+(f) (rv5) "(29) is an immediate corollary of Lemma 5.7" overstates it: Lemma 5.7 is a `limsup`
+statement. The bound uniform in `n` comes from the fixed-`n` last display of its proof (valid for
+`n ≥ n₀`, since Lemma 5.2 needs `n ≥ n₀`, N-11), from `Var N_A ≤ ∫_A 𝒦_n(z,z) dA` for the finitely
+many `n < n₀`, and from the `½` of (9) (with the printed constant of Lemma 5.7, `½` of it would give
+`√n/(4π√π)`, not `√n/(2π√π)`; N-01).
 
 ## N-16 (T). Slips and typos
 
@@ -375,6 +389,12 @@ matter of choosing it).
   a constant depending on `K`, hidden in "≲"). (rv4.)
 - p. 13 vs p. 26: (23) is stated with weighted `L¹` convergence, Lemma 5.7 uses plain `L¹`
   convergence (harmless for `f` supported in `K`). (rv4.)
+
+- p. 26–27, proof of Lemma 5.7: the error term `‖f_j‖_{L¹} O(n^{2-εδ})` (and `‖f‖_{L¹} O(n^{2-εδ})`) is on
+  the right of an inequality whose left side is divided by `√n`; it should be `O(n^{3/2-εδ})`. As
+  printed, "taking the limsup" needs `εδ > 2`, while p. 21 fixes only `δ > 3/(2ε)`. (rv5.)
+- p. 27, the regularisation before Lemma 5.9: `f_j(z) = ∫ f(z-u) φ_j(u) dA(u)` requires
+  `∫ φ_j dA = 1`, i.e. `∫ φ_j dx dy = π`; with a standard mollifier `f_j → f/π`. Harmless. (rv5.)
 
 ## N-17 (G). Lemma 4.2's additive error and the zeros of `erfc` (author's report)
 
@@ -416,8 +436,9 @@ Simplification (M04a author): (16) on `K` follows from (14)–(15) at `z = w`
 Theorem 1.1 is stated for every Borel `A ⋐ S̊_Q`. For `A` of infinite perimeter the left side is
 `∞` (N-04), and the right side `∫_{∂_*A}√ΔQ dℋ¹` is `∞` only by Federer's criterion
 (`ℋ¹(∂_*A) < ∞ ⟹` finite perimeter), which is not cited. **Formalization:** `theorem11` (weighted
-perimeter form, all Borel `A ⋐ S̊_Q`), `theorem11_hausdorff` (the `ℋ¹(∂_*A)` form, for `A` of finite
-perimeter, from De Giorgi's and Federer's theorems in Tau Ceti).
+perimeter form) and `theorem11_hausdorff` (the printed `ℋ¹(∂_*A)` form), both for every Borel
+`A ⋐ S̊_Q` (De Giorgi's and Federer's theorems and Federer's criterion, from Tau Ceti; see the
+update below).
 
 Update (M02b author): Federer's criterion (`ℋ¹(∂_*A) < ∞ ⟹` finite perimeter) is available in Tau
 Ceti, so the infinite-perimeter case is settled: Theorem 1.1 in its printed `ℋ¹` form holds for
