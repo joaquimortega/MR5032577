@@ -48,3 +48,15 @@ C. Edge computations (Sec 4, 6): erfc (path def), (26) corrected, Lemma 4.2 corr
    Lemma 6.2, f(δ) properties, constant, Lemma 6.3 integral, Lemma 1.4 proof integral.
 D. Counterexamples: printed Lemma 1.3, printed Lemma 1.4 (Ginibre).
 Not formalized: Thm 1.2, Lemmas 1.3/1.4 positive forms, Sec 4 (HW expansions), (24), (8)/(9).
+
+## Report from the author (J. Ortega-Cerdà, 2026-12-16)
+17. Lemma 4.2's additive error (and the endpoint term -(γ0/(2√n)) e^{-a²-b²}) is dropped in the
+    computations that follow it (§4, (26)–(27), proof of Lemma 1.3). This does not change the
+    statement of Theorem 1.2 (checked by the author), only its proof. Lemma 1.3 as printed is
+    missing an additive error term, and the relative form (1/2 + O(log³n/√n))·|erfc(...)| cannot
+    hold because erfc has complex zeros. Check (coordinator): first zero of erfc at
+    ζ ≈ -1.3548101 + 1.9914668 i; in Lemma 6.1's variables erfc((ξ+η+iθ)/√2) = 0 at
+    ξ+η ≈ -1.91599, θ ≈ 2.81636, inside the integration region (e.g. δ = 0, ξ = 0.1,
+    η ≈ -2.016). Correct form: additive error, LHS = (1/2)E|erfc(...)| + O(log³ n/√n).
+    Independent of item 5 (the sign of the n ΔQ L²/(2|φ'|²) term) and of item 8 (harmonic
+    measure vs arc length in Theorem 1.2).
