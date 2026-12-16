@@ -20,8 +20,8 @@ used by `EdgeIntegrals.lean` (Section 6) and `Printed.lean`.
 * real `erfc`: values in `(0, 2)`, `hasDerivAt_re_erfc`, `strictAnti_re_erfc`, limits at `±∞`,
   `re_erfc_le_exp`, Gaussian integrals over half-lines (`integral_Ioi_exp_neg_mul_add_sq`).
 * `integrable_re_erfc_mul_erfc_neg`: `t ↦ erfc(t) erfc(-t)` is integrable on `ℝ`.
-* `integral_exp_quadratic_eq_erfc`: the closed form of `∫_0^∞ e^{-(a+t)²-(b+t)²+iβt} dt`, the unnumbered display at
-  the bottom of p. 17 of the paper, corrected (NOTEBOOK N-06);
+* `integral_exp_quadratic_eq_erfc`: the closed form of `∫_0^∞ e^{-(a+t)²-(b+t)²+iβt} dt`, the
+  unnumbered display at the bottom of p. 17 of the paper, corrected (NOTEBOOK N-06);
   `integral_exp_quadratic_eq_erfc_printed_false`: the printed form is false.
 * `lemma14_integral`, `lemma14_integral_not_isBigO`: the integral in the proof of Lemma 1.4
   (p. 21), which is not `O(e^{-2x²})` as `x → -∞` (NOTEBOOK N-07).

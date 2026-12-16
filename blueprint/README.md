@@ -10,7 +10,7 @@ Section 5.
 Sources: the printed PDF `literature/2026JLMS.pdf` (35 pages, "k of 35"; **authoritative**;
 read it with the Read tool, `pages: "21-27"`, formulas must be read from the page images) and the
 authors' TeX `literature/MarzoMolagOrtegaCerdaApril6.tex` (arXiv v5, close to the print; useful
-for searching). Cite PDF pages as "p. k" and equations by their printed numbers (1)–(32).
+for searching). Cite PDF pages as "p. k" and equations by their printed numbers (1)–(31).
 
 ## 1. What the paper claims and what is formalized
 
@@ -43,11 +43,11 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Theorem 1.1 | proved from the kernel estimates; weighted-perimeter form for every Borel `A ⋐ S̊_Q`, and the printed `ℋ¹(∂_*A)` form for `A` of finite perimeter (N-20) | `theorem11`, `theorem11_hausdorff` |
 | Corollary 5.8 | proved, with the `O(1)` made explicit as `C([𝟙_A] + 1)` and `A ⊂ K ⋐ S̊_Q` (N-15) | `cor58` |
 | Ginibre ensemble `Q = |z|²` | the hypotheses (14), (15), (17) are **proved** (non-vacuity); Theorem 1.1 unconditional for Ginibre | `ginibre_kernelEstimates`, `theorem11_ginibre` |
-| Equation (26) (closed form of the Gaussian integral) | corrected form proved; printed form false | `closedForm26`, `closedForm26_printed_false` |
+| The closed form of the Gaussian integral (unnumbered display, p. 17) | corrected form proved; printed form false | `integral_exp_quadratic_eq_erfc`, `integral_exp_quadratic_eq_erfc_printed_false` |
 | Lemma 4.2 | corrected uniformity proved; printed uniformity ("for ξ, η ∈ ℂ") false | `lemma42`, `lemma42_printed_false` |
 | Lemma 1.3 | **false as printed** (sign; also additive error, N-05, N-17) — Ginibre counterexample | `lemma13_printed_false` |
 | Lemma 1.4 | **false as printed** for `Re ξ ≪ 0` (N-07) — Ginibre counterexample; the integral of its proof computed, not `O(e^{-2x²})` | `lemma14_printed_false`, `lemma14_integral`, `lemma14_integral_not_isBigO` |
-| Lemma 6.2 and (32) | proved | `integral_exp_mul_norm_erfc_sq`, `lemma62` |
+| Lemma 6.2 and (31) | proved (Plancherel from Tau Ceti) | `integral_exp_mul_norm_erfc_sq`, `lemma62` |
 | `f(δ)`: `f(0) = 1/2`, `f(-∞) = 1`, `f(∞) = 0` (p. 7) | proved | `edgeProfile_zero`, `tendsto_edgeProfile_atBot`, `tendsto_edgeProfile_atTop` |
 | Constant of the proof of Theorem 1.2 | proved | `edge_constant` |
 | Integral in the proof of Lemma 6.3 | proved (exact value `2π cot(r/2)`) | `lemma63_integral` |
@@ -111,8 +111,8 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M06 | `Bulk.lean` | mollification comparison (Lemma 5.9), lower/upper bounds (Lemma 5.7), Prop. 5.1, Thm 1.1, Cor. 5.8 | M01–M05, M01b, M04a | G2 |
 | M07 | `Ginibre.lean` (+ `Ginibre/*.lean`) | Ginibre orthonormal system, kernel formula, kernel estimates, `BulkPotential` | M00, M01 | G1 |
 | M07b | `GinibreBulk.lean` | `theorem11_ginibre`, `prop51_printed_false_ginibre` | M06, M07 | G2 |
-| M08 | `Erfc.lean` | `erfc` toolbox, (26), the integral of Lemma 1.4 | M00 | G5 |
-| M09 | `EdgeIntegrals.lean` | (32), Lemma 6.2, `f(δ)`, the constant of Theorem 1.2 | M08 | G5 |
+| M08 | `Erfc.lean` | `erfc` toolbox, the closed form of p. 17, the integral of Lemma 1.4 | M00 | G5 |
+| M09 | `EdgeIntegrals.lean` | (31), Lemma 6.2, `f(δ)`, the constant of Theorem 1.2 | M08 | G5 |
 | M10 | `RiemannSum.lean` | trapezoid rule, Lemma 4.2 (corrected and printed) | M00 | G6 |
 | M11 | `Printed.lean` | Lemma 1.3, 1.4 printed forms false (Ginibre), Lemma 6.3 integral | M07, M08 | G6 |
 | M12 | `Main.lean` | imports every module with a main result | all | coordinator |
@@ -329,14 +329,14 @@ theorem erfc_ofReal (x : ℝ) :
 theorem re_erfc_mul_I (y : ℝ) : (erfc (y * I)).re = 1
 
 -- ★
-theorem closedForm26 (a b β : ℝ) :
+theorem integral_exp_quadratic_eq_erfc (a b β : ℝ) :
     ((2 * √2 / √π : ℝ) : ℂ) *
         ∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I) =
       cexp (-(a - b) ^ 2 / 2 - β * (a + b) / 2 * I - β ^ 2 / 8) *
         erfc ((a + b) / √2 - β / (2 * √2) * I)
 
 -- ★
-theorem closedForm26_printed_false :
+theorem integral_exp_quadratic_eq_erfc_printed_false :
     ¬ ∀ a b β : ℝ, ((2 * √2 / √π : ℝ) : ℂ) *
         ∫ t in Ioi (0 : ℝ), cexp (-(a + t) ^ 2 - (b + t) ^ 2 + β * t * I) =
       cexp (-a ^ 2 / 2 - b ^ 2 / 2 - (a + b) * β / 2 * I + β ^ 2 / 8) *

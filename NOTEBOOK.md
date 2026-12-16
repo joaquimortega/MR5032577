@@ -6,7 +6,7 @@ Mistakes, gaps, clarifications and possible simplifications found in
 > random normal matrices*, J. London Math. Soc. (2) **113** (2026), e70462 (MR5032577)
 
 while formalizing it. Page numbers are those of the printed PDF ("p. k" = page k of 35);
-equations are numbered as printed, (1)–(32). Entries are numbered N-xx (source) and I-xx
+equations are numbered as printed, (1)–(31) (the closed form of p. 17 is unnumbered). Entries are numbered N-xx (source) and I-xx
 (implementation log: approved changes of frozen statements). Classification: **E** error,
 **G** gap, **T** typo or slip, **C** clarification, **S** simplification.
 
@@ -25,7 +25,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-03 | 21 | **E** | Prop. 5.1 needs `supp f ⊂ K ⋐ S̊_Q` | `prop51` |
 | N-04 | 21, 29 | **G** | Lower bound: `limsup` written where `liminf` is needed; the case `[f]_BV = ∞` is not covered | `prop51` |
 | N-05 | 8 | **E** | Lemma 1.3: wrong sign of the `L²` term (and a missing cross term) | `lemma13_printed_false` |
-| N-06 | 17–18 | **E** | The closed form of `∫_0^∞ e^{-(a+t)²-(b+t)²+iβt} dt` and (27) | `closedForm26`, `closedForm26_printed_false` |
+| N-06 | 17–18 | **E** | The closed form of `∫_0^∞ e^{-(a+t)²-(b+t)²+iβt} dt` and (27) | `integral_exp_quadratic_eq_erfc`, `integral_exp_quadratic_eq_erfc_printed_false` |
 | N-07 | 9, 20–21 | **E** | Lemma 1.4 is false inside the droplet (`Re ξ ≪ 0`); `∫ t e^{-2(x+t)²} dt ≠ O(e^{-2x²})` | `lemma14_printed_false`, `lemma14_integral`, `lemma14_integral_not_isBigO` |
 | N-08 | 1, 7, 29–31 | **E** | **Theorem 1.2: the harmonic measure must be arc length** | `theorem12_printed_false` |
 | N-09 | 16–17 | **E** | Lemma 4.2: the endpoint term is missing (false at `ξ = η = 0`); uniformity "for `ξ, η ∈ ℂ`" | `lemma42`, `lemma42_printed_endpoint_false`, `lemma42_printed_false` |
@@ -151,7 +151,7 @@ inferred `|e^{n(A₀(z)+Ā₀(w))}|` (p. 18) is an artefact of this error (rv0 �
 `(½ + O(…)) e^{-½(Re ξ - Re η)² - nα²/8}|erfc(…)|` (factor `½` missing), and
 "`ξ, η = O(√n)`" should be `O(√(log n))`. Numerics: rv0 §D1, D3.
 
-**Formalization.** `closedForm26` (corrected identity), `closedForm26_printed_false`.
+**Formalization.** `integral_exp_quadratic_eq_erfc` (corrected identity), `integral_exp_quadratic_eq_erfc_printed_false`.
 
 ## N-07 (E). Lemma 1.4 is false inside the droplet (p. 9; proof p. 20–21)
 
@@ -315,7 +315,8 @@ all `A ⊂ K`" is false (a union of `m²` discs of radius `m⁻²` has perimeter
 ## N-17 (G). Lemma 4.2's additive error and the zeros of `erfc` (author's report)
 
 Reported by J. Ortega-Cerdà (2026-12-16): Lemma 4.2's additive error (and its endpoint term) is
-dropped in the computations that follow (Section 4, (26)–(27), proof of Lemma 1.3). This does not
+dropped in the computations that follow (Section 4, the closed form of p. 17 and (27), proof of
+Lemma 1.3). This does not
 change the statement of Theorem 1.2 beyond N-08, only its proof. Lemma 1.3 as printed misses an
 additive error term, and a relative error `(½ + O(log³n/√n))|erfc(…)|` cannot hold because `erfc`
 has complex zeros. Check: the first zero of `erfc` is `ζ ≈ -1.3548101 + 1.9914668 i`; in Lemma 6.1's
