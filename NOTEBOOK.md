@@ -233,6 +233,10 @@ threshold). In the proof of Lemma 6.3, `|θ₁ - θ₂| ≥ …` with the linear
 "Uniformly for `n = 1, 2, …`" holds for `n ≥ n₀` (the integral `∫ e^{-n(Q-Q̌)/2}` is finite only
 when `n η > 2`, `η` from (2)); the error is `O(n^{2-εδ})‖f‖_{L¹}` before dividing by `√n`, and the
 `B_n^{(w)}` bound in the proof uses `𝒦_n(w,w) ≥ c n` on `K` (from (16)). Harmless.
+Simplification (M04 author): squaring (17) directly bounds `∫_{|z-w|≥δ_n} |𝒦_n(z,w)|² dA(z)` by
+`C n^{2-2εδ}` without the Berezin kernel, (16) or (18), and gives `O(n⁻¹)‖f‖₁` for `εδ ≥ 3/2`.
+The shift by `w` in "`Q(z+w) - Q̌(z+w) ≥ C_Q log|z|`" is unnecessary, and the additive constant
+of `Q̌ = log|z|² + O(1)` requires `R ≥ e^{C/η}`.
 **Formalization:** `exists_pairEnergy_gaussEnergy` (with explicit constants).
 
 ## N-12 (E). (21) omits a relative error of order `|z - w|` (p. 12)
@@ -341,7 +345,8 @@ has a spurious `1/n`. (rv0 §D2.)
 The claimed factor `1 + O(1/√n)` uniform in `f` is not proved: the error `O(|z|³/√n)` is integrated
 against `|f(w + …) - f(w)|`, which gives `O(‖∇f‖_{L¹})`, enough for the corollaries; "the second
 estimate was proved in the previous lemma" refers to a lemma that was commented out in the TeX.
-(rv0 §E5.)
+(rv0 §E5.) Simplification (M04 author): the `O(n⁻³)` term of Lemma 5.3 needs no `∇f`; it contributes
+`O(n⁻² log² n)‖f‖₁` for every `f ∈ L¹`.
 
 ## N-23 (G). Section 6: uniformity and external input (pp. 31, 33)
 
