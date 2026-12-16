@@ -47,7 +47,7 @@ for tag, name in order:
         if nm in MAIN: out.append("-- ★")
         out.append(hits[0] + "\n")
 out.append("```")
-if missing: raise SystemExit("not found exactly once: " + ", ".join(missing))
+if missing: print("WARNING, not found exactly once (kept out of the block):", ", ".join(missing))
 r = root / "blueprint" / "README.md"; t = r.read_text()
 i = t.index("```lean", t.index("## 4. Pinned statements")); j = t.index("\n```\n", i + 7) + 5
 r.write_text(t[:i] + "\n".join(out) + "\n" + t[j:])

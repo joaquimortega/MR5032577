@@ -145,14 +145,14 @@ theorem kernelVariance_le_lintegral_diag {K : ℕ → ℂ → ℂ → ℂ} (hK :
 
 /-! M01b `Determinantal.lean` (and `Determinantal/*.lean`) -/
 -- ★
-theorem variance_linearStatistic {Q : ℂ → ℝ} (hQ : Continuous Q) {n : ℕ} {p : ℕ → ℂ[X]}
+theorem variance_linearStatistic {Q : ℂ → ℝ} {n : ℕ} {p : ℕ → ℂ[X]}
     (hp : IsOrthonormalPolys Q n p) {f : ℂ → ℝ} (hf : Measurable f) {C : ℝ}
     (hC : ∀ z, |f z| ≤ C) :
     ProbabilityTheory.variance (linearStatistic f) (eigenvalueLaw Q n) =
       1 / 2 * ∫ z, ∫ w, (f z - f w) ^ 2 * ‖corrKernel Q n p z w‖ ^ 2 ∂dA ∂dA
 
 -- ★
-theorem numberVariance_eq_kernelVariance {Q : ℂ → ℝ} (hQ : Continuous Q) {n : ℕ}
+theorem numberVariance_eq_kernelVariance {Q : ℂ → ℝ} {n : ℕ}
     {p : ℕ → ℂ[X]} (hp : IsOrthonormalPolys Q n p) {A : Set ℂ} (hA : MeasurableSet A) :
     numberVariance Q n A = kernelVariance (corrKernel Q n p) A
 
