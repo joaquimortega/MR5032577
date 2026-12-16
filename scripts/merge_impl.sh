@@ -17,5 +17,6 @@ Claude-Session: https://claude.ai/code/session_01EGoLKyP5a4tvP4SfFCR29q"
 scripts/lbuild CountingStatistics 2>&1 | grep -v "declaration uses .sorry." | grep -iE "warning|error" | head -5 || true
 scripts/lbuild CountingStatistics 2>&1 | tail -1
 if git rev-parse -q --verify scaffold-reviewed >/dev/null; then python3 scripts/check_statements.py scaffold-reviewed . | tail -1; fi
+python3 scripts/check_binders.py CountingStatistics | tail -1
 git worktree remove --force ../wt-cs/$t && git branch -D $prefix/$t >/dev/null
 echo "remaining sorries: $(grep -rw --include=*.lean -c sorry CountingStatistics | awk -F: '{s+=$2} END {print s}')"
