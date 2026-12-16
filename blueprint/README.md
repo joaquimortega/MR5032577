@@ -161,8 +161,8 @@ theorem weightedVariation_le_lintegral (ω : ℂ → ℝ) {g : ℂ → ℝ} (hg 
     (hgc : HasCompactSupport g) :
     weightedVariation ω g ≤ ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal (ω z)
 
-theorem lintegral_le_weightedVariation {ω : ℂ → ℝ} (hω : Continuous ω) {g : ℂ → ℝ}
-    (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g) (hpos : ∀ z ∈ tsupport g, 0 < ω z) :
+theorem lintegral_le_weightedVariation {ω : ℂ → ℝ} (hω : Continuous ω) (hω0 : ∀ z, 0 ≤ ω z)
+    {g : ℂ → ℝ} (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g) :
     ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal (ω z) ≤ weightedVariation ω g
 
 /-! M02b `Perimeter.lean` (and `Perimeter/*.lean`) -/
@@ -263,7 +263,7 @@ theorem theorem11_hausdorff {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotenti
     {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
-    (hAL : A ⊆ L) (hper : weightedVariation (fun _ => 1) (A.indicator fun _ => 1) ≠ ⊤) :
+    (hAL : A ⊆ L) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
