@@ -168,14 +168,6 @@ theorem corrKernel_eq_of_isOrthonormalPolys {p q : ℕ → ℂ[X]} (hp : IsOrtho
 /-! ## The canonical orthonormal polynomials -/
 
 open Classical in
-/-- **The orthonormal polynomials** `p_j = p_{n,j}` of degree `j` with positive leading
-coefficient for `e^{-nQ} dA` (p. 3): an orthonormal system, chosen; by
-`CS.eq_of_isOrthonormalPolys` its members `j < n` do not depend on the choice.  Junk value `0`
-if no orthonormal system exists (i.e. if the moment matrix is not positive definite); the members
-`j ≥ n` are unspecified. -/
-noncomputable def orthoPolys (Q : ℂ → ℝ) (n : ℕ) : ℕ → ℂ[X] :=
-  if h : ∃ p : ℕ → ℂ[X], IsOrthonormalPolys Q n p then h.choose else fun _ => 0
-
 /-- `orthoPolys Q n` is an orthonormal system as soon as one exists. -/
 theorem isOrthonormalPolys_orthoPolys_of_exists (h : ∃ p : ℕ → ℂ[X], IsOrthonormalPolys Q n p) :
     IsOrthonormalPolys Q n (orthoPolys Q n) := by

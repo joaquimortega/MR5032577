@@ -18,3 +18,5 @@ import CountingStatistics.Printed
 import CountingStatistics.GinibreEdge
 import CountingStatistics.EdgeTheorem
 import CountingStatistics.Main
+import CountingStatistics.OrthoPolys
+import CountingStatistics.Canonical

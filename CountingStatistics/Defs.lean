@@ -36,7 +36,8 @@ checked by `lake comparator`), so it must stay free of project imports.
 * Junk values (none reaches a main statement, see `reviews/rv6_defs_statements.md`): if the weight
   `ω` is negative at some point there is no test field and `weightedVariation ω f = 0`; if the
   normalising constant `Z_n = ∫ jointDensity` is infinite, `eigenvalueLaw Q n = 0` and
-  `numberVariance Q n A = 0` (under `IsOrthonormalPolys Q n p`, `Z_n ∈ (0, ∞)`).
+  `numberVariance Q n A = 0` (`Z_n ∈ (0, ∞)` for `Q` continuous with the growth (2), and whenever
+  an orthonormal system exists: `lintegral_jointDensity_pos_lt_top`, `OrthoPolys.lean`).
 -/
 
 @[expose] public noncomputable section
@@ -90,6 +91,15 @@ structure IsOrthonormalPolys (Q : ℂ → ℝ) (n : ℕ) (p : ℕ → ℂ[X]) : 
     Integrable (fun z => (p j).eval z * conj ((p k).eval z) * (weight Q n z : ℂ)) dA
   orthonormal : ∀ j < n, ∀ k < n,
     ∫ z, (p j).eval z * conj ((p k).eval z) * (weight Q n z : ℂ) ∂dA = if j = k then 1 else 0
+
+open Classical in
+/-- **The orthonormal polynomials** `p_j = p_{n,j}` of degree `j` with positive leading
+coefficient for `e^{-nQ} dA` (p. 3): an orthonormal system, chosen; by
+`CS.eq_of_isOrthonormalPolys` (`OrthoPolys.lean`) its members `j < n` do not depend on the
+choice.  Junk value `0` if no orthonormal system exists (i.e. if the moment matrix is not positive
+definite); the members `j ≥ n` are unspecified. -/
+def orthoPolys (Q : ℂ → ℝ) (n : ℕ) : ℕ → ℂ[X] :=
+  if h : ∃ p : ℕ → ℂ[X], IsOrthonormalPolys Q n p then h.choose else fun _ => 0
 
 /-- The correlation kernel (5):
 `𝒦_n(z, w) = e^{-n(Q(z)+Q(w))/2} ∑_{j<n} p_j(z) conj(p_j(w))`. -/

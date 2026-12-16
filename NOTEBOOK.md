@@ -50,6 +50,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-28 | 31 | G | The derivation of (31): a sign error and a conditionally convergent step | `integral_exp_mul_norm_erfc_sq` |
 | N-29 | 6–7 | S | Theorem 1.2 for `Q_R` from an exact Poisson formula; uniform in `δ` | `theorem12_ginibre_uniform` |
 | N-30 | 6 | C | `A_n(δ)`: open vs closed disc; `|δ| > √(2n)` | `edgeDilation_dilatedGinibre` |
+| N-31 | 2–3 | C | Existence/uniqueness of `p_j` not stated; `0 < Z_n < ∞` needs continuity + (2) | `isOrthonormalPolys_orthoPolys` |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -550,6 +551,22 @@ With the strict inequality `|t| < |δ|` of (12), `A_n(δ)` is the open disc of r
 [41] on p. 6 uses the closed disc for every `δ`: harmless (the circle is a null set for the law
 (3)). For `|δ| > √(2n)` the tube of (12) contains `0` and `A_n(δ)` is no longer a dilation of the
 droplet; only `n → ∞` with `δ` fixed matters. (M13 author.)
+
+## N-31 (C). Existence and uniqueness of the orthonormal polynomials; `Z_n` (pp. 2–3)
+
+The paper does not state that the planar orthonormal polynomials `p_j` (`j < n`) exist or are
+unique. Existence holds exactly when the moment matrix `(∫ z^i z̄^k e^{-nQ} dA)_{i,k<n}` is
+positive definite; under continuity and (2) the moments `∫|z|^{2k} e^{-nQ} dA` are finite for
+`k + 1 < n(1+η)` (sharp for `Q = (1+η) log(1+|z|²)`), which covers `k ≤ n − 1`. Uniqueness for
+`j < n` (inverse Cholesky factors are unique) makes the kernel (5) well defined. On p. 2, "(2)
+assures us that `𝒵_n` exists" concerns the constant of (1); for `Z_n` in (3) the paper only says
+`Z_n > 0`. Formally `0 < Z_n < ∞` under continuity and (2); (2) alone is not enough for measurable
+`Q` (`Q = 2 log|z|²` gives `e^{-nQ} = |z|^{-4n}`, not integrable at `0`). (M14 author.)
+
+**Formalization.** `isOrthonormalPolys_orthoPolys`, `eq_of_isOrthonormalPolys`,
+`corrKernel_eq_of_isOrthonormalPolys`, `lintegral_jointDensity_pos_lt_top` (M14); the main theorems
+without `p`: `theorem11_canonical`, `theorem11_hausdorff_canonical`, `prop51_canonical`,
+`cor58_canonical`.
 
 ## Implementation log
 

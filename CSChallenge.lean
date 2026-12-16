@@ -38,7 +38,8 @@ checked by `lake comparator`), so it must stay free of project imports.
 * Junk values (none reaches a main statement, see `reviews/rv6_defs_statements.md`): if the weight
   `ω` is negative at some point there is no test field and `weightedVariation ω f = 0`; if the
   normalising constant `Z_n = ∫ jointDensity` is infinite, `eigenvalueLaw Q n = 0` and
-  `numberVariance Q n A = 0` (under `IsOrthonormalPolys Q n p`, `Z_n ∈ (0, ∞)`).
+  `numberVariance Q n A = 0` (`Z_n ∈ (0, ∞)` for `Q` continuous with the growth (2), and whenever
+  an orthonormal system exists: `lintegral_jointDensity_pos_lt_top`, `OrthoPolys.lean`).
 -/
 
 @[expose] public noncomputable section
@@ -92,6 +93,15 @@ structure IsOrthonormalPolys (Q : ℂ → ℝ) (n : ℕ) (p : ℕ → ℂ[X]) : 
     Integrable (fun z => (p j).eval z * conj ((p k).eval z) * (weight Q n z : ℂ)) dA
   orthonormal : ∀ j < n, ∀ k < n,
     ∫ z, (p j).eval z * conj ((p k).eval z) * (weight Q n z : ℂ) ∂dA = if j = k then 1 else 0
+
+open Classical in
+/-- **The orthonormal polynomials** `p_j = p_{n,j}` of degree `j` with positive leading
+coefficient for `e^{-nQ} dA` (p. 3): an orthonormal system, chosen; by
+`CS.eq_of_isOrthonormalPolys` (`OrthoPolys.lean`) its members `j < n` do not depend on the
+choice.  Junk value `0` if no orthonormal system exists (i.e. if the moment matrix is not positive
+definite); the members `j ≥ n` are unspecified. -/
+def orthoPolys (Q : ℂ → ℝ) (n : ℕ) : ℕ → ℂ[X] :=
+  if h : ∃ p : ℕ → ℂ[X], IsOrthonormalPolys Q n p then h.choose else fun _ => 0
 
 /-- The correlation kernel (5):
 `𝒦_n(z, w) = e^{-n(Q(z)+Q(w))/2} ∑_{j<n} p_j(z) conj(p_j(w))`. -/
@@ -243,6 +253,9 @@ theorem isReproducingFamily_corrKernel {Q : ℂ → ℝ} (hQ : Continuous Q) {p 
     (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
     IsReproducingFamily (fun n => corrKernel Q n (p n)) := by sorry
 
+section
+variable {Q : ℂ → ℝ} {n : ℕ} {p : ℕ → ℂ[X]}
+
 /-- **(8)** (p. 4; NOTEBOOK N-25): the variance of a bounded linear statistic is
 `Var 𝔛_n(f) = ½ ∫∫ |f(z) - f(w)|² |𝒦_n(z,w)|² dA(z) dA(w)`. -/
 theorem variance_linearStatistic {Q : ℂ → ℝ} {n : ℕ} {p : ℕ → ℂ[X]}
@@ -251,10 +264,17 @@ theorem variance_linearStatistic {Q : ℂ → ℝ} {n : ℕ} {p : ℕ → ℂ[X]
     ProbabilityTheory.variance (linearStatistic f) (eigenvalueLaw Q n) =
       1 / 2 * ∫ z, ∫ w, (f z - f w) ^ 2 * ‖corrKernel Q n p z w‖ ^ 2 ∂dA ∂dA := by sorry
 
+end
+
+section
+variable {Q : ℂ → ℝ} {n : ℕ} {p : ℕ → ℂ[X]}
+
 /-- **(9)** (p. 4; NOTEBOOK N-25): `Var N_A^{(n)} = ∫_A ∫_{Aᶜ} |𝒦_n(z,w)|² dA(w) dA(z)`. -/
 theorem numberVariance_eq_kernelVariance {Q : ℂ → ℝ} {n : ℕ}
     {p : ℕ → ℂ[X]} (hp : IsOrthonormalPolys Q n p) {A : Set ℂ} (hA : MeasurableSet A) :
     numberVariance Q n A = kernelVariance (corrKernel Q n p) A := by sorry
+
+end
 
 /-! ### Weighted perimeter: (24) (De Giorgi, Federer) -/
 
@@ -319,6 +339,82 @@ theorem theorem11_hausdorff {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotenti
 theorem cor58 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
     {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) :
+    ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
+      numberVariance Q n A ≤
+        ENNReal.ofReal (√n / (2 * π * √π)) *
+            weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)
+          + ENNReal.ofReal C *
+            (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1) := by sorry
+
+/-! ### The orthonormal polynomials exist and are unique; 0 < Z_n < ∞; the main results without p -/
+
+section
+variable {Q : ℂ → ℝ} {n : ℕ}
+
+/-- For continuous `Q` with the growth condition (2), `orthoPolys Q n` is the orthonormal system
+of p. 3, for every `n`. -/
+theorem isOrthonormalPolys_orthoPolys (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ →
+      (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (n : ℕ) : IsOrthonormalPolys Q n (orthoPolys Q n) := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {n : ℕ}
+
+/-- **Uniqueness** (p. 3): two orthonormal systems for `e^{-nQ} dA` (degree `j`, positive leading
+coefficient) agree for `j < n`. -/
+theorem eq_of_isOrthonormalPolys {p q : ℕ → ℂ[X]} (hp : IsOrthonormalPolys Q n p)
+    (hq : IsOrthonormalPolys Q n q) {j : ℕ} (hj : j < n) : p j = q j := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {n : ℕ}
+
+/-- For continuous `Q` with the growth condition (2), the eigenvalue law (3) is a probability
+measure, for every `n`. -/
+theorem isProbabilityMeasure_eigenvalueLaw_of_growth (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ →
+      (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (n : ℕ) : IsProbabilityMeasure (eigenvalueLaw Q n) := by sorry
+
+end
+
+/-- ★ Proposition 5.1 (p. 21), corrected (NOTEBOOK N-01, N-03, N-04), for the correlation kernels
+of the orthonormal polynomials of `Q`. -/
+theorem prop51_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {f : ℂ → ℝ} (hf : Integrable f)
+    (hfL : Function.support f ⊆ L) :
+    Tendsto (fun n : ℕ =>
+        (ENNReal.ofReal √n)⁻¹ * pairEnergy (corrKernel Q n (orthoPolys Q n)) f) atTop
+      (𝓝 (ENNReal.ofReal (1 / (π * √π)) * weightedVariation (fun z => √(qLap Q z)) f)) := by sorry
+
+/-- ★ Theorem 1.1 (p. 5), weighted-perimeter form, with the orthonormal polynomials of `Q`:
+`Var N_A / √n → [𝟙_A]^{√ΔQ}_BV / (2π√π)` for every Borel `A` in a compact subset of the bulk. -/
+theorem theorem11_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
+    (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1))) := by sorry
+
+/-- ★ Theorem 1.1 (p. 5), `ℋ¹` form (NOTEBOOK N-20), with the orthonormal polynomials of `Q`. -/
+theorem theorem11_hausdorff_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
+    (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+/-- ★ Corollary 5.8 (p. 27; NOTEBOOK N-15), with the orthonormal polynomials of `Q`. -/
+theorem cor58_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) :
     ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
       numberVariance Q n A ≤

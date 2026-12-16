@@ -17,6 +17,10 @@ MAIN = [
     ("Proposition 5.1 (corrected constant, NOTEBOOK N-01, N-03, N-04)",
      ["prop51", "prop51_printed_false"]),
     ("Theorem 1.1 and Corollary 5.8", ["theorem11", "theorem11_hausdorff", "cor58"]),
+    ("The orthonormal polynomials exist and are unique; 0 < Z_n < ∞; the main results without p",
+     ["isOrthonormalPolys_orthoPolys", "eq_of_isOrthonormalPolys",
+      "isProbabilityMeasure_eigenvalueLaw_of_growth", "prop51_canonical", "theorem11_canonical",
+      "theorem11_hausdorff_canonical", "cor58_canonical"]),
     ("The Ginibre ensemble: the hypotheses hold, Theorem 1.1 unconditionally",
      ["qLap_ginibreQ", "ginibre_isOrthonormalPolys", "ginibre_bulkPotential",
       "ginibre_kernelEstimates",
@@ -47,11 +51,17 @@ for title, names in MAIN:
     for n in names:
         pat = re.compile(r"^/--(?:(?!-/).)*?-/\ntheorem " + re.escape(n) + r"\b.*?(?= :=| where\n)",
                          re.M | re.S)
-        hits = [(p, m.group(0)) for p, t in files.items() for m in pat.finditer(t)]
+        hits = [(p, m.group(0), m.start()) for p, t in files.items() for m in pat.finditer(t)]
         if len(hits) != 1:
             missing.append(f"{n}: {len(hits)} matches")
             continue
-        out += [hits[0][1] + " := by sorry", ""]
+        p, stmt, pos = hits[0]
+        # the file's top-level `variable` lines before the theorem (auto-bound section variables)
+        vs = [l for l in files[p][:pos].splitlines() if l.startswith("variable ")]
+        if vs:
+            out += ["section", *vs, "", stmt + " := by sorry", "", "end", ""]
+        else:
+            out += [stmt + " := by sorry", ""]
 if missing:
     sys.exit("not found exactly once:\n  " + "\n  ".join(missing))
 (root / "comparator" / "statements.lean").write_text("\n".join(out))

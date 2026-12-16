@@ -30,6 +30,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Paper | Status | Lean (namespace `CS`) |
 |---|---|---|
 | Correlation kernel (5), reproducing property (p. 10) | defined from an orthonormal polynomial system; reproducing property proved | `corrKernel`, `isReproducingFamily_corrKernel` |
+| Orthonormal polynomials `p_j` (p. 3) | existence and uniqueness **proved** (continuity + growth (2)); canonical system `orthoPolys`; `0 < Z_n < ∞`; the main theorems restated without the parameter `p` | `isOrthonormalPolys_orthoPolys`, `eq_of_isOrthonormalPolys`, `*_canonical` |
 | Eigenvalue law (3), linear statistics (7), number variance | defined (`eigenvalueLaw`, `linearStatistic`, `numberVariance` = variance under (3)) | — |
 | Variance formulas (8), (9) | proved (Vandermonde, Andreief identity) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
 | First-order approximation (14)–(15) [Berman, AHM Thm 2.3], off-diagonal decay (17) [AHM Thm 2.12] | **hypotheses** (`KernelEstimates`), the results the paper quotes | — |
@@ -117,6 +118,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M10 | `RiemannSum.lean` | trapezoid rule, Lemma 4.2 (corrected and printed) | M00 | G6 |
 | M11 | `Printed.lean` | Lemmas 1.3, 1.4, Theorem 1.2 as printed are false (Ginibre, dilation), Lemma 6.3's integral | M07, M08, M09, M10 | G6 |
 | M12 | `Main.lean` | imports every module with a main result | all | coordinator |
+| M14 | `OrthoPolys.lean`, `Canonical.lean` | existence and uniqueness of the orthonormal polynomials, `0 < Z_n < ∞`, the main theorems without `p` | M01, M01b, M06, M07 | G12 |
 | M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01b, M07, M09, M11 | G11 |
 
 ## 4. Pinned statements
@@ -461,6 +463,71 @@ theorem theorem12_ginibre_uniform {R : ℝ} (hR : 0 < R) {K : Set ℝ} (hK : IsC
 theorem lintegral_sphere_sqrt_qLap_dilatedGinibre {R : ℝ} (hR : 0 < R) :
     ∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z) ∂μH[1] =
       ENNReal.ofReal (2 * π)
+
+/-! M14 `OrthoPolys.lean` (and `OrthoPolys/*.lean`) -/
+-- ★
+theorem isOrthonormalPolys_orthoPolys (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ →
+      (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (n : ℕ) : IsOrthonormalPolys Q n (orthoPolys Q n)
+
+-- ★
+theorem eq_of_isOrthonormalPolys {p q : ℕ → ℂ[X]} (hp : IsOrthonormalPolys Q n p)
+    (hq : IsOrthonormalPolys Q n q) {j : ℕ} (hj : j < n) : p j = q j
+
+theorem corrKernel_eq_of_isOrthonormalPolys {p q : ℕ → ℂ[X]} (hp : IsOrthonormalPolys Q n p)
+    (hq : IsOrthonormalPolys Q n q) : corrKernel Q n p = corrKernel Q n q
+
+theorem lintegral_jointDensity_pos_lt_top (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ →
+      (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (n : ℕ) :
+    0 < ∫⁻ z, ENNReal.ofReal (jointDensity Q n z) ∂(Measure.pi fun _ => dA) ∧
+      ∫⁻ z, ENNReal.ofReal (jointDensity Q n z) ∂(Measure.pi fun _ => dA) < ⊤
+
+-- ★
+theorem isProbabilityMeasure_eigenvalueLaw_of_growth (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ →
+      (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (n : ℕ) : IsProbabilityMeasure (eigenvalueLaw Q n)
+
+-- ★
+theorem prop51_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {f : ℂ → ℝ} (hf : Integrable f)
+    (hfL : Function.support f ⊆ L) :
+    Tendsto (fun n : ℕ =>
+        (ENNReal.ofReal √n)⁻¹ * pairEnergy (corrKernel Q n (orthoPolys Q n)) f) atTop
+      (𝓝 (ENNReal.ofReal (1 / (π * √π)) * weightedVariation (fun z => √(qLap Q z)) f))
+
+-- ★
+theorem theorem11_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
+    (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)))
+
+-- ★
+theorem theorem11_hausdorff_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
+    (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
+
+-- ★
+theorem cor58_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
+    (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) :
+    ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
+      numberVariance Q n A ≤
+        ENNReal.ofReal (√n / (2 * π * √π)) *
+            weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)
+          + ENNReal.ofReal C *
+            (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1)
 
 ```
 
