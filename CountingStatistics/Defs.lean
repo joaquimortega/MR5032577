@@ -193,6 +193,18 @@ def erfc (ζ : ℂ) : ℂ :=
 def edgeProfile (δ : ℝ) : ℝ :=
   √(2 * π) * ∫ t in Ioi δ, (erfc t * erfc (-t)).re / 4
 
+/-! ## Theorem 1.2: the microscopic dilations of the droplet -/
+
+/-- The tubular neighbourhood `S^δ_{Q,n} = {h_n(z,t) : z ∈ ∂S, |t| < |δ|}` of the boundary of `S`
+(p. 6), where `h_n(z,t) = z + ν(z) t / √(2nΔQ(z))` (11) and `ν` is the outward unit normal. -/
+def edgeTube (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (n : ℕ) (δ : ℝ) : Set ℂ :=
+  {w | ∃ z ∈ frontier S, ∃ t : ℝ, |t| < |δ| ∧ w = z + ν z * ((t / √(2 * n * qLap Q z) : ℝ) : ℂ)}
+
+/-- The microscopic dilation `A_n(δ)` of `S` (12): `S ∪ S^δ_{Q,n}` for `δ ≥ 0` and `S \ S^δ_{Q,n}`
+for `δ < 0`. -/
+def edgeDilation (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (n : ℕ) (δ : ℝ) : Set ℂ :=
+  if 0 ≤ δ then S ∪ edgeTube Q S ν n δ else S \ edgeTube Q S ν n δ
+
 /-! ## The Ginibre ensemble -/
 
 /-- The Ginibre potential `Q(z) = |z|²`. -/

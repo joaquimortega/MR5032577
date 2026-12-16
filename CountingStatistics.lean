@@ -15,4 +15,6 @@ import CountingStatistics.Erfc
 import CountingStatistics.EdgeIntegrals
 import CountingStatistics.RiemannSum
 import CountingStatistics.Printed
+import CountingStatistics.GinibreEdge
+import CountingStatistics.EdgeTheorem
 import CountingStatistics.Main
