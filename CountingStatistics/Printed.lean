@@ -191,6 +191,7 @@ side is `≥ √n/2`, the printed right side is `≤ |C| √n/n`.  The proof fai
 theorem lemma14_printed_false :
     ¬ ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ w₀ : ℂ, ‖z₀‖ = 1 → ‖w₀‖ = 1 →
       ∀ ξ η : ℂ, ‖ξ‖ ≤ 2 * √(Real.log n) → ‖η‖ ≤ 2 * √(Real.log n) →
+        (z₀ + z₀ * ξ / √n) * conj (w₀ + w₀ * η / √n) ≠ 1 →
         ‖corrKernel ginibreQ n (ginibrePoly n) (z₀ + z₀ * ξ / √n) (w₀ + w₀ * η / √n)‖ / √n ≤
           C * ‖(1 / (2 * π) : ℂ) /
               ((z₀ + z₀ * ξ / √n) * conj (w₀ + w₀ * η / √n) - 1)‖ *
@@ -220,7 +221,22 @@ theorem lemma14_printed_false :
   have hξn : ‖((-2 * √(Real.log n) : ℝ) : ℂ)‖ ≤ 2 * √(Real.log n) := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_neg, abs_two,
       abs_of_nonneg (Real.sqrt_nonneg _)]
-  have HH := H n hn₀ 1 1 norm_one norm_one _ _ hξn hξn
+  have hne : (1 + 1 * ((-2 * √(Real.log n) : ℝ) : ℂ) / √n) *
+      conj (1 + 1 * ((-2 * √(Real.log n) : ℝ) : ℂ) / √n) ≠ 1 := by
+    have hs : (1 + 1 * ((-2 * √(Real.log n) : ℝ) : ℂ) / √n) =
+        ((1 - 2 * √(Real.log n) / √n : ℝ) : ℂ) := by push_cast; ring
+    rw [hs, Complex.conj_ofReal, ← Complex.ofReal_mul, Ne, Complex.ofReal_eq_one]
+    have ha : 0 < 2 * √(Real.log n) / √n := by
+      have : 0 < √(Real.log n) := Real.sqrt_pos.2 (by linarith)
+      positivity
+    have hb : 2 * √(Real.log n) / √n ≤ 1 := by
+      rw [div_le_one hspos]
+      have : √(4 * Real.log n) ≤ √(n : ℝ) := Real.sqrt_le_sqrt h4log
+      rwa [Real.sqrt_mul' _ (by linarith), show (4 : ℝ) = 2 ^ 2 by norm_num,
+        Real.sqrt_sq (by norm_num)] at this
+    intro h
+    nlinarith
+  have HH := H n hn₀ 1 1 norm_one norm_one _ _ hξn hξn hne
   have key : √(n : ℝ) / 2 ≤ |C| * √n / n :=
     (lemma14_lhs_ge hlog h4log).trans (HH.trans (lemma14_rhs_le hlog h4log C))
   rw [le_div_iff₀ (by linarith)] at key
@@ -417,7 +433,7 @@ theorem numberVariance_dilate {R : ℝ} (hR : 0 < R) (n : ℕ) :
   funext z
   exact linearStatistic_closedBall_smul hR z
 
-/-- **Theorem 1.2 is false as printed** (NOTEBOOK N-08). For `Q_R(z) = |z|²/R²` (the Ginibre
+/-- **Theorem 1.2 (p. 7) is false as printed** (NOTEBOOK N-08). For `Q_R(z) = |z|²/R²` (the Ginibre
 ensemble dilated by `R`) the droplet is the closed disc `S_Q = D̄(0, R)`, `ΔQ = 1/R²`,
 `φ(z) = z/R`, so `dω = |φ'| dℋ¹ = R⁻¹ dℋ¹` on `∂S_Q`, and `A_n(0) = S_Q`; the printed right side
 is `f(0)/(2π√π) ∫_{∂S_Q} √ΔQ dω = f(0)/(R√π)`. It depends on `R`, while the number variance does

@@ -44,7 +44,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Corollary 5.8 | proved, with the `O(1)` made explicit as `C([𝟙_A] + 1)` and `A ⊂ K ⋐ S̊_Q` (N-15) | `cor58` |
 | Ginibre ensemble `Q = |z|²` | the hypotheses (14), (15), (17) are **proved** (non-vacuity); Theorem 1.1 unconditional for Ginibre | `ginibre_kernelEstimates`, `theorem11_ginibre` |
 | The closed form of the Gaussian integral (unnumbered display, p. 17) | corrected form proved; printed form false | `integral_exp_quadratic_eq_erfc`, `integral_exp_quadratic_eq_erfc_printed_false` |
-| Lemma 4.2 | corrected uniformity proved; printed uniformity ("for ξ, η ∈ ℂ") false | `lemma42`, `lemma42_printed_false` |
+| Lemma 4.2 | corrected (endpoint term, one-sided uniformity) proved; as printed (no endpoint term) false at `ξ = η = 0`; the uniformity "for ξ, η ∈ ℂ" false (N-09) | `lemma42`, `lemma42_printed_endpoint_false`, `lemma42_printed_false` |
 | Lemma 1.3 | **false as printed** (sign; also additive error, N-05, N-17) — Ginibre counterexample | `lemma13_printed_false` |
 | Lemma 1.4 | **false as printed** for `Re ξ ≪ 0` (N-07) — Ginibre counterexample; the integral of its proof computed, not `O(e^{-2x²})` | `lemma14_printed_false`, `lemma14_integral`, `lemma14_integral_not_isBigO` |
 | Lemma 6.2 and (31) | proved (Plancherel from Tau Ceti) | `integral_exp_mul_norm_erfc_sq`, `lemma62` |
@@ -114,7 +114,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M08 | `Erfc.lean` | `erfc` toolbox, the closed form of p. 17, the integral of Lemma 1.4 | M00 | G5 |
 | M09 | `EdgeIntegrals.lean` | (31), Lemma 6.2, `f(δ)`, the constant of Theorem 1.2 | M08 | G5 |
 | M10 | `RiemannSum.lean` | trapezoid rule, Lemma 4.2 (corrected and printed) | M00 | G6 |
-| M11 | `Printed.lean` | Lemma 1.3, 1.4 printed forms false (Ginibre), Lemma 6.3 integral | M07, M08 | G6 |
+| M11 | `Printed.lean` | Lemmas 1.3, 1.4, Theorem 1.2 as printed are false (Ginibre, dilation), Lemma 6.3's integral | M07, M08, M09, M10 | G6 |
 | M12 | `Main.lean` | imports every module with a main result | all | coordinator |
 
 ## 4. Pinned statements
@@ -420,6 +420,7 @@ theorem lemma13_printed_false :
 theorem lemma14_printed_false :
     ¬ ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ w₀ : ℂ, ‖z₀‖ = 1 → ‖w₀‖ = 1 →
       ∀ ξ η : ℂ, ‖ξ‖ ≤ 2 * √(Real.log n) → ‖η‖ ≤ 2 * √(Real.log n) →
+        (z₀ + z₀ * ξ / √n) * conj (w₀ + w₀ * η / √n) ≠ 1 →
         ‖corrKernel ginibreQ n (ginibrePoly n) (z₀ + z₀ * ξ / √n) (w₀ + w₀ * η / √n)‖ / √n ≤
           C * ‖(1 / (2 * π) : ℂ) /
               ((z₀ + z₀ * ξ / √n) * conj (w₀ + w₀ * η / √n) - 1)‖ *

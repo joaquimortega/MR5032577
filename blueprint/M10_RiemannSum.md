@@ -635,3 +635,12 @@ theorem lemma42_printed_endpoint_false {γ : ℝ} (hγ : 0 < γ) :
    to the README table (row "Lemma 4.2").
 3. `tendsto_log_pow_div_sqrt` is used by M11; `Printed.lean` imports `RiemannSum.lean` (README §3:
    M11 depends on M10 too).
+
+## Review rv2 (applied by the coordinator)
+
+`reviews/rv2_M10_M11.md`: M10 minor fixes. For implementers:
+- F7: in §4.5 pass `h0` once: `H' n hn₁ 0 0 0 h0` (the pinned `lemma42` has no hypothesis on `b`).
+- F8: in §4.3 write `hf.intervalIntegrable` (no explicit arguments).
+- F10: `lemma42_printed_endpoint_false` is pinned (main result); ignore the paragraph
+  "Problem: hb" and the resolved Requests.
+- F11: §4.4 (D) uses `norm_trapezoid_le` and the tail bounds of §4.2.

@@ -18,7 +18,7 @@ With `h = γ/√n`, `m = ⌊√n log n⌋₊` and `F(t) = exp(-(a+t)² - (b+t)²
 * The composite trapezoid rule for `C²` functions `ℝ → ℂ` (Peano kernel form):
   `trapezoid_cell_eq`, `norm_trapezoid_le`.
 * `lemma42`: the corrected Lemma 4.2 (NOTEBOOK N-09): the endpoint term
-  `-(γ/(2√n)) e^{-a²-b²}` is present, and the uniformity is for `a, b ≥ -(γ/2) log n`.
+  `-(γ/(2√n)) e^{-a²-b²}` is present, and the uniformity is for `a ≥ -(γ/2) log n` (one-sided).
 * `lemma42_printed_false`: the printed uniformity "for `ξ, η ∈ ℂ`" is false
   (`a = b = -2γ log n`, `β = 0`).
 * `lemma42_printed_endpoint_false`: the lemma exactly as printed in the PDF, without the endpoint
@@ -266,7 +266,7 @@ theorem lemma42_bound {γ : ℝ} (hγ : 0 < γ) {n : ℕ} (hn : (16 : ℝ) ≤ n
   sorry
 
 /-- **Lemma 4.2, corrected** (p. 17; NOTEBOOK N-09, N-17).  With `h = γ/√n`,
-`m = ⌊√n log n⌋₊`, uniformly for `a, b ≥ -(γ/2) log n` and `β ∈ ℝ`:
+`m = ⌊√n log n⌋₊`, uniformly for `a ≥ -(γ/2) log n`, `b ∈ ℝ` and `β ∈ ℝ`:
 `h ∑_{j=1}^m F(jh) = ∫_0^∞ F - (γ/(2√n)) e^{-a²-b²} + O((|a|+|b|+|β|+log n)² log n / n)`.
 The printed statement omits the endpoint term `-(γ/(2√n)) e^{-a²-b²}` (the TeX has it, with the
 wrong sign in its Euler–Maclaurin display) and claims uniformity for all `ξ, η ∈ ℂ`. -/

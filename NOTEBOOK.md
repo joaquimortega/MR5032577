@@ -216,8 +216,9 @@ Ginibre (`ΔQ` constant, `∫|φ′| dℋ¹ = 2π` for every `τ`, arc length = 
 (the `τ = 0` row matches the exact formula `Σ p_j(1-p_j)` to six digits; the deficit pattern is the
 same for all `τ`). (rv0 §A1, F1, F2; scripts in the coordinator's scratch directory.)
 
-**Formalization.** `theorem12_printed_false` (the scaling argument, with `f(0) = ½`; it works for
-either normalisation of the harmonic measure). Theorem 1.2
+**Formalization.** `theorem12_printed_false` (the scaling argument, with `f(0) = ½`), with the paper's
+definition `dω = |φ′| dℋ¹` (p. 6); with the normalised harmonic measure `(2π)⁻¹|φ′| dℋ¹` the printed
+value `f(0)/(2πR√π)` depends on `R` as well, and the same argument applies. Theorem 1.2
 itself is not formalized (README §1).
 
 ## N-09 (E). Lemma 4.2 (pp. 16–17)
@@ -379,6 +380,11 @@ The domain of `Ĩ_n` contains `ξ ∈ (-ε_n, δ)` (inside the droplet), where L
 correcting the Cauchy–Schwarz step only gives `Ĩ_n = O(√(n log n))`, which is not `o(√n)`. The
 conclusion holds for Ginibre (there the kernel has the coupled decay `e^{-½(Re ξ - Re η)²}`, which the
 Cauchy–Schwarz step discards). So the proof of Theorem 1.2 has a gap even after N-08. (rv0 §F4.)
+The gap interacts with N-10 (rv2, Ginibre numerics): with the printed threshold `d ≥ log n/√n` the
+Lemma 1.4 ratio stays `O(1)` on the domain of `Ĩ_n` (for `M = 2`, `n ≥ 1600`), but the band of N-10 is
+uncovered; with the corrected threshold `√(log n/n)` the ratio is `10⁵`–`10¹⁷` and growing. So the proof
+of Lemma 6.3 has a gap either way. (The formal counterexample `lemma14_printed_false` is at
+`z₀ = w₀`, outside the domain of `Ĩ_n`; it refutes Lemma 1.4 as stated.)
 
 ## N-19 (G). (18) (p. 12)
 

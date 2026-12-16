@@ -458,3 +458,14 @@ theorem theorem12_printed_false :
 3. The main theorems of this module are proved modulo pinned results of other modules:
    `corrKernel_ginibre`, `norm_corrKernel_ginibre_le` (M07), `re_erfc_mul_I` (M08),
    `edgeProfile_zero` (M09), `tendsto_log_pow_div_sqrt` (M10, proved).
+
+## Review rv2 (applied by the coordinator)
+
+`reviews/rv2_M10_M11.md`: M11 major fix F1 applied — `lemma14_printed_false` now has the hypothesis
+`(z₀ + z₀ * ξ / √n) * conj (w₀ + w₀ * η / √n) ≠ 1 →` (without it the statement was provable from
+Lean's `x / 0 = 0` at the singular points of `𝒮`), and its proof (already complete) passes the
+extra argument `hne` (see the file). For implementers:
+- F3: do not duplicate M07: use `norm_corrKernel_ginibre_self` and `exp_sub_truncExp_le` (M07,
+  `Ginibre/*.lean`) instead of new copies `corrKernel_ginibre_ofReal`, `exp_sub_sum_range_le`.
+- F4: the body of `lemma63G` is in the Lean file (the §5 block is truncated).
+- F5: keep `isAddHaarMeasure_dA` where it is for now (the quality pass moves it next to `sFinite_dA`).
