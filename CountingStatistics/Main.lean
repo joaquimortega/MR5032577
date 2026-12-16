@@ -7,6 +7,7 @@ import CountingStatistics.GinibreBulk
 import CountingStatistics.EdgeIntegrals
 import CountingStatistics.RiemannSum
 import CountingStatistics.Printed
+import CountingStatistics.GinibreEdge
 
 /-!
 # Main results

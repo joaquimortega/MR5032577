@@ -33,7 +33,9 @@
     "CS.tendsto_edgeProfile_atTop",
     "CS.edge_constant",
     "CS.lemma63_integral",
-    "CS.theorem12_printed_false"
+    "CS.theorem12_printed_false",
+    "CS.theorem12_ginibre",
+    "CS.theorem12_ginibre_uniform"
   ],
   "permitted_axioms": [
     "propext",

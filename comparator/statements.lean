@@ -285,3 +285,22 @@ theorem theorem12_printed_false :
       Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
           numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n (closedBall 0 R)) atTop
         (𝓝 (ENNReal.ofReal (edgeProfile 0 / (R * √π)))) := by sorry
+
+/-! ### Theorem 1.2 corrected (arc length) for the dilated Ginibre ensembles Q_R = |z|²/R² -/
+
+/-- **Theorem 1.2, corrected** (p. 7; NOTEBOOK N-08), for the dilated Ginibre ensemble
+`Q_R(z) = |z|²/R²`: `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. -/
+theorem theorem12_ginibre {R : ℝ} (hR : 0 < R) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
+          (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z) ∂μH[1])) := by sorry
+
+/-- **Theorem 1.2, corrected, uniformly for `δ` in compact sets** (as claimed on p. 7), for the
+dilated Ginibre ensemble: `n^{-1/2} Var N_{A_n(δ)} → f(δ)/√π` uniformly on compact `K ⊆ ℝ`. -/
+theorem theorem12_ginibre_uniform {R : ℝ} (hR : 0 < R) {K : Set ℝ} (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) => (numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
+        (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ)).toReal /
+          √n)
+      (fun δ => edgeProfile δ / √π) atTop K := by sorry

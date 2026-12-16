@@ -52,7 +52,8 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Constant of the proof of Theorem 1.2 | proved | `edge_constant` |
 | Integral in the proof of Lemma 6.3 | proved (exact value `2π cot(r/2)`) | `lemma63_integral` |
 | Theorem 1.2 as printed | **false** (N-08): the scaling counterexample `Q_R = |z|²/R²` | `theorem12_printed_false` |
-| Theorem 1.2 (corrected), Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **not formalized**: they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
+| Theorem 1.2 (corrected, arc length) for the dilated Ginibre ensembles `Q_R = |z|²/R²`, also uniformly for `δ` in compacts | scaffold (M13): proved from helpers (exact Poisson variance formula + normal approximation, not the paper's route) | `theorem12_ginibre`, `theorem12_ginibre_uniform` |
+| Theorem 1.2 (corrected) for general `Q`, Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **in progress** (`EdgeTheorem.lean`, G10: conditional on the edge expansion), otherwise not formalized: they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
 
 ## 2. Conventions (binding)
 
@@ -116,6 +117,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M10 | `RiemannSum.lean` | trapezoid rule, Lemma 4.2 (corrected and printed) | M00 | G6 |
 | M11 | `Printed.lean` | Lemmas 1.3, 1.4, Theorem 1.2 as printed are false (Ginibre, dilation), Lemma 6.3's integral | M07, M08, M09, M10 | G6 |
 | M12 | `Main.lean` | imports every module with a main result | all | coordinator |
+| M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01b, M07, M09, M11 | G11 |
 
 ## 4. Pinned statements
 
@@ -439,6 +441,26 @@ theorem theorem12_printed_false :
       Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
           numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n (closedBall 0 R)) atTop
         (𝓝 (ENNReal.ofReal (edgeProfile 0 / (R * √π))))
+
+/-! M13 `GinibreEdge.lean` (and `GinibreEdge/*.lean`) -/
+-- ★
+theorem theorem12_ginibre {R : ℝ} (hR : 0 < R) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
+          (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z) ∂μH[1]))
+
+-- ★
+theorem theorem12_ginibre_uniform {R : ℝ} (hR : 0 < R) {K : Set ℝ} (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) => (numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
+        (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ)).toReal /
+          √n)
+      (fun δ => edgeProfile δ / √π) atTop K
+
+theorem lintegral_sphere_sqrt_qLap_dilatedGinibre {R : ℝ} (hR : 0 < R) :
+    ∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z) ∂μH[1] =
+      ENNReal.ofReal (2 * π)
 
 ```
 

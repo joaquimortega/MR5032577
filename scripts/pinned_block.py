@@ -5,7 +5,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 R = root / "CountingStatistics"
 order = [('M01','Kernel'),('M01b','Determinantal'),('M02','BV'),('M02b','Perimeter'),('M03','Gaussian'),
          ('M05','Smooth'),('M04a','Polarization'),('M04','Reduction'),('M06','Bulk'),('M07','Ginibre'),
-         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed')]
+         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed'),('M13','GinibreEdge')]
 PINNED = {
  'M01': ['isReproducingFamily_corrKernel','pairEnergy_indicator_eq','kernelVariance_le_lintegral_diag'],
  'M01b': ['variance_linearStatistic','numberVariance_eq_kernelVariance'],
@@ -25,6 +25,7 @@ PINNED = {
          'tendsto_edgeProfile_atTop','edge_constant'],
  'M10': ['lemma42','lemma42_printed_false','lemma42_printed_endpoint_false'],
  'M11': ['lemma13_printed_false','lemma14_printed_false','lemma63_integral','theorem12_printed_false'],
+ 'M13': ['theorem12_ginibre','theorem12_ginibre_uniform','lintegral_sphere_sqrt_qLap_dilatedGinibre'],
 }
 MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVariance_eq_kernelVariance',
  'weightedVariation_indicator_eq_lintegral','prop51','prop51_printed_false','theorem11',
@@ -33,7 +34,8 @@ MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVaria
  'integral_exp_quadratic_eq_erfc_printed_false','lemma14_integral','lemma14_integral_not_isBigO',
  'integral_exp_mul_norm_erfc_sq','lemma62','edgeProfile_zero','tendsto_edgeProfile_atBot',
  'tendsto_edgeProfile_atTop','edge_constant','lemma42','lemma42_printed_false','lemma42_printed_endpoint_false','lemma13_printed_false',
- 'lemma14_printed_false','lemma63_integral','theorem12_printed_false'}
+ 'lemma14_printed_false','lemma63_integral','theorem12_printed_false','theorem12_ginibre',
+ 'theorem12_ginibre_uniform'}
 files = {p: p.read_text() for p in sorted(R.rglob("*.lean"))}
 out = ["```lean"]
 missing = []

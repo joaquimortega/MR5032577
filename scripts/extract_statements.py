@@ -31,6 +31,8 @@ MAIN = [
      ["integral_exp_mul_norm_erfc_sq", "lemma62", "edgeProfile_zero", "tendsto_edgeProfile_atBot",
       "tendsto_edgeProfile_atTop", "edge_constant", "lemma63_integral"]),
     ("Theorem 1.2 as printed is false (N-08)", ["theorem12_printed_false"]),
+    ("Theorem 1.2 corrected (arc length) for the dilated Ginibre ensembles Q_R = |z|²/R²",
+     ["theorem12_ginibre", "theorem12_ginibre_uniform"]),
 ]
 
 root = pathlib.Path(__file__).resolve().parent.parent

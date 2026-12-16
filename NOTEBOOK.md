@@ -48,6 +48,8 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-26 | 10–11 | C | (14) needs "`w ∈ K`"; the `min(d_K, |z-w|)` in (17) is essential | `KernelEstimates` |
 | N-27 | 4 | **E** | `lim N_A/n = ∫_A ΔQ dA` needs `A ∩ S_Q` | — |
 | N-28 | 31 | G | The derivation of (31): a sign error and a conditionally convergent step | `integral_exp_mul_norm_erfc_sq` |
+| N-29 | 6–7 | S | Theorem 1.2 for `Q_R` from an exact Poisson formula; uniform in `δ` | `theorem12_ginibre_uniform` |
+| N-30 | 6 | C | `A_n(δ)`: open vs closed disc; `|δ| > √(2n)` | `edgeDilation_dilatedGinibre` |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -229,8 +231,10 @@ same for all `τ`). (rv0 §A1, F1, F2; scripts in the coordinator's scratch dire
 
 **Formalization.** `theorem12_printed_false` (the scaling argument, with `f(0) = ½`), with the paper's
 definition `dω = |φ′| dℋ¹` (p. 6); with the normalised harmonic measure `(2π)⁻¹|φ′| dℋ¹` the printed
-value `f(0)/(2πR√π)` depends on `R` as well, and the same argument applies. Theorem 1.2
-itself is not formalized (README §1).
+value `f(0)/(2πR√π)` depends on `R` as well, and the same argument applies. The corrected
+Theorem 1.2 (arc length) is formalized for the dilated Ginibre ensembles `Q_R = |z|²/R²`, also
+uniformly for `δ` in compact sets (`theorem12_ginibre`, `theorem12_ginibre_uniform`, M13, by the
+route of N-29); for general `Q` it is conditional on the edge expansion (`EdgeTheorem.lean`).
 
 ## N-09 (E). Lemma 4.2 (pp. 16–17)
 
@@ -525,6 +529,27 @@ makes the `θ`-integral only conditionally convergent, and "Fourier inversion" i
 jump. Fix: keep `|x₋|` (inversion at a continuity point), or use Plancherel for
 `h_s(t) = 𝟙_{t>0} e^{-√2 s t - t²}`: `e^{-θ²}|erfc((s+iθ)/√2)|² = (4/π) e^{-s²}|ĥ_s(√2θ)|²`
 (the formalization). (M09 author; this corrects rv0 §F6, which found lines 3–4 correct.)
+
+## N-29 (S). Theorem 1.2 for radially symmetric Ginibre-type ensembles (pp. 6–7)
+
+For `Q_R = |z|²/R²` the corrected Theorem 1.2 follows from an exact formula, without Lemmas 1.3,
+1.4: for a set `D` between the open and the closed centred disc of radius `r`, the Gram matrix of
+the orthonormal system on `D` is diagonal, and `Var N_D = Σ_{j<n} P(N ≤ j) P(N > j)` with `N`
+Poisson of mean `n r²/R²`; a normal approximation of the Poisson law in the window
+`|j − x| ≤ √(4x log x)` (Chernoff tails, Robbins' Stirling bound) gives
+`n^{-1/2} Var N_{A_n(δ)} → f(δ)/√π` with error `O(log n/√n)`, uniformly for `δ` in compact sets
+(the uniformity claimed on p. 7). The limit does not depend on `R`, in agreement with the dilation
+invariance (N-08) and with [41]. (M13 author.)
+
+**Formalization.** `theorem12_ginibre`, `theorem12_ginibre_uniform` (M13).
+
+## N-30 (C). The sets `A_n(δ)` (p. 6, (12))
+
+With the strict inequality `|t| < |δ|` of (12), `A_n(δ)` is the open disc of radius
+`R(1 + δ/√(2n))` for `δ > 0` (closed for `δ ≤ 0`) in the radial case, whereas the description of
+[41] on p. 6 uses the closed disc for every `δ`: harmless (the circle is a null set for the law
+(3)). For `|δ| > √(2n)` the tube of (12) contains `0` and `A_n(δ)` is no longer a dilation of the
+droplet; only `n → ∞` with `δ` fixed matters. (M13 author.)
 
 ## Implementation log
 
