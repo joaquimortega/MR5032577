@@ -1,0 +1,15 @@
+.lake/
+*.olean
+/build
+
+# Source papers are kept locally only (copyright).
+/literature
+*.pdf
+
+# Corrected paper: only its PDF is committed; sources, red-marked version and audits stay local.
+fixed/*
+!fixed/counting_statistics_fixed.pdf
+
+# Scratch files and Claude Code session files
+scratch/
+.claude/
