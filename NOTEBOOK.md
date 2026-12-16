@@ -183,6 +183,13 @@ that for points inside the droplet `𝒮` requires `φ` continued analytically a
 
 Precisely (M08 author): for `x ≤ 0`, `∫_0^∞ t e^{-2(x+t)²} dt ≥ (√π/(2√2))|x|`.
 
+Correct form (corrected-paper author): writing `q(t) = (Re ξ + γ(z₀)t)² + (Re η + γ(w₀)t)²` with
+`γ(z₀) = |φ′(z₀)|/(2√ΔQ(z₀))`, the summation by parts without Cauchy–Schwarz gives
+`n^{-1/2}|𝒦_n| ≤ C_Q |𝒮| (e^{-q(0)} + ∫_0^∞ t e^{-q(t)} dt)`, which is the printed bound when
+`γ(z₀) Re ξ + γ(w₀) Re η ≥ 0`. The coupled form `e^{-½(Re ξ - Re η)²}` holds only when
+`γ(z₀) = γ(w₀)`; in general the decay is in `γ(w₀) Re ξ - γ(z₀) Re η`. For Ginibre the constant in the
+corrected bound stays near `5.5` for `n = 200, 800, 3200`, also deep inside the droplet.
+
 ## N-08 (E). Theorem 1.2: arc length, not the harmonic measure (pp. 1, 7, 29–31)
 
 **Printed.** `lim n^{-1/2} Var N_{A_n(δ)} = f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dω^∞_{S_Q^c}`,
@@ -328,6 +335,10 @@ all `A ⊂ K`" is false (a union of `m²` discs of radius `m⁻²` has perimeter
 ("real analytic on an open neighbourhood of `S_Q`") differ from Theorem 1.1's ("on `S̊_Q`").
 **Formalization:** `cor58`.
 
+(e) (corrected-paper author) The `O(1)` of (29) needs `δ ≥ 2/ε` in Lemma 5.2: with the paper's
+`δ > 3/(2ε)` the remaining `|A|·O(n^{2-εδ})` is only `o(√n)` (δ may be chosen freely, so this is a
+matter of choosing it).
+
 ## N-16 (T). Slips and typos
 
 - p. 6–7: the harmonic measure at `∞` is `(2π)⁻¹|φ′| dℋ¹` (a probability measure); with the printed
@@ -472,6 +483,9 @@ since `B₀(z, w̄) ≈ ΔQ(w) > 0` (M04a author).
 **Correction.** `∫_{A ∩ S_Q} ΔQ dA = σ_Q(A)` (the equilibrium measure `dσ_Q = ΔQ 𝟙_{S_Q} dA`, p. 11);
 the mode of convergence (in expectation, in probability, almost surely) is not said. Counterexample
 to the printed form: Ginibre, `A = B(0, 2)`: `N_A/n ≤ 1` but `∫_A ΔQ dA = 4`. (M01b author.)
+
+Refinement (corrected-paper author): the weak convergence of `ρ_{n,1}/n` quoted ([14]) gives the limit
+for sets with `σ_Q(∂A) = 0`, not for "any measurable set".
 
 ## N-28 (G). The derivation of (31) (p. 31)
 
