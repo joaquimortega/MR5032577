@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.Kernel
 import CountingStatistics.Gaussian
+import CountingStatistics.Polarization
 
 /-!
 # Reduction to the Gaussian model

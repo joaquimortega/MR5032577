@@ -23,7 +23,7 @@ namespace CS
 
 theorem theorem11_ginibre {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ ball 0 1) {A : Set ℂ}
     (hA : MeasurableSet A) (hAL : A ⊆ L) :
-    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance ginibreQ n (ginibrePoly n) A)
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance ginibreQ n A)
       atTop (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         weightedVariation (fun _ => 1) (A.indicator fun _ => 1))) := sorry
 

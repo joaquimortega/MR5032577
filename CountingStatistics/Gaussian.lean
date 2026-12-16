@@ -20,7 +20,7 @@ open scoped ENNReal NNReal Topology Real ComplexConjugate
 
 namespace CS
 theorem gaussEnergy3_le (a : ℂ → ℝ) (n : ℕ) {r : ℝ} (hr : 0 ≤ r) (f : ℂ → ℝ) :
-    gaussEnergy3 a n r f ≤ ENNReal.ofReal (n * r ^ 3 + 1 / n) * gaussEnergy a n r f := sorry
+    gaussEnergy3 a n r f ≤ ENNReal.ofReal (r + n * r ^ 3 + 1 / n) * gaussEnergy a n r f := sorry
 
 /-- Radial Gaussian moments: `∫ |h|^k e^{-b|h|²} dA(h) = Γ(k/2 + 1) / b^{k/2+1}`. -/
 theorem lintegral_norm_rpow_mul_exp_dA {k : ℝ} (hk : 0 ≤ k) {b : ℝ} (hb : 0 < b) :

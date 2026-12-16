@@ -1,6 +1,8 @@
 import CountingStatistics.Defs
 import CountingStatistics.GaussEnergy
 import CountingStatistics.Kernel
+import CountingStatistics.Determinantal
+import CountingStatistics.Polarization
 import CountingStatistics.BV
 import CountingStatistics.Gaussian
 import CountingStatistics.Smooth

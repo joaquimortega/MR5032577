@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 import CountingStatistics.BV
 import CountingStatistics.Smooth
 import CountingStatistics.Reduction
+import CountingStatistics.Determinantal
 
 /-!
 # The bulk theorem
@@ -41,7 +42,7 @@ theorem theorem11 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
     (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) {A : Set ℂ} (hA : MeasurableSet A)
     (hAL : A ⊆ L) :
-    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (p n) A) atTop
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1))) := sorry
 
@@ -52,7 +53,7 @@ theorem theorem11_hausdorff {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotenti
     (hAL : A ⊆ L)
     (hDG : weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) =
       ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]) :
-    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (p n) A) atTop
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := sorry
 
@@ -61,7 +62,7 @@ theorem cor58 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
     (hE : KernelEstimates Q Qc U (fun n => corrKernel Q n (p n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ U) :
     ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
-      numberVariance Q n (p n) A ≤
+      numberVariance Q n A ≤
         ENNReal.ofReal (√n / (2 * π * √π)) *
             weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)
           + ENNReal.ofReal C *
