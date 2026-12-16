@@ -1,62 +1,366 @@
-# NOTEBOOK (draft, to be consolidated after the referee audit rv0) — MR5032577
+# Notebook
 
-Paper: Marzo–Molag–Ortega-Cerdà, Universality for fluctuations of counting statistics of random
-normal matrices, JLMS 113 (2026) e70462 (35 pp). PDF authoritative; TeX = arXiv v5, matches closely.
+Mistakes, gaps, clarifications and possible simplifications found in
 
-## Candidate errors (to verify against PDF)
-N-01. Sec 5 constant: Prop 5.1, Lemma 5.4, Cor 5.5, Lemma 5.6, Lemma 5.7 state 1/(2π√π); correct is
-   1/(π√π) (Ginibre check: ∫∫|1_A(z)-1_A(w)||K|^2 = 2 Var ≈ √n L/(π√π)). Lemma 5.4 last equality
-   off by 2; Lemma 5.6 writes 2/π where (1/π)·4 = 4/π. Thm 1.1 (Var) constant 1/(2π√π) is right
-   because (9) has the factor 1/2 which the proof of Thm 1.1 omits: two errors cancel.
-N-02. Def of [f]^ω_BV (Sec 3): sup ∫ f (div φ) ω is the variation of fω, not ∫ω d|Df|; should be
-   sup{∫ f div ψ : |ψ| ≤ ω} (Baldi). Also dA (1/π) normalization inconsistent with (24) and
-   Lemma 5.7 (uses Lebesgue L¹). (23) justification via ∇(fω) − f∇ω does not work.
-N-03. Prop 5.1 lacks supp f ⊂ S̊_Q (compact).
-N-04. Lower bound (Lemma 5.9 + final proof): needs liminf, written limsup; also uses [f]_BV < ∞, so
-   the case [f] = ∞ (claimed in Prop 5.1/Thm 1.1 for every Borel A) is not covered.
-N-05. Lemma 1.3: sign of nΔQ (log φφ̄)²/(2|φ'|²) wrong (printed RHS unbounded; contradicts
-   |K| ≤ √(K(z,z)K(w,w)) ≤ Cn). Correct: exp(-½|ξ-η+√(nΔQ) L/|φ'||²), L = log(φ(z0)φ̄(w0)).
-   Lemma 6.1 proof silently uses the correct sign.
-N-06. (26)/(27): closed form of ∫_0^∞ e^{-(a+t)^2-(b+t)^2+iβt} dt: correct constant
-   -(a-b)²/2 - iβ(a+b)/2 - β²/8; printed -a²/2-b²/2 ... + nα²/8 (two errors), and the inferred
-   |e^{n(A0(z)+Ā0(w))}| is then wrong too; (27) lacks the factor 1/2.
-N-07. Lemma 1.4: false for Re ξ ≪ 0 (Ginibre, z0=w0, ξ=η=-2√log n: K(z,z) ≥ n/2 vs bound → 0).
-   Proof step ∫_0^∞ t e^{-2(x+t)^2} dt = O(e^{-2x²}) false for x → -∞.
-N-08. Thm 1.2 / Sec 6: Jacobian of (z0,ξ) ↦ z0 + n(z0)ξ/√(..) wrt arclength has no |φ'(z0)|; I_n's
-   |φ'(z0)||φ'(w0)| factors and the "transform t back" step: the correct local computation gives
-   ∫ √ΔQ dH¹ (arc length), NOT the harmonic measure ∫√ΔQ |φ'| dH¹. Then δ → -∞ recovers Thm 1.1
-   exactly (paper's remark says it does not). NEEDS NUMERICAL CONFIRMATION (elliptic Ginibre).
-N-09. Lemma 4.2: Q(z0) → ΔQ(z0); Euler–Maclaurin endpoint correction sign; "uniformly for ξ,η ∈ ℂ"
-   too strong (tail truncation needs Re ξ, Re η ≳ -log n).
-N-10. Ĩ_n threshold log n/√n should be √(log n/n) (gap otherwise); dH¹(w0) twice in I_n, Ĩ_n.
-N-13. Lemma 5.4 DCT majorant depends on n; c_Q undefined (use ‖∇f‖∞ bound).
-N-11. Lemma 5.2: "uniformly for n = 1,2,..." only n ≥ n0; n^{2-εδ} after dividing by √n.
-N-12. (21) asserted as refinement of AHM (7.5), not literally in the literature.
-N-15. Cor 5.8: needs A ⊂ K ⋐ S̊_Q; O(1) depends on perimeter; hypotheses on Q differ from Thm 1.1.
-N-14. Lemma 6.2: limit follows by monotone convergence; (31) only needed for a rate.
-N-16. Typos: Suhb; equilibirum; sup{Q(z)} should be q(z); Herglotz dH¹(z) → dH¹(ζ), 1/(2π);
-    ΔQ(w - 1/√n) missing zt; o(n) → o(√n) in Lemma 5.9; 1/√n missing in final proof; (27) says
-    ξ,η = O(√n) instead of O(√log n).
+> J. Marzo, L. Molag, J. Ortega-Cerdà, *Universality for fluctuations of counting statistics of
+> random normal matrices*, J. London Math. Soc. (2) **113** (2026), e70462 (MR5032577)
 
-## Scope idea
-A. Model: kernel from orthonormal polynomial system; Var via (9); symmetry/reproducing proved;
-   Ginibre explicit system.
-B. Bulk (Sec 5): weighted BV (correct def), kernel hypotheses (16),(17),(18),(21), Prop 5.1
-   (constant 1/(π√π)), Thm 1.1 (weighted-perimeter form; H¹ form under De Giorgi (24) as hyp),
-   Cor 5.8.
-C. Edge computations (Sec 4, 6): erfc (path def), (26) corrected, Lemma 4.2 corrected, (32),
-   Lemma 6.2, f(δ) properties, constant, Lemma 6.3 integral, Lemma 1.4 proof integral.
-D. Counterexamples: printed Lemma 1.3, printed Lemma 1.4 (Ginibre).
-Not formalized: Thm 1.2, Lemmas 1.3/1.4 positive forms, Sec 4 (HW expansions), (24), (8)/(9).
+while formalizing it. Page numbers are those of the printed PDF ("p. k" = page k of 35);
+equations are numbered as printed, (1)–(32). Entries are numbered N-xx (source) and I-xx
+(implementation log: approved changes of frozen statements). Classification: **E** error,
+**G** gap, **T** typo or slip, **C** clarification, **S** simplification.
 
-## Report from the author (J. Ortega-Cerdà, 2026-12-16)
-N-17. Lemma 4.2's additive error (and the endpoint term -(γ0/(2√n)) e^{-a²-b²}) is dropped in the
-    computations that follow it (§4, (26)–(27), proof of Lemma 1.3). This does not change the
-    statement of Theorem 1.2 (checked by the author), only its proof. Lemma 1.3 as printed is
-    missing an additive error term, and the relative form (1/2 + O(log³n/√n))·|erfc(...)| cannot
-    hold because erfc has complex zeros. Check (coordinator): first zero of erfc at
-    ζ ≈ -1.3548101 + 1.9914668 i; in Lemma 6.1's variables erfc((ξ+η+iθ)/√2) = 0 at
-    ξ+η ≈ -1.91599, θ ≈ 2.81636, inside the integration region (e.g. δ = 0, ξ = 0.1,
-    η ≈ -2.016). Correct form: additive error, LHS = (1/2)E|erfc(...)| + O(log³ n/√n).
-    Independent of item 5 (the sign of the n ΔQ L²/(2|φ'|²) term) and of item 8 (harmonic
-    measure vs arc length in Theorem 1.2).
+Every entry was checked against the printed PDF. Sources: the coordinator's reading; the
+independent referee audit `reviews/rv0_paper_audit.md` (cited as rv0 §X, with the full
+computations and the numerical scripts); the report of J. Ortega-Cerdà (N-17); the blueprint
+authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). The column
+"Lean" names the formal statement that settles the entry, when there is one.
+
+## Summary
+
+| Entry | Page | Kind | Subject | Lean |
+|---|---|---|---|---|
+| N-01 | 21–29 | **E** | Constant `1/(2π√π)` in Prop. 5.1, Lemmas 5.4–5.7 should be `1/(π√π)`; Thm 1.1 is right by a compensating omission of the `½` of (9) | `prop51`, `prop51_printed_false`, `prop51_printed_false_ginibre` |
+| N-02 | 12–13 | **E** | The definition of `[f]^ω_BV` computes the variation of `fω`; the `dA` normalisation; the justification of (23) | `weightedVariation` (Defs) |
+| N-03 | 21 | **E** | Prop. 5.1 needs `supp f ⊂ K ⋐ S̊_Q` | `prop51` |
+| N-04 | 21, 29 | **G** | Lower bound: `limsup` written where `liminf` is needed; the case `[f]_BV = ∞` is not covered | `prop51` |
+| N-05 | 8 | **E** | Lemma 1.3: wrong sign of the `L²` term (and a missing cross term) | `lemma13_printed_false` |
+| N-06 | 17–18 | **E** | The closed form of `∫_0^∞ e^{-(a+t)²-(b+t)²+iβt} dt` and (27) | `closedForm26`, `closedForm26_printed_false` |
+| N-07 | 9, 20–21 | **E** | Lemma 1.4 is false inside the droplet (`Re ξ ≪ 0`); `∫ t e^{-2(x+t)²} dt ≠ O(e^{-2x²})` | `lemma14_printed_false`, `lemma14_integral`, `lemma14_integral_not_isBigO` |
+| N-08 | 1, 7, 29–31 | **E** | **Theorem 1.2: the harmonic measure must be arc length** | `theorem12_printed_false` |
+| N-09 | 16–17 | **E** | Lemma 4.2: Euler–Maclaurin endpoint term; uniformity "for `ξ, η ∈ ℂ`" | `lemma42`, `lemma42_printed_false` |
+| N-10 | 30, 32–33 | **G** | Thresholds on `d(z₀,w₀)` leave a band uncovered; linear vs circular distance | `lemma63_integral` |
+| N-11 | 21–22 | C | Lemma 5.2: "uniformly for `n = 1, 2, …`" and the exponent `n^{2-εδ}` | `exists_pairEnergy_gaussEnergy` |
+| N-12 | 12 | **E** | (21) drops a relative error `O(|z-w|)`; it is not in [9] as printed | `norm_sq_sub_modelKernel_le` |
+| N-13 | 24 | G/S | Lemma 5.4: the dominating function depends on `n`; `c_Q` undefined | `tendsto_gaussEnergy_smooth` |
+| N-14 | 32 | S | Lemma 6.2: the limit follows by monotone convergence | `lemma62` |
+| N-15 | 27 | G | Corollary 5.8: `A ⊂ K ⋐ S̊_Q` needed; the `O(1)` depends on the perimeter; "(10) holds uniformly" | `cor58` |
+| N-16 | passim | T | Slips and typos | — |
+| N-17 | 16–18, 8 | **G** | Lemma 4.2's additive error is dropped afterwards; Lemma 1.3 needs an additive error (zeros of `erfc`) | — |
+| N-18 | 32–33 | **G** | Lemma 6.3 uses Lemma 1.4 where it is false | — |
+| N-19 | 12 | G | (18) is not an immediate consequence of (17) | `norm_diag_sub_le` |
+| N-20 | 5, 13 | G/C | (24) for sets of infinite perimeter needs Federer's theorem; "the limit exists iff" | `theorem11_hausdorff` |
+| N-21 | 14–18 | G | Bookkeeping of `𝒦̂_n` and `A₀` in Section 4 | — |
+| N-22 | 22–23 | G | Lemma 5.3: the uniform factor `1 + O(1/√n)` is not proved (not needed) | `exists_pairEnergy_gaussEnergy` |
+| N-23 | 31, 33 | G | (30) is not uniform for `ξ + η ≪ 0`; the reduction to `I_n` uses external near-edge estimates | — |
+| N-24 | 3 | C | Orthonormality "for `j, k = 0, 1, …`": only `j, k < n` is needed (and finite) | `IsOrthonormalPolys` |
+| N-25 | 2–4 | C | (8), (9) are proved here from (3) (Andreief) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
+
+## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
+
+**Printed.** Prop. 5.1: `lim n^{-1/2} ∫∫ |f(z)-f(w)||𝒦_n(z,w)|² dA dA = (1/(2π√π)) [f]^{√ΔQ}_BV`;
+the same constant in Lemma 5.4, Cor. 5.5, Lemma 5.6, Lemma 5.7. The proof of Theorem 1.1 (p. 29)
+says that Theorem 1.1 "follows directly from Proposition 5.1 and (24)".
+
+**Correction.** The constant is `1/(π√π)`. With (9), `Var N_A = ½ ∫∫ |𝟙_A(z)-𝟙_A(w)| |𝒦_n|²`,
+so Theorem 1.1 (constant `1/(2π√π)`) is correct: the proof of Theorem 1.1 forgets the `½` of (9),
+which compensates the error of Proposition 5.1.
+
+**Justification.** (a) Lemma 5.4, last display (p. 24):
+`(1/π)∫_0^{2π}|∇f·(cos θ, sin θ)| dθ ∫_0^∞ r² e^{-r²} dr = (4/π)(√π/4)‖∇f‖ = ‖∇f‖/√π`, and the outer
+`dA(w) = dx dy/π` gives `(1/(π√π))‖∇f √ΔQ‖_{L¹}`. Lemma 5.6 (p. 26) writes `2/π` for
+`(1/π)·4 = 4/π`. (b) Ginibre: per unit length of a straight boundary,
+`∫∫ |K|² = n² √(π/n) (1/(2n))/π² = √n/(2π√π)`, so `2 Var/√n → L/(π√π)`. Exact numerics for the disc
+`D(0, 0.6)`: `Var/√n = 0.33851` (`n = 25600`) against `0.6/√π = 0.33851` (Theorem 1.1); the printed
+Prop. 5.1 would give `2Var/√n → 0.1693`. (rv0 §E1.)
+
+**Formalization.** `prop51` is proved with `1/(π√π)`; `prop51_printed_false` shows the printed
+constant fails whenever `0 < [f] < ∞`, and `prop51_printed_false_ginibre` exhibits such `f` for the
+Ginibre ensemble, where all hypotheses are proved.
+
+## N-02 (E). The weighted total variation (pp. 12–13)
+
+**Printed.** `[f]^ω_BV := sup{∫ f (div φ) ω dA : φ ∈ C_c^∞(ℂ, ℝ²), ‖φ‖_∞ ≤ 1}`, and (23) is
+justified by "write `(∇f)ω = ∇(fω) - f∇ω` and use the earlier sequence for the BV function `fω`".
+
+**Correction.** `[f]^ω_BV := sup{∫ f div ψ dx dy : ψ ∈ C_c^∞(ℂ, ℝ²), |ψ| ≤ ω}` (Baldi), i.e.
+`∫ ω d|Df|`; with Lebesgue measure `dx dy`, not `dA`.
+
+**Justification.** For smooth `f`, `∫ f ω div φ = -∫ ∇(fω)·φ`, so the printed supremum is
+`∫ |ω∇f + f∇ω| = [fω]_BV`, not `∫ |∇f| ω`; for `f = 𝟙_A` it is
+`∫_{∂_*A} ω dℋ¹ + ∫_A |∇ω|`, contradicting (24). The `dA = dx dy/π` normalisation would put a
+factor `1/π` in (24) and in Lemma 5.7 (which uses `‖∇f_j √ΔQ‖_{L¹}` with `dx dy`). The `fω` route
+for (23) gives smooth `g_j → fω` with `∫|∇g_j| → [fω]_BV`, which says nothing about `∫|∇f_j| ω`.
+The correct approximation is by mollification (as in Lemma 5.9). (rv0 §C1, C2.)
+
+**Formalization.** `CS.weightedVariation` is the corrected definition; the approximation facts are
+proved in `BV.lean` (or taken from Tau Ceti).
+
+## N-03 (E). Proposition 5.1 needs the support in the bulk (p. 21)
+
+**Printed.** "Let `f : ℂ → ℝ` be a compactly supported function in `L¹(ℂ)`."
+
+**Correction.** `supp f ⊂ K` for a compact `K ⊂ S̊_Q` (the standing assumption "throughout this
+section, we fix a compact set `K ⊂ S̊_Q`" of p. 21 is not part of the statement, and the lemmas
+use it).
+
+**Justification.** `f = 𝟙_{B(5,1)}` with `S_Q = D̄`: the eigenvalues are in `B(5,1)` with
+probability `→ 0` exponentially, so the left side tends to `0`, while `[f]^{√ΔQ}` can be positive
+(and `√ΔQ` is not even defined where `ΔQ < 0`). `f = 𝟙_{S_Q}`: the left side is the edge case of
+Theorem 1.2, not the bulk formula. (rv0 §E2.)
+
+## N-04 (G). Existence of the limit and the case `[f] = ∞` (pp. 21, 29)
+
+**Printed.** Proof of Theorem 1.1 and Proposition 5.1 (p. 29):
+`(1/(2π√π))[f_j]^{√ΔQ} = lim … ≤ limsup_n ∫∫|f(z)-f(w)||𝒦_n|² + O(j⁻¹)`.
+
+**Problems.** (a) With Lemma 5.7 (`limsup ≤`) a lower bound for the `limsup` does not show that
+the limit exists; the lower bound is needed for the `liminf`. It holds, because Lemma 5.9 is valid
+for every `n` (with an `o(√n)` independent of `j`). The factor `n^{-1/2}` is missing on the right.
+(b) The error term of Lemma 5.9 is `≲ [f]^{√ΔQ}_BV √n j⁻¹`, which is useless when
+`[f]^{√ΔQ}_BV = ∞`, so the proof covers only `f ∈ BV`; but Proposition 5.1 and Theorem 1.1 are
+stated for all compactly supported `f ∈ L¹` and all Borel `A ⋐ S̊_Q` (infinite perimeter
+included).
+
+**Fix (formalized).** For `[f] = ∞`: freeze the exponent, `n² ΔQ(w)² e^{-nΔQ(w)|h|²} ≥
+a₀² n² e^{-n a₁ |h|²}` on a compact neighbourhood of `K`, where `a₀ ≤ ΔQ ≤ a₁`; for this
+translation-invariant kernel, mollification decreases the energy (Minkowski), and the smooth case
+gives `liminf ≥ c [f]^1 = ∞`. (Blueprint README §5.4.) (rv0 §E3, E4.)
+
+## N-05 (E). Lemma 1.3, equation (13): the sign of the `L²` term (p. 8)
+
+**Printed.** The exponent `-½|ξ-η|² - nΔQ(z₀) (log(φ(z₀)φ̄(w₀)))² / (2|φ′(z₀)|²)`.
+
+**Correction.** With `L = log(φ(z₀) φ̄(w₀))` (purely imaginary for `z₀, w₀ ∈ ∂S_Q`):
+`exp(-½ |ξ - η + √(nΔQ(z₀)) L/|φ′(z₀)||²)`. For real `ξ, η` this is
+`exp(-½(ξ-η)² + nΔQ(z₀) L²/(2|φ′(z₀)|²))`: the sign of the `L²` term is reversed, and for complex
+`ξ, η` a cross term is missing. Lemma 6.1 (p. 30) uses the correct sign.
+
+**Justification.** Since `L² = -|L|²`, the printed right side grows like `e^{nΔQ|L|²/(2|φ′|²)}·|erfc(…)|`
+with `|erfc(iy)| ≥ Re erfc(iy) = 1`; for `|z₀ - w₀| ≍ √(log n/n)` it is `≥ n^{c}`, while the left
+side is `≤ 1` by `|𝒦_n(z,w)| ≤ √(𝒦_n(z,z)𝒦_n(w,w))` and `𝒦_n(z,z) ≤ n ΔQ(1+o(1))`. The correct
+exponent follows from the case `z₀ = w₀` (Hedenmalm–Wennman) by the substitution `η ↦ η̃` of the
+proof (p. 18–19). Exact Ginibre check: printed `516.5`, true `0.157` (rv0 §A3).
+
+**Formalization.** `lemma13_printed_false`: for Ginibre (`S_Q = D̄`, `φ = id`, `n⃗(z₀) = z₀`,
+`ΔQ = 1`), `z₀ = 1`, `w₀ = e^{-iτ}`, `τ = √(log n/n)`, `ξ = η = 0`, no constant `C` works.
+
+## N-06 (E). The Gaussian closed form (p. 17) and (27) (p. 18)
+
+**Printed.** `(2√2/√π)∫_0^∞ e^{-(Re ξ+t)²-(Re η+t)²+i√nαt} dt =
+e^{-½(Re ξ)²-½(Re η)²-½(Re ξ+Re η)i√nα+nα²/8} erfc((Re ξ+Re η)/√2 - i√n α/(2√2))`, and in (27)
+`(1 + O(…)) e^{-½|ξ-η|² + nα²/8} |erfc(…)|`.
+
+**Correction.** With `a = Re ξ`, `b = Re η`, `β = √n α`:
+`(2√2/√π)∫_0^∞ e^{-(a+t)²-(b+t)²+iβt} dt = e^{-(a-b)²/2 - iβ(a+b)/2 - β²/8} erfc((a+b)/√2 - iβ/(2√2))`
+(complete the square: `-(a+t)²-(b+t)²+iβt = -2(t+c)² - (a-b)²/2 - iβ(a+b)/2 - β²/8`,
+`c = (a+b)/2 - iβ/4`). Two errors: `-½a² - ½b²` for `-(a-b)²/2`, and `+β²/8` for `-β²/8`. The
+inferred `|e^{n(A₀(z)+Ā₀(w))}|` (p. 18) is an artefact of this error (rv0 §D2). (27) should read
+`(½ + O(…)) e^{-½(Re ξ - Re η)² - nα²/8}|erfc(…)|` (factor `½` missing), and
+"`ξ, η = O(√n)`" should be `O(√(log n))`. Numerics: rv0 §D1, D3.
+
+**Formalization.** `closedForm26` (corrected identity), `closedForm26_printed_false`.
+
+## N-07 (E). Lemma 1.4 is false inside the droplet (p. 9; proof p. 20–21)
+
+**Printed.** `n^{-1/2}|𝒦_n(z,w)| ≤ C_Q |𝒮(z,w)| e^{-(Re ξ)²} e^{-(Re η)²}` uniformly for
+`z₀, w₀ ∈ ∂S_Q` and `ξ, η = O(√(log n))`; in the proof,
+`∫_0^∞ t e^{-2(Re ξ+t)²} dt = ¼ e^{-2(Re ξ)²} - (√π/(2√2)) Re ξ erfc(√2 Re ξ) = O(e^{-2(Re ξ)²})`.
+
+**Problem.** The last equality fails for `Re ξ → -∞` (points inside the droplet), where the integral
+is `~ √(π/2)|Re ξ|` while `e^{-2(Re ξ)²} → 0`. The lemma itself fails there: for Ginibre, `z₀ = w₀ = 1`,
+`ξ = η = -2√(log n)`, `z = w = 1 - 2√(log n)/√n`, one has `𝒦_n(z,z) ≥ n/2` (Poisson tail), while
+the right side is `≤ C √n n^{-8}/√(log n)`. The bound is plausible for `Re ξ, Re η ≥ 0` (outside).
+(rv0 §A5: the required constant grows to `1.5·10⁹` at `n = 6400`.)
+
+**Consequence.** N-18 (Lemma 6.3).
+
+**Formalization.** `lemma14_integral`, `lemma14_integral_not_isBigO`, `lemma14_printed_false`.
+
+## N-08 (E). Theorem 1.2: arc length, not the harmonic measure (pp. 1, 7, 29–31)
+
+**Printed.** `lim n^{-1/2} Var N_{A_n(δ)} = f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dω^∞_{S_Q^c}`,
+`dω = |φ′| dℋ¹` (also in the abstract, and in the remarks on p. 7–8).
+
+**Correction.** `lim n^{-1/2} Var N_{A_n(δ)} = f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. Then `δ → -∞`
+(`f(-∞) = 1`) recovers Theorem 1.1 for `A = S_Q`, and the remark of p. 7 ("cannot directly be
+considered an interpolation … due to the different measures") becomes moot: the two theorems do
+interpolate.
+
+**Where the proof goes wrong.** p. 29–30: the Jacobian of `(z₀, ξ) ↦ z₀ + n⃗(z₀)ξ/√(nΔQ(z₀))` with
+respect to `dℋ¹(z₀) dξ` is `(nΔQ(z₀))^{-1/2}(1 + O(ξ/√n))`; no `|φ′(z₀)|` appears (with `φ(z₀) = e^{it}`
+one gets `1/|φ′|`, not `|φ′|`). So `I_n` must carry `1/(n√(ΔQ(z₀)ΔQ(w₀)))` without the factor
+`|φ′(z₀)||φ′(w₀)|`. Lemma 6.1 (p. 30–31) is not even consistent with the printed `I_n`: carried out,
+the substitution gives `|φ′|²` (the factor `nΔQ(z₀)` is dropped after the substitution, and `dt` is
+treated as `dℋ¹`). With the corrected `I_n`, `θ = √(nΔQ(z₀))(t-s)/|φ′(z₀)|` is `√(nΔQ(z₀))` times the
+arc length from `z₀` to `w₀`, and `(1/√n) I_n → ¼ J(δ) ∫ √ΔQ dℋ¹`.
+
+**Justification.** (a) Scaling (exact): for `Q_R(z) = |z|²/R²` the law (3) is the dilation of the
+Ginibre law, so `Var N_{A_n(δ)}` does not depend on `R`; the printed right side is
+`f(δ)/(R√π)` (`√ΔQ = 1/R`, `|φ′| = 1/R`, length `2πR`), the corrected one `f(δ)/√π`. (b) Elliptic
+Ginibre (`ΔQ` constant, `∫|φ′| dℋ¹ = 2π` for every `τ`, arc length = perimeter of the ellipse),
+`δ = 0`, exact finite-`n` variance `Tr(G - G²)` from the Gram matrix on the droplet:
+
+| τ | n = 50 | 100 | 200 | 400 | arc length | printed |
+|---|---|---|---|---|---|---|
+| 0 | 0.27799 | 0.27926 | 0.28013 | 0.28072 | 0.28209 | 0.28209 |
+| 0.5 | 0.34176 | 0.34333 | 0.34434 | 0.34500 | 0.34643 | 0.32574 |
+| 0.7 | 0.43889 | 0.44128 | 0.44267 | — | 0.44511 | 0.39501 |
+
+(the `τ = 0` row matches the exact formula `Σ p_j(1-p_j)` to six digits; the deficit pattern is the
+same for all `τ`). (rv0 §A1, F1, F2; scripts in the coordinator's scratch directory.)
+
+**Formalization.** `theorem12_printed_false` (the scaling argument, with `f(0) = ½`). Theorem 1.2
+itself is not formalized (README §1).
+
+## N-09 (E). Lemma 4.2 (pp. 16–17)
+
+**Printed (PDF).** The Euler–Maclaurin estimate of the proof has no endpoint term; the lemma is
+stated "uniformly for `ξ, η ∈ ℂ` and `α ∈ ℝ`" (the TeX version has the endpoint term with the
+wrong sign and `Q(z₀)` for `ΔQ(z₀)`).
+
+**Correction.** The composite trapezoid rule:
+`|h Σ_{j=1}^m g(jh) - ∫_0^{mh} g + (h/2)(g(0) - g(mh))| ≤ (mh) h² sup|g″|/12` (the printed
+inequality fails for `g(t) = t`). The lemma's endpoint term `-(γ₀/(2√n)) e^{-(Re ξ)²-(Re η)²}` is
+right, but the uniformity holds only for `Re ξ, Re η ≥ -(γ₀/2) log n` (the tail `∫_{log n}^∞` is not
+small when `Re ξ ≈ -γ₀ log n`). In the application `ξ, η = O(√(log n))`, so nothing downstream is
+affected. (rv0 §D4.)
+
+**Formalization.** `lemma42` (corrected), `lemma42_printed_false` (`Re ξ = Re η = -γ₀ m/√n`).
+
+## N-10 (G). Thresholds in Section 6 (pp. 30, 32, 33)
+
+`I_n` uses `d(z₀,w₀) ≤ √(log n/n)`, `Ĩ_n` and the proof of Theorem 1.2 use `d ≥ log n/√n`, the
+proof of Lemma 6.3 uses `d ≥ √(log n/n)`. Since `log n/√n > √(log n/n)`, the band between is in
+neither integral. Fix: `Ĩ_n` with `d ≥ √(log n/n)` (Lemma 6.3's bound `O(√(n/log n))` is for this
+threshold). In the proof of Lemma 6.3, `|θ₁ - θ₂| ≥ …` with the linear difference of
+`θ₁, θ₂ ∈ [-π, π]` makes the integral diverge (pairs near `(-π, π)`); the circular distance
+`|arg e^{i(θ₁-θ₂)}| = d(z₀,w₀)` is meant, and then the integral is exactly `2π cot(r/2)`.
+**Formalization:** `lemma63_integral`.
+
+## N-11 (C). Lemma 5.2 (pp. 21–22)
+
+"Uniformly for `n = 1, 2, …`" holds for `n ≥ n₀` (the integral `∫ e^{-n(Q-Q̌)/2}` is finite only
+when `n η > 2`, `η` from (2)); the error is `O(n^{2-εδ})‖f‖_{L¹}` before dividing by `√n`, and the
+`B_n^{(w)}` bound in the proof uses `𝒦_n(w,w) ≥ c n` on `K` (from (16)). Harmless.
+**Formalization:** `exists_pairEnergy_gaussEnergy` (with explicit constants).
+
+## N-12 (E). (21) omits a relative error of order `|z - w|` (p. 12)
+
+**Printed.** `B_n^{(w)}(z) = (n²|B₀(w, z̄)|² + O(n))/(nΔQ(w) + O(1)) e^{-nΔQ(w)|z-w|² + O(n|z-w|³)} + O(n⁻²)
+= (1 + O(n|z-w|³) + O(n⁻¹)) nΔQ(w) e^{-nΔQ(w)|z-w|²} + O(n⁻²)`, "a slightly more refined version of
+(7.5) in [9]".
+
+**Correction.** `|B₀(w, z̄)|² = ΔQ(w)²(1 + 2 Re(∂ΔQ(w)(z-w))/ΔQ(w) + O(|z-w|²))`, so the second line
+needs `1 + O(|z-w|) + O(n|z-w|³) + O(n⁻¹)`; the term `O(|z-w|)` dominates for `|z-w| ≪ n^{-1/2}`.
+Harmless in Section 5 (it integrates to a relative `O(n^{-1/2})`). Found independently by the
+blueprint author of M04 (numerics for `Q = |z|⁴`: ratio `18.3, 37.6, 56.1` for `n = 100, 1000,
+4000`, growing like `n^{1/4}`) and by rv0 §B2. (7.5) of [9] has the first line, not the second.
+**Formalization.** The formalization assumes (14)–(15) (the result of [14], [9] that the paper
+quotes) and derives the corrected form (`norm_sq_sub_modelKernel_le`).
+
+## N-13 (G/S). Lemma 5.4 (p. 24)
+
+The dominating function `C√ΔQ(w)∫_0^{√c_Q}‖∇f(w + zt/√n)‖ dt |z| e^{-|z|²}` depends on `n` (and
+carries a stray `dA(z)`), so dominated convergence does not apply as written; `c_Q` is undefined.
+Simpler: `|f(w + z/√(nΔQ)) - f(w)| ≤ ‖∇f‖_∞ |z|/√(nΔQ)`, a fixed integrable majorant on `Ω × ℂ`.
+(The formalization avoids dominated convergence: Taylor bounds and the exact Gaussian moment.)
+(rv0 §E6.)
+
+## N-14 (S). Lemma 6.2 (p. 32)
+
+The integrand is nonnegative and the domains increase, so the limit is the integral over
+`η < δ < ξ`, `θ ∈ ℝ` by monotone convergence; the estimate (30) is needed only for a rate. (rv0 §F9.)
+**Formalization:** `lemma62`.
+
+## N-15 (G). Corollary 5.8 (p. 27)
+
+(a) `A ⊂ K` for a compact `K ⊂ S̊_Q` is needed (the proof uses Lemmas 5.2–5.6; for `A` crossing
+`∂S_Q` the edge regime applies, and `√ΔQ` may be undefined outside `S_Q`). (b) The `O(1)` is
+`O(1 + [𝟙_A]^{√ΔQ}_BV)`: the error of Lemma 5.6 is relative. (c) "(10) holds uniformly for `n` and
+all `A ⊂ K`" is false (a union of `m²` discs of radius `m⁻²` has perimeter `2π` and
+`Var ≤ Cn|A| → 0` as `m → ∞`, `n` fixed); the uniform statement is (29). (d) The hypotheses on `Q`
+("real analytic on an open neighbourhood of `S_Q`") differ from Theorem 1.1's ("on `S̊_Q`").
+**Formalization:** `cor58`.
+
+## N-16 (T). Slips and typos
+
+- p. 6–7: the harmonic measure at `∞` is `(2π)⁻¹|φ′| dℋ¹` (a probability measure); with the printed
+  normalisation the Dirichlet-problem remark (p. 7) is off by `2π` (moot after N-08). (rv0 §A2.)
+- p. 5: "the limit exists if and only if `A` is a Caccioppoli set" should be "is finite". (rv0 §A6.)
+- p. 8–9: the `B_k` in the expansion of `1/log(1+u)` are Cauchy numbers of the first kind (Gregory
+  coefficients) with the printed factorial. (rv0 §A7.)
+- p. 14–15: Lemma 4.1's Herglotz formula needs `1/(2π)` and `dℋ¹(ζ)`; "`sup{Q(z) : q ∈ Subh_τ}`"
+  should be `sup{q(z) : …}`; "Suhb". (rv0 §D6.)
+- p. 19: `O(√(log n/n))` should be `O(log n/n)` in the expansion of `w₀ - z₀`; summation by parts and
+  the indices of `a_j` (p. 19–20). (rv0 §D5, D7.)
+- p. 25: `ΔQ(w - 1/√n)` should be `ΔQ(w - zt/√n)`. p. 26: `2/π` should be `4/π` (N-01). (rv0 §E7.)
+- p. 26: Lemma 5.7: `f_j` must be supported in a fixed compact of `S̊_Q` (mollification enlarges the
+  support); "`f_j → f` in `L¹` pointwise" needs a subsequence; `BV(ℂ, √ΔQ)` is not defined.
+  (rv0 §E8.)
+- p. 27–28: Lemma 5.9: "`o(n)`" should be `o(√n)`; `Δ(w)` for `ΔQ(w)`; Lemma 5.3 is applied to a
+  non-smooth `f`. (rv0 §E10.)
+- p. 29: the missing `n^{-1/2}` (N-04).
+- p. 29–30: the Jacobian display uses `√(2nΔQ)` (from (11)) while `I_n` uses `√(nΔQ)`;
+  "`dℋ¹(w₀) dℋ¹(w₀)`" in `I_n`, `Ĩ_n` and Lemma 6.1's proof. (rv0 §F1.)
+- p. 31–32: integration limits in the first line of (31); a missing factor in the "Hence" display.
+  (rv0 §F6, F7.)
+- TeX only (not in print): "equilibirum".
+
+## N-17 (G). Lemma 4.2's additive error and the zeros of `erfc` (author's report)
+
+Reported by J. Ortega-Cerdà (2026-12-16): Lemma 4.2's additive error (and its endpoint term) is
+dropped in the computations that follow (Section 4, (26)–(27), proof of Lemma 1.3). This does not
+change the statement of Theorem 1.2 beyond N-08, only its proof. Lemma 1.3 as printed misses an
+additive error term, and a relative error `(½ + O(log³n/√n))|erfc(…)|` cannot hold because `erfc`
+has complex zeros. Check: the first zero of `erfc` is `ζ ≈ -1.3548101 + 1.9914668 i`; in Lemma 6.1's
+variables `erfc((ξ+η+iθ)/√2) = 0` at `ξ + η ≈ -1.91599`, `θ ≈ 2.81636`, inside the integration
+region (e.g. `δ = 0`, `ξ = 0.1`, `η ≈ -2.016`). For Ginibre at that point `|𝒦_n|/n ≈ 30/√n` times
+the envelope (rv0 §A4). Correct form: `n^{-1}(ΔQΔQ)^{-1/2}|𝒦_n| = ½ E |erfc(…)| + O(log³n/√n)`,
+`E` the corrected Gaussian of N-05.
+
+## N-18 (G). Lemma 6.3 uses Lemma 1.4 where it is false (pp. 32–33)
+
+The domain of `Ĩ_n` contains `ξ ∈ (-ε_n, δ)` (inside the droplet), where Lemma 1.4 fails (N-07);
+correcting the Cauchy–Schwarz step only gives `Ĩ_n = O(√(n log n))`, which is not `o(√n)`. The
+conclusion holds for Ginibre (there the kernel has the coupled decay `e^{-½(Re ξ - Re η)²}`, which the
+Cauchy–Schwarz step discards). So the proof of Theorem 1.2 has a gap even after N-08. (rv0 §F4.)
+
+## N-19 (G). (18) (p. 12)
+
+"One immediate consequence of (17) is `𝒦_n(z,z) ≤ Cn` uniformly for `z ∈ ℂ`": (17) is stated for
+`w ∈ K` only. (18) holds (by [9]), and Section 5 only uses it on `K`, where it follows from (16).
+**Formalization:** not assumed; `norm_diag_sub_le` gives it on compacts from (14)–(15).
+
+## N-20 (G/C). (24) for infinite perimeter (pp. 5, 13)
+
+Theorem 1.1 is stated for every Borel `A ⋐ S̊_Q`. For `A` of infinite perimeter the left side is
+`∞` (N-04), and the right side `∫_{∂_*A}√ΔQ dℋ¹` is `∞` only by Federer's criterion
+(`ℋ¹(∂_*A) < ∞ ⟹` finite perimeter), which is not cited. **Formalization:** `theorem11` (weighted
+perimeter form, all Borel `A ⋐ S̊_Q`), `theorem11_hausdorff` (the `ℋ¹(∂_*A)` form, for `A` of finite
+perimeter, from De Giorgi's and Federer's theorems in Tau Ceti).
+
+## N-21 (G). Section 4 bookkeeping (pp. 14–18)
+
+`𝒦̂_n` is defined with the weight `e^{-½n𝒬(z)}` (`𝒬` holomorphic with `Re 𝒬 = Q` on `∂S_Q`), so
+`|𝒦̂_n| ≠ |𝒦_n|` away from `∂S_Q`; `A₀′(z₀) ≠ 0` in general; the displayed formula for `n Re A₀(z)`
+has a spurious `1/n`. (rv0 §D2.)
+
+## N-22 (G). Lemma 5.3 (pp. 22–23)
+
+The claimed factor `1 + O(1/√n)` uniform in `f` is not proved: the error `O(|z|³/√n)` is integrated
+against `|f(w + …) - f(w)|`, which gives `O(‖∇f‖_{L¹})`, enough for the corollaries; "the second
+estimate was proved in the previous lemma" refers to a lemma that was commented out in the TeX.
+(rv0 §E5.)
+
+## N-23 (G). Section 6: uniformity and external input (pp. 31, 33)
+
+(30) is not uniform when `ξ + η ≪ 0` (harmless once the factor `e^{-(ξ-η)²}` is kept); the reduction
+of the variance to `I_n` and `Ĩ_n` needs the near-edge Gaussian decay of [9, Prop. 3.6], [5]; (17)
+alone does not give it. (rv0 §F5, F8.)
+
+## N-24 (C). Orthonormality (p. 3)
+
+"`∫ p_j p̄_k e^{-nQ} dA = δ_{jk}`, `j, k = 0, 1, …`": by (2) the moments `∫|z|^{2j} e^{-nQ}` are finite
+only for `j < n(1+η) - 1`; only `j, k < n` are needed for (5). **Formalization:**
+`IsOrthonormalPolys` (Defs).
+
+## N-25 (C). (8) and (9) (pp. 2–4)
+
+The paper quotes (4), (8), (9) as standard. Here the law of the eigenvalues is (3), and (8), (9) are
+proved from it (Vandermonde, Andreief's identity, the reproducing property).
+**Formalization:** `variance_linearStatistic`, `numberVariance_eq_kernelVariance`.
+
+## Implementation log
+
+(none yet)
