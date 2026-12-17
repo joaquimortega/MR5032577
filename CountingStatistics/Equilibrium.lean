@@ -3,6 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
+import CountingStatistics.Equilibrium.Defs
 import CountingStatistics.Equilibrium.Energy
 import CountingStatistics.Equilibrium.LogKernel
 import CountingStatistics.Equilibrium.Existence
@@ -22,6 +23,9 @@ The equilibrium measure `σ_Q` is the unique minimizer of the weighted logarithm
 `Q = Q / 2`), and the droplet is its support `S_Q`.  The main theorems of the paper concern the
 bulk `S̊_Q = interior (droplet Q)` (the set `U` of `CS.BulkPotential`).
 
+* `CountingStatistics/Equilibrium/Defs.lean`: the four statement-level definitions
+  (`CS.weightedEnergyKernel`, `CS.weightedEnergy`, `CS.equilibriumMeasure`, `CS.droplet`),
+  importing only `CountingStatistics.Defs`.
 * `CountingStatistics/Equilibrium/Energy.lean`: the energy `CS.weightedEnergy`, its lower
   semicontinuity and compact sublevel sets (planar version of Tau Ceti's beta-gas energy).
 * `CountingStatistics/Equilibrium/LogKernel.lean`: conditional strict positive definiteness of

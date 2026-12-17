@@ -1243,3 +1243,38 @@ theorem ginibreQc_sub_two_mul_logarithmicPotential (z : ℂ) :
   shift by `M`; moderate EReal work (≈ 60 lines).
 * Build cost: `LogarithmicPotential.Basic` pulls Tau Ceti's distributional Laplacian (already built
   in the shared package during this task).
+
+
+## Implementation notes
+
+All 66 `sorry`s of `Equilibrium/{Energy,LogKernel,Existence,Uniqueness,Basic,Ginibre}.lean` are
+proved (no `sorry`, no `set_option`); the proofs follow the ports described in §3.
+
+* **F1.** The four definitions `weightedEnergyKernel`, `weightedEnergy`, `equilibriumMeasure`,
+  `droplet` are in `Equilibrium/Defs.lean` (imports only `CountingStatistics.Defs`, same `open`s,
+  `namespace CS`); the body was checked by pasting it before `end CS` of `Defs.lean`.
+  `Equilibrium.lean` imports it. F4 (junk values) is in the docstrings.
+* **F2.** `Ginibre.lean` uses `TauCeti.circleAverage_log_norm_sub_const_eq_log_max` and
+  `TauCeti.integral_mul_log` (modules `Integrals.PosLog`, `Integrals.Log.Power`), following
+  `Uniform/Ball/LogarithmicPotential.lean` l. 105-180 with `c = 0`, `r = 1`.  The proof of
+  `integral_mul_log_max` is the doc's, with the antiderivative replaced by `TauCeti.integral_mul_log`.
+  `circleAverage_log_norm_sub_eq` is kept (3 lines).
+* **F3.** Instances `NullSingletonClass dA` and `dA.IsOpenPosMeasure` (via `unfold dA`) in
+  `Ginibre.lean`.
+* **F5.** `eq_equilibriumMeasure_of_isMinOn_logarithmicEnergy_add` and
+  `isMinOn_logarithmicEnergy_add_equilibriumMeasure` at the end of `Basic.lean`.
+* **F6.** `weightedEnergy_eq_top_of_logarithmicEnergy_eq_top` now assumes `LowerSemicontinuous Q`
+  (min of `Q` on the nonempty compact support via `LowerSemicontinuousOn.exists_isMinOn`).
+* **F7.** `integral_sub_le_of_le_potential` (real-number core) in `Uniqueness.lean`;
+  `weightedEnergy_le_of_le_potential` is derived from it.
+* `integral_log_norm_sub_add_eq_iff`: `IsFiniteMeasure ν` from `hmass` first, as in rv11 §5.
+* New helpers: `continuous_log_edist`, `continuous_log_one_add_norm`,
+  `eta_log_le_energyConfinement` (Energy); `two_mul_integral_log_norm_sub_sub_sub` (LogKernel;
+  `LogKernel.lean` now imports `Energy` for `continuous_log_one_add_norm`);
+  `lowerSemicontinuous_ginibreQ` (Ginibre).
+* `exists_weightedEnergy_lt_top` is proved inline (no `weightedEnergy_lt_top_of_cond` helper).
+* `integrable_of_weightedEnergy_ne_top` does not use the positivity `0 < c` of
+  `exists_log_one_add_norm_le`.
+* Pitfall: `fun_prop` for measurability of `Function.uncurry F` in the Frullani lemma
+  (`integrableOn_and_integral_inv_mul_integral_exp_neg_mul_norm_sq_sub`) timed out when used
+  inline; it works on a separate `have hFm : Measurable (Function.uncurry F)`.

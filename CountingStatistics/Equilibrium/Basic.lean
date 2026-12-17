@@ -19,8 +19,9 @@ has finite energy and compact support, and it is also the unique minimizer over 
 supported probability measures, the class of p. 11
 (`CS.eq_equilibriumMeasure_of_isMinOn_compactSupport`).
 
-The definitions are total: without a minimizer, `CS.equilibriumMeasure Q` is the junk value
-`δ₀` (and `CS.droplet Q = {0}`); no theorem below uses that value.
+The definitions (in `Equilibrium/Defs.lean`) are total: if `Q` violates the hypotheses,
+`CS.equilibriumMeasure Q` is unspecified (an arbitrary minimizer if one exists, `δ₀` otherwise) and
+`CS.droplet Q` is its support; no theorem below uses that value without the hypotheses.
 -/
 
 noncomputable section
@@ -29,21 +30,6 @@ open MeasureTheory Metric Set Filter Topology
 open scoped ENNReal NNReal
 
 namespace CS
-
-open Classical in
-/-- The equilibrium measure `σ_Q` (p. 11): the minimizer of the weighted logarithmic energy
-`CS.weightedEnergy Q` over the Borel probability measures on `ℂ` (it exists and is unique under
-lower semicontinuity and the growth condition (2), `CS.isMinOn_equilibriumMeasure`,
-`CS.eq_equilibriumMeasure_of_isMinOn`); the Dirac mass at `0` if there is no minimizer. -/
-def equilibriumMeasure (Q : ℂ → ℝ) : ProbabilityMeasure ℂ :=
-  if h : ∃ μ : ProbabilityMeasure ℂ, IsMinOn (weightedEnergy Q) univ μ then h.choose
-  else diracProba 0
-
-/-- The droplet `S_Q = supp σ_Q` (pp. 3, 11): the support of the equilibrium measure.  It is
-compact and nonempty (`CS.isCompact_droplet`, `CS.droplet_nonempty`); its interior is the bulk
-`S̊_Q` of Theorem 1.1. -/
-def droplet (Q : ℂ → ℝ) : Set ℂ :=
-  (equilibriumMeasure Q : Measure ℂ).support
 
 /-- `σ_Q` minimizes the weighted energy. -/
 theorem isMinOn_equilibriumMeasure {Q : ℂ → ℝ} (hQ : LowerSemicontinuous Q)
@@ -95,7 +81,26 @@ theorem equilibriumMeasure_compl_droplet (Q : ℂ → ℝ) :
 theorem exists_droplet_subset_setOf_le {Q : ℂ → ℝ} (hQ : LowerSemicontinuous Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z) :
     ∃ c : ℝ, droplet Q ⊆ {z | Q z ≤ c} := by
-  sorry
+  obtain ⟨b, hb⟩ := exists_le_energyConfinement hQ hgrowth
+  have hmin := isMinOn_equilibriumMeasure hQ hgrowth
+  set c₀ := (weightedEnergy Q (equilibriumMeasure Q)).toReal
+  have hc₀ : (c₀ : EReal) = weightedEnergy Q (equilibriumMeasure Q) :=
+    EReal.coe_toReal (weightedEnergy_equilibriumMeasure_lt_top hQ hgrowth).ne
+      (weightedEnergy_equilibriumMeasure_ne_bot hQ hgrowth)
+  have hsupp := support_subset_of_isMinOn_weightedEnergy hQ hb hmin
+  obtain ⟨R, hR⟩ := (isCompact_droplet hQ hgrowth).isBounded.subset_closedBall 0
+  refine ⟨2 * (c₀ - b) + 2 * Real.log (1 + max R 0), fun z hz => ?_⟩
+  have h1 := hsupp hz
+  simp only [mem_ofPred_eq, ← hc₀, EReal.coe_le_coe_iff] at h1
+  have h2 : ‖z‖ ≤ max R 0 := by
+    have := hR hz
+    rw [mem_closedBall, dist_zero_right] at this
+    exact this.trans (le_max_left _ _)
+  have h3 : Real.log (1 + ‖z‖) ≤ Real.log (1 + max R 0) :=
+    Real.log_le_log (by positivity) (by linarith)
+  simp only [energyConfinement] at h1
+  change Q z ≤ _
+  linarith
 
 /-- `σ_Q` minimizes the energy over the compactly supported probability measures, the class of
 p. 11, to which it belongs (`CS.isCompact_droplet`). -/
@@ -127,5 +132,31 @@ theorem weightedEnergy_equilibriumMeasure_eq_logarithmicEnergy_add {Q : ℂ → 
     weightedEnergy Q (equilibriumMeasure Q) = (equilibriumMeasure Q).logarithmicEnergy +
       ((∫ z, Q z ∂(equilibriumMeasure Q : Measure ℂ) : ℝ) : EReal) :=
   weightedEnergy_eq_logarithmicEnergy_add hQ (isCompact_droplet hQ.lowerSemicontinuous hgrowth)
+
+/-- **The equilibrium problem of p. 11, literally**: a minimiser of
+`∬ log (1 / |z - w|) dμ dμ + ∫ Q dμ` over the compactly supported probability measures is `σ_Q`. -/
+theorem eq_equilibriumMeasure_of_isMinOn_logarithmicEnergy_add {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {μ : ProbabilityMeasure ℂ} (hμc : IsCompact (μ : Measure ℂ).support)
+    (hμ : IsMinOn (fun ν : ProbabilityMeasure ℂ =>
+        ν.logarithmicEnergy + ((∫ z, Q z ∂(ν : Measure ℂ) : ℝ) : EReal))
+      {ν : ProbabilityMeasure ℂ | IsCompact (ν : Measure ℂ).support} μ) :
+    μ = equilibriumMeasure Q := by
+  refine eq_equilibriumMeasure_of_isMinOn_compactSupport hQ.lowerSemicontinuous hgrowth
+    (isMinOn_iff.mpr fun ν hν => ?_)
+  rw [weightedEnergy_eq_logarithmicEnergy_add hQ hμc, weightedEnergy_eq_logarithmicEnergy_add hQ hν]
+  exact isMinOn_iff.mp hμ ν hν
+
+/-- `σ_Q` minimises `∬ log (1 / |z - w|) dμ dμ + ∫ Q dμ` over the compactly supported
+probability measures (the problem of p. 11). -/
+theorem isMinOn_logarithmicEnergy_add_equilibriumMeasure {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z) :
+    IsMinOn (fun ν : ProbabilityMeasure ℂ =>
+        ν.logarithmicEnergy + ((∫ z, Q z ∂(ν : Measure ℂ) : ℝ) : EReal))
+      {ν : ProbabilityMeasure ℂ | IsCompact (ν : Measure ℂ).support} (equilibriumMeasure Q) := by
+  refine isMinOn_iff.mpr fun ν hν => ?_
+  rw [← weightedEnergy_eq_logarithmicEnergy_add hQ hν,
+    ← weightedEnergy_eq_logarithmicEnergy_add hQ (isCompact_droplet hQ.lowerSemicontinuous hgrowth)]
+  exact isMinOn_iff.mp (isMinOn_equilibriumMeasure hQ.lowerSemicontinuous hgrowth) ν (mem_univ ν)
 
 end CS
