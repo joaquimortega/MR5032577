@@ -133,8 +133,9 @@ Hypotheses. Most results need only
 - `hQg : ∃ C R : ℝ, ∀ z, R ≤ ‖z‖ → Real.log (‖z‖ ^ 2) - C ≤ Q z` (weaker than (2); derived from
   (2) by `CS.log_sub_le_of_growth`),
 
-which make the class nonempty (otherwise `obstacleSup = ⊥` and `obstacle = 0`, junk; e.g.
-`obstacle_le` is then false). `obstacle_growth` needs only `hQ`; `isCompact_predroplet` needs the
+which guarantee that the class is nonempty (without some such hypothesis the class can be empty,
+e.g. `Q = -|z|²`, and then `obstacleSup = ⊥`, `obstacle = 0`, and `obstacle_le` fails; they are
+sufficient, not necessary: for `Q ≡ 0` the class contains constants). `obstacle_growth` needs only `hQ`; `isCompact_predroplet` needs the
 strict growth (2) (`η > 0`).
 
 Results (for `Q` continuous with `hQg`):
@@ -958,9 +959,9 @@ theorem ginibre_kernelEstimates_obstacle :
 - **O1 (C; p. 11, definition of `Q̌`).** "The maximal subharmonic function that satisfies both
   `Q̌ ≤ Q` and `Q̌(z) = log|z|² + O(1)`": (a) "maximal" must be read as *greatest* (pointwise
   largest); its existence is a theorem (upper envelope + usc regularization, and continuity of
-  `Q` to keep `Q̌* ≤ Q`), not a definition; (b) the class must be nonempty, which needs `Q`
-  bounded below on compacts and `Q(z) ≥ log|z|² - C` near `∞` — guaranteed by (2) and
-  continuity; (c) the two-sided "`= log|z|² + O(1)`" and the one-sided "`≤`" of p. 14
+  `Q` to keep `Q̌* ≤ Q`), not a definition; (b) the class must be nonempty, which is guaranteed by `Q`
+  continuous with `Q(z) ≥ log|z|² - C` near `∞` (true under (2)); it is sufficient, not necessary
+  (rv10 F5); (c) the two-sided "`= log|z|² + O(1)`" and the one-sided "`≤`" of p. 14
   (`Subh_τ`, "grow at most like") give the same function: the greatest element of the one-sided
   class satisfies the two-sided bound. Formalization: `isGreatest_obstacle`,
   `isGreatest_obstacle_twoSided` (both with `Q` continuous and `Q ≥ log|z|² - C` near `∞`).
@@ -1007,3 +1008,26 @@ theorem ginibre_kernelEstimates_obstacle :
   definition is quoted (§1.1), not formalized; Tau Ceti excludes `u ≡ -∞` per component.
 - **Junk values**: `obstacle Q = 0` when the class is empty; every lemma about `obstacle` (except
   `obstacle_growth`, which is junk-safe) carries `hQ`, `hQg`.
+
+
+## 9. Implementation notes
+
+All 42 `sorry`s are proved; `scripts/lbuild CountingStatistics.Obstacle` builds without warnings.
+
+- **F1 (`Obstacle/Defs.lean`).** The statement-level definitions `IsSubharmonicOn` (Mathlib-only
+  form of rv10 F1), `IsObstacleAdmissible`, `obstacleSup`, `obstacle`, `predroplet` now live in
+  `CountingStatistics/Obstacle/Defs.lean`, which imports only `CountingStatistics.Defs` and opens
+  what `Defs.lean` opens; pasting its body before `end CS` of `Defs.lean` compiles (scratch test).
+  `CS.isSubharmonicOn_iff_isSuperharmonicOn` (Subharmonic.lean) is the bridge to Tau Ceti. The
+  proved `upperSemicontinuousOn`, `ne_top` are now `hu.1`, `hu.2.1`.
+- **F2.** `setAverage_ball_test_eq` takes `{χ} (hχ : Continuous χ)` (no Tietze, no `g`). 2.8 uses
+  `TauCeti.ballMean_mono` with the real function `q ↦ -M - h q + δ χ q` and
+  `ContinuousOn.ballMean_coe_eq_setAverage`.
+- **F3.** 2.14 and 2.16 use `Real.posLog_apply` / `Real.posLog_eq_log`. **F4** is moot.
+- **F8.** New helper `harmonicOnNhd_log_normSq_affine`, used in 3.3.
+- **New helper** `add_coe_eq_coe_iff` (`x + b = c ↔ x = c - b` for `x ≠ ⊤`), used in 2.9
+  (`isClosed_setOf_eq`); `neg_lscRegularization_le` (a continuous real majorant of all admissible
+  functions bounds `-lscRegularization (⨅ s, -s)`), used twice in 3.11.
+- `log_sub_le_of_growth` was moved before `isClosed_predroplet` (it is used by
+  `isCompact_predroplet`); its statement is unchanged.
+- Docstrings of `le_of_le_frontier` (F9), `obstacleSup`, `obstacle` (F10) as in the review.
