@@ -54,7 +54,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Integral in the proof of Lemma 6.3 | proved (exact value `2π cot(r/2)`) | `lemma63_integral` |
 | Theorem 1.2 as printed | **false** (N-08): the scaling counterexample `Q_R = |z|²/R²` | `theorem12_printed_false` |
 | Theorem 1.2 (corrected, arc length) for the dilated Ginibre ensembles `Q_R = |z|²/R²`, also uniformly for `δ` in compacts | scaffold (M13): proved from helpers (exact Poisson variance formula + normal approximation, not the paper's route) | `theorem12_ginibre`, `theorem12_ginibre_uniform` |
-| Theorem 1.2 (corrected) for general `Q`, Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **in progress** (`EdgeTheorem.lean`, G10: conditional on the edge expansion), otherwise not formalized: they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
+| Theorem 1.2 (corrected) for general `Q`, Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **pinned, scaffold** (`EdgeTheorem.lean`, M12e): proved from helpers, conditional on the corrected Lemmas 1.3, 1.4, the near-edge localization and the droplet geometry (hypotheses in `Defs.lean`, satisfiable for Ginibre: rv9); Lemmas 6.1, 6.3 and the uniformity in `δ` proved from helpers; otherwise not formalized: they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
 
 ## 2. Conventions (binding)
 
@@ -119,6 +119,9 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M11 | `Printed.lean` | Lemmas 1.3, 1.4, Theorem 1.2 as printed are false (Ginibre, dilation), Lemma 6.3's integral | M07, M08, M09, M10 | G6 |
 | M12 | `Main.lean` | imports every module with a main result | all | coordinator |
 | M14 | `OrthoPolys.lean`, `Canonical.lean` | existence and uniqueness of the orthonormal polynomials, `0 < Z_n < ∞`, the main theorems without `p` | M01, M01b, M06, M07 | G12 |
+| M12e | `EdgeTheorem.lean` (+ `EdgeTheorem/*.lean`) | corrected Theorem 1.2 for general `Q` (conditional), Lemmas 6.1, 6.3, tubular coordinates, uniformity in `δ` | M01, M01b, M08, M09, Tau Ceti | G10 |
+| M15 | `Obstacle.lean` (+ `Obstacle/*.lean`) | subharmonic functions, the obstacle function `Q̌`, predroplet; Ginibre `Q̌ = ginibreQc` | M07, Tau Ceti | G13 |
+| M16 | `Equilibrium.lean` (+ `Equilibrium/*.lean`) | weighted energy, equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q`; Ginibre | M07, Tau Ceti | G14 |
 | M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01, M01b, M07, M08, M11, Tau Ceti | G11 |
 
 ## 4. Pinned statements
@@ -443,6 +446,56 @@ theorem theorem12_printed_false :
       Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
           numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n (closedBall 0 R)) atTop
         (𝓝 (ENNReal.ofReal (edgeProfile 0 / (R * √π))))
+
+/-! M12e `EdgeTheorem.lean` (and `EdgeTheorem/*.lean`) -/
+-- ★
+theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (edgeDilation Q S ν n δ))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
+
+-- ★
+theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n)))
+    {δ : ℕ → ℝ} {δ₀ : ℝ} (hδ : Tendsto δ atTop (𝓝 δ₀)) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q S ν n (δ n)))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ₀ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
+
+-- ★
+theorem theorem12_corrected_tendstoUniformlyOn {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ}
+    {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) =>
+        (numberVariance Q n (edgeDilation Q S ν n δ)).toReal / √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]).toReal) atTop K
+
+-- ★
+theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {V : Set ℂ} (hV : IsOpen V) (hSV : frontier S ⊆ V)
+    (hφV : DifferentiableOn ℂ φ V) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeSzegoBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (edgeDilation Q S ν n δ))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
 
 /-! M13 `GinibreEdge.lean` (and `GinibreEdge/*.lean`) -/
 -- ★

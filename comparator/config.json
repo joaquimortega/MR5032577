@@ -42,7 +42,11 @@
     "CS.lemma63_integral",
     "CS.theorem12_printed_false",
     "CS.theorem12_ginibre",
-    "CS.theorem12_ginibre_uniform"
+    "CS.theorem12_ginibre_uniform",
+    "CS.theorem12_corrected",
+    "CS.theorem12_corrected_uniform",
+    "CS.theorem12_corrected_tendstoUniformlyOn",
+    "CS.theorem12_corrected_szego"
   ],
   "permitted_axioms": [
     "propext",

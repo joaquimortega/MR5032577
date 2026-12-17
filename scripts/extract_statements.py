@@ -37,6 +37,9 @@ MAIN = [
     ("Theorem 1.2 as printed is false (N-08)", ["theorem12_printed_false"]),
     ("Theorem 1.2 corrected (arc length) for the dilated Ginibre ensembles Q_R = |z|²/R²",
      ["theorem12_ginibre", "theorem12_ginibre_uniform"]),
+    ("Theorem 1.2 corrected for general Q, conditional on the corrected Lemmas 1.3, 1.4, the near-edge\n    localization and the droplet geometry (hypotheses in Defs.lean)",
+     ["theorem12_corrected", "theorem12_corrected_uniform", "theorem12_corrected_tendstoUniformlyOn",
+      "theorem12_corrected_szego"]),
 ]
 
 root = pathlib.Path(__file__).resolve().parent.parent

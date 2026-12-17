@@ -5,7 +5,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 R = root / "CountingStatistics"
 order = [('M01','Kernel'),('M01b','Determinantal'),('M02','BV'),('M02b','Perimeter'),('M03','Gaussian'),
          ('M05','Smooth'),('M04a','Polarization'),('M04','Reduction'),('M06','Bulk'),('M07','Ginibre'),
-         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed'),('M13','GinibreEdge'),('M14','OrthoPolys')]
+         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed'),('M12e','EdgeTheorem'),('M13','GinibreEdge'),('M14','OrthoPolys')]
 PINNED = {
  'M01': ['isReproducingFamily_corrKernel','pairEnergy_indicator_eq','kernelVariance_le_lintegral_diag'],
  'M01b': ['variance_linearStatistic','numberVariance_eq_kernelVariance'],
@@ -25,6 +25,8 @@ PINNED = {
          'tendsto_edgeProfile_atTop','edge_constant'],
  'M10': ['lemma42','lemma42_printed_false','lemma42_printed_endpoint_false'],
  'M11': ['lemma13_printed_false','lemma14_printed_false','lemma63_integral','theorem12_printed_false'],
+ 'M12e': ['theorem12_corrected','theorem12_corrected_uniform','theorem12_corrected_tendstoUniformlyOn',
+          'theorem12_corrected_szego'],
  'M13': ['theorem12_ginibre','theorem12_ginibre_uniform','lintegral_sphere_sqrt_qLap_dilatedGinibre'],
  'M14': ['isOrthonormalPolys_orthoPolys','eq_of_isOrthonormalPolys','corrKernel_eq_of_isOrthonormalPolys',
          'lintegral_jointDensity_pos_lt_top','isProbabilityMeasure_eigenvalueLaw_of_growth','prop51_canonical',
@@ -40,7 +42,8 @@ MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVaria
  'lemma14_printed_false','lemma63_integral','theorem12_printed_false','theorem12_ginibre',
  'theorem12_ginibre_uniform','isOrthonormalPolys_orthoPolys','eq_of_isOrthonormalPolys',
  'isProbabilityMeasure_eigenvalueLaw_of_growth','prop51_canonical','theorem11_canonical',
- 'theorem11_hausdorff_canonical','cor58_canonical'}
+ 'theorem11_hausdorff_canonical','cor58_canonical','theorem12_corrected','theorem12_corrected_uniform',
+ 'theorem12_corrected_tendstoUniformlyOn','theorem12_corrected_szego'}
 files = {p: p.read_text() for p in sorted(R.rglob("*.lean"))}
 out = ["```lean"]
 missing = []

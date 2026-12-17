@@ -17,7 +17,7 @@ literally (for real `ξ, η`, and away from the singular set `φ(z) conj φ(w) =
 `|φ(z) conj φ(w) - 1| ≳ |φ(z₀) conj φ(w₀) - 1|` when the latter is `≥ A √(log n / n)`, turns it
 into the base-point form `EdgeOffDiagonalBound` used by `theorem12_corrected`
 (`edgeOffDiagonalBound_of_szego`); it needs `φ` holomorphic on a neighbourhood of `∂S`.
-(`szegoNorm` and `EdgeSzegoBound` are statement-level definitions, in `EdgeTheorem/Defs.lean`.)
+(`szegoNorm` and `EdgeSzegoBound` are statement-level definitions, in `Defs.lean`.)
 -/
 
 open MeasureTheory Metric Set Filter Complex Function

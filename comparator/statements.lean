@@ -390,3 +390,85 @@ theorem theorem12_ginibre_uniform {R : ℝ} (hR : 0 < R) {K : Set ℝ} (hK : IsC
         (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ)).toReal /
           √n)
       (fun δ => edgeProfile δ / √π) atTop K := by sorry
+
+/-! ### Theorem 1.2 corrected for general Q, conditional on the corrected Lemmas 1.3, 1.4, the near-edge
+    localization and the droplet geometry (hypotheses in Defs.lean) -/
+
+section
+variable {Q : ℂ → ℝ} {S : Set ℂ} {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+
+/-- **Theorem 1.2, corrected** (p. 7; NOTEBOOK N-08), conditional on the corrected Lemmas 1.3
+(`h13`) and 1.4 (`h14`) and on the near-edge localization (`hloc`):
+`n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. -/
+theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (edgeDilation Q S ν n δ))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {S : Set ℂ} {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+
+/-- **Theorem 1.2, corrected** (p. 7; NOTEBOOK N-08), conditional on the corrected Lemmas 1.3
+(`h13`) and 1.4 (`h14`) and on the near-edge localization (`hloc`), **uniformly for `δ` in
+compact sets** in the sequential form: if `δ_n → δ₀`, then
+`n^{-1/2} Var N_{A_n(δ_n)} → f(δ₀)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. (Since `f` is continuous, this is
+equivalent to uniform convergence on compact sets of `δ`.) -/
+theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n)))
+    {δ : ℕ → ℝ} {δ₀ : ℝ} (hδ : Tendsto δ atTop (𝓝 δ₀)) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q S ν n (δ n)))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ₀ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {S : Set ℂ} {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+
+/-- **Theorem 1.2, corrected, uniformly for `δ` in compact sets** (as claimed on p. 7), in the
+shape of `theorem12_ginibre_uniform`: `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`
+uniformly on every compact `K ⊆ ℝ`. -/
+theorem theorem12_corrected_tendstoUniformlyOn {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ}
+    {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) =>
+        (numberVariance Q n (edgeDilation Q S ν n δ)).toReal / √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]).toReal) atTop K := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {S : Set ℂ} {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+
+/-- **Theorem 1.2, corrected**, with the corrected Lemma 1.4 in its literal form (the Szegő kernel
+`𝒮(z, w)` at the points off the boundary, `EdgeSzegoBound`), for a conformal map `φ` that is
+holomorphic on a neighbourhood `V` of `∂S`. -/
+theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
+    {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {V : Set ℂ} (hV : IsOpen V) (hSV : frontier S ⊆ V)
+    (hφV : DifferentiableOn ℂ φ V) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeSzegoBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n (edgeDilation Q S ν n δ))
+      atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+end

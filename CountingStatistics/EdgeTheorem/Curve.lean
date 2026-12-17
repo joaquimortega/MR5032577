@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.EdgeTheorem.Defs
+import CountingStatistics.Defs
 import TauCeti.MeasureTheory.Function.AreaFormula.Curve
 import TauCeti.Geometry.Euclidean.Volume.Measure
 import TauCeti.MeasureTheory.Function.MetricDerivative.ConstantSpeed

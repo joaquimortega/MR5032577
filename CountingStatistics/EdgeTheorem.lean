@@ -16,7 +16,7 @@ J. Marzo, L. Molag, J. Ortega-Cerdà, *Universality for fluctuations of counting
 random normal matrices*, J. London Math. Soc. 2026, Section 6 (pp. 29–33).
 Blueprint: `blueprint/M12_EdgeTheorem.md`.
 
-Under the hypotheses of `EdgeTheorem/Defs.lean` — (i) the corrected Lemma 1.3
+Under the hypotheses of `Defs.lean` (last section) — (i) the corrected Lemma 1.3
 (`EdgeKernelAsymptotics`), (ii) the corrected Lemma 1.4 (`EdgeOffDiagonalBound`), (iii) the
 near-edge localization claim of p. 32–33, which the paper uses without proof (attributed there to
 [AHM2, Prop. 3.6] and [Ameur]; Prop. 3.6 gives only the exterior decay, NOTEBOOK N-23)
