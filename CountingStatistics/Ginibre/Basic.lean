@@ -18,7 +18,9 @@ For the Ginibre potential `Q(z) = |z|²` the polynomials `p_j(z) = √(n^{j+1}/j
 `𝒦_n(z,w) = n e^{-n(|z|²+|w|²)/2} e_{n-1}(n z w̄)` with the truncated exponential `e_{n-1}`, and
 `|𝒦_n(z,w)| ≤ n e^{-n(|z|-|w|)²/2} ≤ n`.  The potential satisfies the hypotheses of
 Theorem 1.1 (`CS.BulkPotential`) with `U = 𝔻` and the obstacle function `Q̌ = CS.ginibreQc`, and
-`ΔQ = 1` for the quarter Laplacian.
+`ΔQ = 1` for the quarter Laplacian; for the dilated potentials `Q_R(z) = |z|²/R²`,
+`ΔQ_R = 1/R²` (`CS.qLap_dilatedGinibre`, used by `EdgeTheorem/Disc.lean` and
+`GinibreEdge/Variance.lean`).
 
 ## Main results
 
@@ -293,6 +295,17 @@ theorem qLap_ginibreQ (z : ℂ) : qLap ginibreQ z = 1 := by
     rw [innerSL_apply_apply, real_inner_self_eq_norm_sq, smul_eq_mul]
   simp only [qLap, InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane, h2]
   norm_num
+
+/-- `ΔQ_R = 1/R²` for `Q_R(z) = |z|²/R²` (quarter Laplacian; true also for `R = 0`, where both
+sides vanish). -/
+theorem qLap_dilatedGinibre (R : ℝ) (z : ℂ) : qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z = 1 / R ^ 2 := by
+  have hf : (fun z : ℂ => ‖z‖ ^ 2 / R ^ 2) = (R ^ 2)⁻¹ • ginibreQ := by
+    funext w
+    simp [ginibreQ, div_eq_inv_mul]
+  have h1 := qLap_ginibreQ z
+  rw [qLap] at h1 ⊢
+  rw [hf, InnerProductSpace.laplacian_smul _ (contDiff_ginibreQ (k := 2)).contDiffAt, smul_eq_mul,
+    mul_div_assoc, h1, mul_one, one_div]
 
 /-- `2 log x ≤ x` for `x ≥ 0` (`log x ≤ x/2 - 1 + log 2` and `log 2 < 1`). -/
 lemma two_mul_log_le_self {x : ℝ} (hx : 0 ≤ x) : 2 * Real.log x ≤ x := by

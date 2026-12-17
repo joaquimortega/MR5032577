@@ -216,17 +216,6 @@ theorem exists_toMatrix_eq_conj_diagonal {n : ℕ} {M : MatrixSpace n}
   simp only [← h, Matrix.mul_assoc]
   rw [h1, Matrix.mul_one, ← Matrix.mul_assoc, h1, Matrix.one_mul]
 
-/-- A family whose multiset of values has no repetition is injective. -/
-theorem injective_of_nodup_map {n : ℕ} {d : Fin n → ℂ}
-    (h : (Multiset.map d Finset.univ.val).Nodup) : Function.Injective d := by
-  have := (Multiset.nodup_map_iff_inj_on Finset.univ.nodup).1 h
-  exact fun x y hxy => this x (Finset.mem_univ x) y (Finset.mem_univ y) hxy
-
-/-- An injective family has a multiset of values without repetition. -/
-theorem nodup_map_of_injective {n : ℕ} {d : Fin n → ℂ} (h : Function.Injective d) :
-    (Multiset.map d Finset.univ.val).Nodup := by
-  exact Multiset.Nodup.map h Finset.univ.nodup
-
 /-! ## Row-monomial unitaries (A4) -/
 
 /-- Each row of `W` has at most one nonzero entry. -/
@@ -640,7 +629,7 @@ theorem exists_normalChart_eq_of_separable {n : ℕ} {r : ℝ}
     (hM : M ∈ normalMatrices n) (hsep : (toMatrix M).charpoly.Separable) :
     ∃ W ∈ F, ∃ x ∈ patchSet n r, normalChart W x = M := by
   obtain ⟨W, hW, x, hx, rfl⟩ := exists_normalChart_eq hF hM
-  refine ⟨W, hW, x, ⟨injective_of_nodup_map ?_, hx⟩, rfl⟩
+  refine ⟨W, hW, x, ⟨Fintype.nodup_map_univ_iff_injective.1 ?_, hx⟩, rfl⟩
   rw [← roots_charpoly_normalChart W x]
   exact nodup_roots hsep
 

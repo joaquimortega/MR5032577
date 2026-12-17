@@ -5,7 +5,6 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.Defs
 import CountingStatistics.EdgeIntegrals
-import CountingStatistics.Asymptotics
 
 /-!
 # The one-dimensional analysis of Section 6 (Theorem 1.2, corrected)
@@ -722,22 +721,12 @@ theorem lintegral_edgeDecay_sq_le {g₀ G D : ℝ} (hg₀ : 0 < g₀) :
         congr 1
         field_simp
 
-/-! ## Asymptotics of `log^k n / √n` -/
+/-! ## The threshold `√(log n / n)` -/
 
+/-- `√(log n / n) → 0` (Mathlib's `log x / x → 0`). -/
 theorem tendsto_sqrt_log_div : Tendsto (fun n : ℕ => √(Real.log n / n)) atTop (𝓝 0) := by
-  have h := tendsto_log_pow_div_sqrt 1
-  have h2 : Tendsto (fun n : ℕ => Real.log n / n) atTop (𝓝 0) := by
-    refine squeeze_zero' ?_ ?_ (by simpa using h)
-    · filter_upwards [eventually_ge_atTop 1] with n _
-      exact div_nonneg (Real.log_natCast_nonneg n) (Nat.cast_nonneg n)
-    · filter_upwards [eventually_ge_atTop 1] with n hn
-      have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-      have h3 : √n ≤ n := by
-        calc √n ≤ √n * √n := le_mul_of_one_le_right (Real.sqrt_nonneg _)
-              (Real.one_le_sqrt.2 h1)
-          _ = n := Real.mul_self_sqrt (by positivity)
-      have h4 := Real.log_natCast_nonneg n
-      exact div_le_div_of_nonneg_left h4 (Real.sqrt_pos.2 (by positivity)) h3
-  simpa using h2.sqrt
+  have h := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp
+    tendsto_natCast_atTop_atTop
+  simpa using h.sqrt
 
 end CS

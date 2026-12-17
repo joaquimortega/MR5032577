@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.MatrixModel.Normalization
+import CountingStatistics.OrthoPolys
 
 /-!
 # The random normal matrix model (1) and its eigenvalue law (3) (module M17)
@@ -161,7 +162,7 @@ theorem matrixModelZ_lt_top {Q : ℂ → ℝ} (hQ : Continuous Q)
     (n : ℕ) : matrixModelZ Q n < ⊤ := by
   obtain ⟨c, hc, hW⟩ := exists_lintegral_normalMatrixVolume_eq n
   rw [matrixModelZ_eq_mul hQ.measurable hW]
-  exact ENNReal.mul_lt_top hc.2 (lintegral_jointDensity_lt_top hQ hgrowth n)
+  exact ENNReal.mul_lt_top hc.2 (lintegral_jointDensity_pos_lt_top hQ hgrowth n).2
 
 /-- Under the growth condition (2), (1) is a probability measure. -/
 theorem isProbabilityMeasure_matrixModel {Q : ℂ → ℝ} (hQ : Continuous Q)

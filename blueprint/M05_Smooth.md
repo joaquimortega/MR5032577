@@ -1,5 +1,10 @@
 # M05 — The smooth case: Lemmas 5.4, 5.6, Corollary 5.5 (`CountingStatistics/Smooth.lean`, `Smooth/Transport.lean`, `Smooth/Majorant.lean`)
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** `sFinite_dA`,
+> `isAddRightInvariant_dA` and `dA_lt_top` no longer exist: Lean infers the instances from the
+> Haar instance `CS.isAddHaarMeasure_dA` (`Kernel.lean`, with the rest of the `dA` API), and
+> `dA_lt_top` is Mathlib's `IsCompact.measure_lt_top`.
+
 Paper: Section 5, pp. 23–26 (Lemma 5.4 and its proof p. 24; Corollary 5.5 p. 24; Lemma 5.6 and
 its proof pp. 24–26), for the Gaussian model energy, with the corrected constant `1/(π√π)`
 (NOTEBOOK N-01).

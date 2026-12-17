@@ -1,5 +1,13 @@
 # M03 — Gaussian moments and the Gaussian energy (`CountingStatistics/Gaussian.lean`)
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** The `dA` API is in `Kernel.lean`
+> (Request 2 settled): `setLIntegral_dA` moved there; the instances `isAddLeftInvariant_dA`,
+> `isAddRightInvariant_dA` are inferred from the Haar instance `CS.isAddHaarMeasure_dA`
+> (`Kernel.lean`), and `dA_lt_top` is Mathlib's `IsCompact.measure_lt_top`. `dA_ball`,
+> `measurable_setLIntegral_ball` and `tendsto_radius` stay here (Reduction's copies were
+> removed). `apply_eq_of_notMem_thickening` was replaced by the general
+> `apply_eq_of_support_subset_of_notMem_thickening`, moved here from `Bulk/Energy.lean`.
+
 Paper: Section 5, pp. 22–26 (the Gaussian computations inside the proofs of Lemmas 5.3, 5.4,
 5.6: `∫ |z| e^{-|z|²} dA = √π/2`, `∫_0^{2π} |∇f(w)·(cos θ, sin θ)| dθ = 4‖∇f(w)‖`,
 `∫_0^∞ r² e^{-r²} dr = √π/4`).

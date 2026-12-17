@@ -1,5 +1,12 @@
 # M01 — The correlation kernel (`CountingStatistics/Kernel.lean`)
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** The `dA` API of `Kernel.lean`
+> differs from §2.1 and the statements below: the instance `sFinite_dA` is replaced by the
+> instance `isAddHaarMeasure_dA` (moved here from `Printed.lean`; Lean infers from it `SFinite`,
+> `SigmaFinite`, translation invariance, `IsOpenPosMeasure` and `NoAtoms`), and `setLIntegral_dA`
+> (from `Gaussian.lean`) and `ae_dA` (from `Bulk/Energy.lean`) moved here. `lintegral_dA`,
+> `integral_dA` and `integrable_dA_iff` are unchanged. R1 is thus settled.
+
 **Paper pages:** p. 2 (`dA = dx dy/π`), p. 3 (kernel (5), orthogonality relations), p. 4
 ((8), (9)), p. 10 (reproducing property of the polynomial Bergman kernel), p. 12 ("by the
 reproducing property of the kernel, [the Berezin measure] defines a probability measure").

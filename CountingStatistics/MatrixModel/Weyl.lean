@@ -74,9 +74,9 @@ theorem conjMap_diagonal_mem_patch_iff {r : ℝ} {d : Fin n → ℂ}
       have := roots_charpoly_conj_diagonal 1 X.diag
       simpa using this.symm
     have hμ : Function.Injective X.diag := by
-      refine injective_of_nodup_map ?_
+      refine Fintype.nodup_map_univ_iff_injective.1 ?_
       rw [hroots]
-      exact nodup_map_of_injective hd
+      exact Fintype.nodup_map_univ_iff_injective.2 hd
     have hU : U = TauCeti.expStrictUpper a * W := by
       rw [hWdef, ← mul_assoc, Unitary.mul_star_self, one_mul]
     refine ⟨mkParam X.diag a, ⟨hμ, by simpa using ha⟩, ?_⟩
@@ -95,7 +95,7 @@ theorem haarProb_setOf_conjMap_mem_patch {r : ℝ} {M : MatrixSpace n}
       TauCeti.haarProb (Matrix.unitaryGroup (Fin n) ℂ) (patchFrames n r) := by
   obtain ⟨V, d, hV⟩ := exists_toMatrix_eq_conj_diagonal hM
   have hd : Function.Injective d := by
-    refine injective_of_nodup_map ?_
+    refine Fintype.nodup_map_univ_iff_injective.1 ?_
     rw [← roots_charpoly_conj_diagonal V d, ← hV]
     exact Polynomial.nodup_roots hsep
   have hMeq : M = conjMap V (ofMatrix (Matrix.diagonal d)) := by
@@ -326,7 +326,7 @@ theorem volume_pi_eq_smul_pi_dA (n : ℕ) :
   have hv : (volume : Measure ℂ) = ENNReal.ofReal π • dA := by
     rw [dA, smul_smul, ENNReal.mul_inv_cancel hπ0 ENNReal.ofReal_ne_top, one_smul]
   rw [volume_pi]
-  refine Measure.pi_eq fun t _ht => ?_
+  refine Measure.pi_eq fun t _ => ?_
   rw [smul_apply, Measure.pi_pi, smul_eq_mul]
   simp_rw [hv, smul_apply, smul_eq_mul]
   rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]

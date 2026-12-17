@@ -1,5 +1,9 @@
 # M16 — The equilibrium measure and the droplet (`CountingStatistics/Equilibrium.lean`)
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** The anonymous instances
+> `NullSingletonClass dA` and `dA.IsOpenPosMeasure` of `Equilibrium/Ginibre.lean` (F3) were
+> removed: Lean infers them from the Haar instance `CS.isAddHaarMeasure_dA` (`Kernel.lean`).
+
 **Paper pages.** p. 3 (the droplet `S_Q`, "the eigenvalues accumulate on a compact set"), p. 11
 (the energy `I_Q`, the equilibrium measure `σ_Q`, `dσ_Q = ΔQ̌ dA = ΔQ 𝟙_{S_Q} dA`,
 `Q̌ + 2U_Q = c_Q`), and (2) (growth). Reference [49] = Saff–Totik, *Logarithmic Potentials with

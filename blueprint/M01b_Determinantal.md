@@ -1,5 +1,12 @@
 # M01b — The eigenvalue law (3) as a determinantal process; identities (8) and (9)
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** The instance `sigmaFinite_dA`
+> (`Law.lean`) no longer exists: Lean infers `SigmaFinite dA` from the instance
+> `CS.isAddHaarMeasure_dA` of `Kernel.lean` (the `dA` API is in `Kernel.lean`). Andreief's identity
+> (`integrable_det_mul_det`, `integral_det_mul_det`, with `det_of_apply_eq_sum`,
+> `det_mul_det_eq_sum` and Algebra's `sum_sum_sign_mul_prod`) is Tau Ceti's
+> `MeasureTheory.integrable_det_mul_det` / `integral_det_mul_det`.
+
 **Paper.** Marzo–Molag–Ortega-Cerdà, JLMS 113 (2026) e70462, **pp. 2–4**: the law (3) of the
 eigenvalues, the correlation kernel (5), the orthonormality conditions (p. 3), the linear
 statistic (7), and the identities (8), (9) (which the paper quotes as standard, N-25).

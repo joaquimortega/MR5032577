@@ -1,5 +1,13 @@
 # M12e — Theorem 1.2 (corrected), conditional (`CountingStatistics/EdgeTheorem.lean`, `EdgeTheorem/*.lean`)
 
+> **Quality pass, second part (December 2026, `blueprint/QUALITY_PASS.md`).**
+> `lintegral_dA_restrict` (`Near.lean`) was removed: it is `CS.setLIntegral_dA` (`Kernel.lean`).
+> `qLap_ginibre_dilate` (`Disc.lean`) was removed too: it is `CS.qLap_dilatedGinibre`, moved from
+> `GinibreEdge/Variance.lean` to `Ginibre/Basic.lean`. `tendsto_sqrt_log_div` now comes from
+> Mathlib's `Real.tendsto_pow_log_div_mul_add_atTop`. `lemma63` and `tendsto_edgeNear` were split,
+> with the new helpers `edgeFar_le_of_le`, `inv_sqrt_mul_edgeFar_bound_eq` (`Lemma63.lean`) and
+> `tendsto_mul_of_le_mul_le`, `tendsto_mul_sqrt_log_div_sqrt` (`EdgeTheorem.lean`).
+
 **Paper pages.** p. 6 ((11), (12): `h_n`, `S^δ_{Q,n}`, `A_n(δ)`, "by the inverse function
 theorem"), p. 7 (Theorem 1.2), p. 8–9 (Lemmas 1.3, 1.4), pp. 29–33 (Section 6: `I_n`, the
 Jacobian, Lemma 6.1, Lemma 6.2, the localization, `Ĩ_n`, Lemma 6.3, proof of Theorem 1.2).

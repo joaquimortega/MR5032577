@@ -264,3 +264,222 @@ New file: `CountingStatistics/Asymptotics.lean`. New imports:
 - `Determinantal/Andreief`: `TauCeti.MeasureTheory.Integral.Determinant.Andreief`.
 
 All four Tau Ceti modules are in the pinned Tau Ceti commit.
+
+## Second part: EdgeTheorem, MatrixModel
+
+Pass of December 2026 on the 16 files left out of the first part, now fully implemented:
+`EdgeTheorem.lean`, `EdgeTheorem/*.lean` (8 files, M12e) and `MatrixModel.lean`,
+`MatrixModel/*.lean` (6 files, M17). It used the criteria and method of the first part, and it
+checked the duplicates between these files and the rest of the project. It started at commit
+`dfd3aca` and ran on branch `qp/quality-pass-2`. The only Lean files it changed outside the 16
+are `Ginibre/Basic.lean` and `GinibreEdge/Variance.lean`, to move a shared lemma down to their
+common module, as the first part did with `Asymptotics.lean`. It also added short notes to the
+blueprints and updated the M17 row of README §3. No pinned statement changed, and
+`Defs.lean` was not touched.
+
+The mechanical filters all pass on the final tree:
+
+* `grep` finds no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint`,
+  `have _ := h` or `_h` workaround in the files in scope. The one `fun t _ht` binder
+  (`MatrixModel/Weyl`) is now `fun t _`.
+* `scripts/lbuild CountingStatistics` gives 0 errors and 0 warnings (`Build completed
+  successfully (21299 jobs).`). `MatrixModel` is now imported by `CountingStatistics.lean`, so
+  this build covers all 16 files.
+* Every file in scope has the copyright header and a module docstring, and all 16 are in the
+  import closure of `CountingStatistics.lean`.
+* No line is longer than 100 characters. No file is longer than 1500 lines; the longest in scope
+  is `EdgeTheorem/Lemma61.lean`, at 819.
+* The Mathlib environment linters (`#lint in CountingStatistics`, 14 linters) report
+  0 errors in 1463 declarations (plus 825 automatically generated ones). At the start commit they
+  reported 0 errors in 1469 declarations.
+* `python3 scripts/check_binders.py CountingStatistics`: 0 binders to review.
+* `python3 scripts/pinned_block.py` regenerates README §4 unchanged (93 statements).
+* `python3 scripts/extract_statements.py && python3 scripts/make_challenge.py` regenerate
+  `comparator/statements.lean`, `CSChallenge.lean` and `comparator/config.json` byte for byte
+  (64 theorems). `scripts/lbuild CSChallenge` builds, with only the 64 intended `sorry` warnings.
+* `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for both
+  `CS.theorem12_corrected` and `CS.lintegral_charpoly_roots_matrixModel`.
+* `scripts/check_statements.py dfd3aca .` reports no pinned statement. It lists only the
+  11 helper declarations that were removed; the table below gives the reason for each one.
+
+```
+Quality pass (second part):
+- Q1 Mathlib/Tau Ceti duplicates: changed — `injective_of_nodup_map` and
+  `nodup_map_of_injective` (MatrixModel/Chart) are the two directions of Mathlib's
+  `Fintype.nodup_map_univ_iff_injective` (found by `exact?`). They were removed; their five
+  callers (Chart, Cover, Weyl) use the Mathlib lemma. The proof of `tendsto_sqrt_log_div`
+  (EdgeTheorem/Profile, `√(log n / n) → 0`) re-derived `log n / n → 0` from the project's
+  `log^k n / √n → 0` in 14 lines; it is now Mathlib's `Real.tendsto_pow_log_div_mul_add_atTop`
+  plus `Tendsto.sqrt`. Profile no longer imports `Asymptotics.lean`; Lemma61, the one user of
+  `tendsto_log_pow_div_sqrt` in scope, imports it.
+
+  How the duplicates were found:
+  - `exact?` (Mathlib and the 52 Tau Ceti modules imported anywhere in the project, project not
+    imported, `maxHeartbeats 400000` per lemma) on all 356 theorem statements in scope at the
+    start commit. 62 of them elaborate without the project. On those 62 it found the 2 hits
+    above, 45 failures and 15 timeouts. The 15 timeouts were rerun at `maxHeartbeats 10^6`: no
+    hit, and all 15 still time out.
+  - The four helpers that Q5 created were checked afterwards. `exact?` fails, at
+    `maxHeartbeats 10^6`, on the three library-only ones (`tendsto_mul_of_le_mul_le`,
+    `tendsto_mul_sqrt_log_div_sqrt`, `inv_sqrt_mul_edgeFar_bound_eq`), with Tau Ceti's
+    `Topology/Instances/ENNReal` also imported. The name grep finds none of the four. The closest
+    library lemma is Tau Ceti's `ENNReal.tendsto_of_eventually_le_mul_and_le_mul`. It has a single
+    factor `c_i → 1` (`f ≤ c g`, `g ≤ c f`), whereas `tendsto_edgeNear` has the form
+    `λ_n X_n ≤ a Y_n ≤ μ_n X_n`.
+  - Grep of the Mathlib sources and all 71 790 Tau Ceti sources, built or not, for the names of
+    the 62 library-only helpers. It found Tau Ceti's `TauCeti.tendsto_of_le_add_of_le_add`
+    (`Topology/Instances/ENNReal`), a sandwich around a constant `b`, whereas Profile's
+    `tendsto_of_le_add_of_le_add` sandwiches a convergent sequence `b_n → B`. The other hits
+    (private `norm_sub_sq_le` lemmas, a PDE `exists_bounds`) are unrelated statements.
+  - Keyword search: uniform continuity, bounds and integrals over a period of periodic functions,
+    `|e^{ix} - 1|`, Gaussian and exponential integrals on half-lines, `log n / n`, sandwich lemmas
+    in `ℝ≥0∞`, `FinStrictUpper` sums, `Nodup`/`Injective`, null sets of non-injective tuples, Haar
+    measures.
+
+  Kept:
+  - `tendsto_of_le_add_of_le_add` (Profile; see above) and `tendsto_of_eventually_close`
+    (EdgeTheorem, the form "within `e` eventually, for every `e > 0`"), which do not follow
+    directly from each other or from a library lemma.
+  - `Periodic.exists_abs_sub_lt`, `Periodic.exists_bounds`, `lintegral_Ioc_eq_of_periodic`
+    (Curve): uniform continuity, attained bounds and the integral over any period of a
+    continuous periodic function. Mathlib gives the ingredients (`Periodic.compact_of_continuous`,
+    `AddCircle.lintegral_preimage`, both used), not these statements. Tau Ceti's
+    `Function.Periodic.exists_uniformContinuous_eq_comp_circleExp` factors through the circle
+    instead.
+  - the wrappers that fix the form used by the callers: `norm_exp_ofReal_mul_I_sub_one` (Curve,
+    `2 |sin(x/2)|` from Mathlib's `Complex.norm_exp_I_mul_ofReal_sub_one`) and
+    `volume_ker_eq_zero` (Cover, Mathlib's `Measure.addHaar_submodule` for a kernel with a
+    witness).
+  - `measurable_corrKernel` (EdgeTheorem): Kernel's `continuous_corrKernel` needs a continuous
+    `Q`, while Theorem 1.2 assumes `Q` measurable.
+- Q2 project duplicates: changed —
+  - `lintegral_dA_restrict` (EdgeTheorem/Near) is Kernel's `setLIntegral_dA` with its arguments
+    swapped. It was removed, and `edgeNear_eq_lintegral` uses `setLIntegral_dA`.
+  - `qLap_ginibre_dilate` (EdgeTheorem/Disc) is, statement for statement,
+    `qLap_dilatedGinibre` (GinibreEdge/Variance, `ΔQ_R = 1/R²` for `Q_R = |z|²/R²`). Importing
+    GinibreEdge into Disc would pull in Printed and the Poisson toolbox, so the lemma moved down
+    to `Ginibre/Basic.lean`, next to `qLap_ginibreQ`, with its statement and proof unchanged. Disc
+    and GinibreEdge/Variance both import it from there, and Disc's copy was removed.
+  - The H4 block of `MatrixModel/Normalization.lean` (`norm_sub_sq_le`, `prod_norm_sub_sq_le`,
+    `mul_weight_le_of_growth`, `exists_bound_mul_weight`, `lintegral_mul_weight_lt_top`,
+    `lintegral_jointDensity_lt_top`, 177 lines) proved `Z_n < ∞` under continuity and the growth
+    condition (2). That is the second half of the pinned `lintegral_jointDensity_pos_lt_top`
+    (OrthoPolys, M14), under the same hypotheses. Its weight bounds were variants of
+    `weight_le_rpow` and `exists_one_add_norm_pow_mul_weight_le` (OrthoPolys/Moments). The block
+    was removed. The pinned `matrixModelZ_lt_top` uses
+    `(lintegral_jointDensity_pos_lt_top hQ hgrowth n).2`, and `MatrixModel.lean` imports
+    `CountingStatistics.OrthoPolys` (no cycle: OrthoPolys imports no MatrixModel file). README §3
+    now lists M14 among the dependencies of M17. H3, `lintegral_jointDensity_pos`, was kept: it
+    needs only `Measurable Q`, and the pinned `matrixModelZ_pos` uses it.
+  - `sum_finStrictUpper_eq_sum_Ioi` (MatrixModel/Jacobian) repeated, line for line in additive
+    form, the proof of `prod_finStrictUpper_eq_prod_Ioi`. It is now generated from the latter by
+    `attribute [to_additive …]`, a separate command, so the statement text of
+    `prod_finStrictUpper_eq_prod_Ioi` is unchanged.
+  - `dA` API: the scope had no other local copy of `isAddHaarMeasure_dA`, `setLIntegral_dA`,
+    `ae_dA` or `dA_ball`, and no local `dA` instance. Two inline `rw [dA, …]` proofs went: the
+    one in H4 (integrability, i.e. `integrable_dA_iff`) with the block, and the one in H3
+    (`dA^{⊗n}(univ) ≠ 0`), which is now `isOpen_univ.measure_pos`, from the Haar instance. The
+    one remaining use of the definition of `dA`, `volume_pi_eq_smul_pi_dA` (Weyl,
+    `volume = π^n dA^{⊗n}` on `ℂⁿ`), is not in Kernel's API and is used only here. It was kept.
+  - `tendsto_log_pow_div_sqrt`: no local copy (the copy that part 1 found in the M12e worktree was
+    removed before the merge).
+
+  How they were found: name collisions and identical conclusions (up to the names of variables)
+  between the 400 declarations in scope and the 993 of the rest of the project, and within the
+  scope. The search also listed the in-scope statements that use only notions of other modules
+  (`jointDensity`, `weight`, `corrKernel`, `edgeProfile`, `qLap`, `dA`, `linearStatistic`) and
+  grepped those notions' home modules.
+
+  Kept (examined): `edgeProfile_nonneg`, `continuous_edgeProfile` (EdgeTheorem; EdgeIntegrals and
+  GinibreEdge have neither), `exists_perm_of_map_eq`, `measurable_jointDensity`,
+  `card_filter_map_eq_linearStatistic`, `linearStatistic_indicator_nonneg` (Normalization; not
+  elsewhere), `measurable_linearStatistic_indicator` (Normalization; GinibreEdge/Variance proves
+  the same fact inline, `hX`, and does not import MatrixModel), `measurable_lintegral_kernel`
+  (Near: only joint measurability of `K`, for `volume`; Kernel's inline version needs
+  `IsReproducingFamily` and `dA`), the theorem `sigmaFinite_normalMatrixVolume` with its
+  one-line instance (Cover; the statement is frozen), the two near-identical
+  `lintegral_Ioo_ofReal_eq` / `lintegral_Icc_ofReal_eq` and the mirror pairs
+  `lintegral_exp_neg_Iio` / `…_Ioi`, `lintegral_bound_eta` / `…_xi`, `lintegral_strip_xi` /
+  `…_eta` (Profile; mirror-image forms used by different callers).
+  `CS.EdgeGeometry.continuous_qLap` and `CS.Reduction.continuous_qLap` share a name in different
+  namespaces, with different statements.
+- Q3 hypotheses: checked — no unused hypothesis in the code of the start commit. One implied
+  hypothesis was dropped from a helper created by this pass (below).
+  - Binders: the unused-variables linter (with `analyzeTactics`) and `#lint`'s
+    `unusedArguments` report no unused hypothesis.
+  - Hypotheses under `∀`/`→` inside conclusions: the mutation test of the first part, run at
+    `cc740c3`, after the Q5 splits, so that it covers the new helpers. Of the later commits, only
+    one touches a mutated proof: the last line of `lemma63` lost an argument, and that line comes
+    after the lines where the mutated premises are used. The part-1 script generated 45
+    mutations in 7 files. One is spurious: an arrow inside a type, in
+    `exists_eigenvalue_enumeration`.
+    The other 44 are premises of 17 helpers. The script cannot parse three premises: the two
+    premises inside the conjunction of `edgePoint_mem_edgeDilation` (Tube), and the premise
+    `Measurable (…) →` of `exists_setLIntegral_patch_eq` (Weyl). They were mutated by hand.
+    Every one of the 47 mutated proofs breaks, each with an error on the `True` hypothesis.
+    Method fix: the first part replaced a bounded quantifier `∀ n ≥ n₀,` by `∀ n, True →`, which
+    leaves the type of `n` to inference. Here it was replaced by
+    `∀ n, (fun _ => True) (n ≥ n₀) →`, which keeps `n : ℕ`. With the old form, 2 of the 50
+    part-1 mutations failed to elaborate rather than to prove: `exists_radius_of_isCompact`
+    (Ginibre/Estimates) and `exists_lintegral_exp_neg_sub_obstacle_le` (Reduction). Both were
+    rerun with the typed form; both proofs still break, so the part-1 conclusion stands.
+  - Hypotheses implied by others (part 1's list, plus `0 < log n`, `1 < n`, `2 ≤ n` against
+    `0 < n`, `1 ≤ n`; the search now also matches primed names such as `hE'`, and was checked on
+    planted pairs): one hit, in a helper created by this pass. `inv_sqrt_mul_edgeFar_bound_eq`
+    took both `0 < n` and `0 < log n`; `0 < n` was dropped. There are no other hits among the
+    non-pinned statements in scope.
+  - Pinned statements (report only): the one premise in the conclusion of an in-scope pinned
+    statement, `Measurable (…) →` in `exists_lintegral_normalMatrixVolume_eq`, breaks the proof
+    when mutated. No candidate.
+- Q4 section variables: checked, no change — the `variable` lines of the scope
+  (`{Q S ν γ L φ τ K}` in EdgeTheorem, `{n : ℕ}` in MatrixModel) are fine: the linter
+  `unusedSectionVars` and `#lint unusedArguments` are silent. No new `variable` was introduced,
+  for the reasons given in part 1.
+- Q5 proofs: changed — two helper proofs exceeded 100 lines and were split:
+  - `lemma63` (Lemma63, 135 → 92 lines): `edgeFar_le_of_le` (a pointwise bound of the integrand
+    gives `edgeFar ≤ K₀ c⁻² · 4/(m r)`, the product of three one-dimensional integrals) and
+    `inv_sqrt_mul_edgeFar_bound_eq` (the arithmetic `n^{-1/2} · 4/(m √(log n / n)) = 4/m ·
+    (log n)^{-1/2}`).
+  - `tendsto_edgeNear` (EdgeTheorem, 116 → 67 lines): `tendsto_mul_of_le_mul_le` (a sandwich
+    `λ_n X_n ≤ a Y_n ≤ μ_n X_n` with `λ_n, μ_n → 1` in `ℝ≥0∞`) and
+    `tendsto_mul_sqrt_log_div_sqrt` (`E √(log n) / √(n a₀) → 0`).
+  No declaration in scope now exceeds 100 lines, docstring included. The longest are
+  `tendsto_edgeX` (95), `lemma63` (92) and `edgeClose_bounds` (91). 20 declarations in scope have
+  51–100 lines.
+```
+
+### Not applied, and notes
+
+* **Docstrings.** 91 declarations in scope have no docstring, against 57 in the rest of the
+  project. Most are one-line API lemmas (`IsEdgeParam.differentiable`, `toMatrix_add`, …).
+  `#lint` (`docBlame` covers definitions only) does not flag them, and no filter requires them;
+  `tendsto_sqrt_log_div` received one.
+* **Documentation.** The blueprints M01, M01b, M03, M04, M04a, M05, M06, M10, M11 and M16 still
+  gave the old locations of the `dA` API, the removed instances and the merged
+  `tendsto_log_pow_div_sqrt`. Each now opens with a short "Quality pass" note pointing to
+  `Kernel.lean` / `Asymptotics.lean`. M12 and M17 got the same kind of note for this part's
+  removals. The bodies of the documents were not rewritten.
+
+### Declarations removed or moved (second part)
+
+`scripts/check_statements.py dfd3aca .` reports the 11 `REMOVED` lines marked "yes" below.
+
+| Declaration (before) | Reported | Now |
+|---|---|---|
+| `EdgeTheorem/Near`: `lintegral_dA_restrict` | yes | `Kernel.setLIntegral_dA` (arguments swapped) |
+| `EdgeTheorem/Disc`: `qLap_ginibre_dilate` | yes | `qLap_dilatedGinibre`, same statement |
+| `GinibreEdge/Variance`: `qLap_dilatedGinibre` | no (moved) | `Ginibre/Basic` |
+| `MatrixModel/Chart`: `injective_of_nodup_map`, `nodup_map_of_injective` | yes | Mathlib `Fintype.nodup_map_univ_iff_injective` (`.1`, `.2`) |
+| `MatrixModel/Jacobian`: `sum_finStrictUpper_eq_sum_Ioi` | yes | still exists, generated by `to_additive` from `prod_finStrictUpper_eq_prod_Ioi` |
+| `MatrixModel/Normalization`: `lintegral_jointDensity_lt_top` | yes | OrthoPolys `lintegral_jointDensity_pos_lt_top` (pinned), `.2` |
+| `MatrixModel/Normalization`: `norm_sub_sq_le`, `prod_norm_sub_sq_le`, `mul_weight_le_of_growth`, `exists_bound_mul_weight`, `lintegral_mul_weight_lt_top` | yes | used only by the removed `lintegral_jointDensity_lt_top` |
+
+New helpers (Q5): `edgeFar_le_of_le`, `inv_sqrt_mul_edgeFar_bound_eq` (`EdgeTheorem/Lemma63`),
+`tendsto_mul_of_le_mul_le`, `tendsto_mul_sqrt_log_div_sqrt` (`EdgeTheorem.lean`).
+
+New imports:
+- `MatrixModel.lean`: `CountingStatistics.OrthoPolys`;
+- `EdgeTheorem/Lemma61`: `CountingStatistics.Asymptotics`, moved from `EdgeTheorem/Profile`.
+
+Removed imports: `MatrixModel/Normalization`: `TauCeti.MeasureTheory.Integral.Pi`,
+`TauCeti.Algebra.BigOperators.Fin` (used only by H4).

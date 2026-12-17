@@ -139,11 +139,6 @@ theorem measurable_lintegral_lintegral_edgeIntegrand (hS : EdgeGeometry Q S ν �
     Measurable fun ξ : ℝ => ∫⁻ η in J, ∫⁻ s' in C, edgeIntegrand Q ν γ K n s ξ s' η :=
   (measurable_lintegral_edgeIntegrand hS hK n s C).lintegral_prod_right' (ν := volume.restrict J)
 
-/-- The area measure restricted to a set. -/
-theorem lintegral_dA_restrict (X : Set ℂ) (f : ℂ → ℝ≥0∞) :
-    ∫⁻ z in X, f z ∂dA = (ENNReal.ofReal π)⁻¹ * ∫⁻ z in X, f z := by
-  rw [dA, Measure.restrict_smul, lintegral_smul_measure, smul_eq_mul]
-
 /-- `π² edgeNear = ∫_{A ∩ N} ∫_{Aᶜ ∩ N} |K|²` with respect to Lebesgue measure. -/
 theorem edgeNear_eq_lintegral (K : ℕ → ℂ → ℂ → ℂ) (n : ℕ) (A N : Set ℂ) :
     ENNReal.ofReal π ^ 2 * edgeNear K n A N =
@@ -151,7 +146,7 @@ theorem edgeNear_eq_lintegral (K : ℕ → ℂ → ℂ → ℂ) (n : ℕ) (A N :
   have h1 : ENNReal.ofReal π * (ENNReal.ofReal π)⁻¹ = 1 :=
     ENNReal.mul_inv_cancel (by simpa using Real.pi_pos) ENNReal.ofReal_ne_top
   unfold edgeNear
-  simp only [lintegral_dA_restrict]
+  simp only [setLIntegral_dA]
   rw [lintegral_const_mul' _ _ (ENNReal.inv_ne_top.2 (by simpa using Real.pi_pos))]
   calc ENNReal.ofReal π ^ 2 * ((ENNReal.ofReal π)⁻¹ * ((ENNReal.ofReal π)⁻¹ *
         ∫⁻ z in A ∩ N, ∫⁻ w in Aᶜ ∩ N, ‖K n z w‖ₑ ^ 2))

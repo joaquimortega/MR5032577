@@ -156,7 +156,7 @@ theorem singularNormalMatrices_subset {r : ℝ} {F : Finset (Matrix.unitaryGroup
   refine mem_biUnion hW ⟨x, fun hinj => hM.2 ?_, rfl⟩
   have hnodup : (toMatrix (normalChart W x)).charpoly.roots.Nodup := by
     rw [roots_charpoly_normalChart]
-    exact nodup_map_of_injective hinj
+    exact Fintype.nodup_map_univ_iff_injective.2 hinj
   exact (Polynomial.nodup_roots_iff_of_splits (Matrix.charpoly_monic _).ne_zero
     (IsAlgClosed.splits _)).1 hnodup
 

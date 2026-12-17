@@ -23,20 +23,6 @@ open scoped ENNReal NNReal Topology Real ComplexConjugate
 
 namespace CS
 
-/-- The Laplacian of the dilated Ginibre potential: `ΔQ_R = 1/R²` (also for `R = 0`, where both
-sides are `0`). -/
-theorem qLap_ginibre_dilate (R : ℝ) (z : ℂ) :
-    qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z = 1 / R ^ 2 := by
-  have h : (fun z : ℂ => ‖z‖ ^ 2 / R ^ 2) = ((R ^ 2)⁻¹ : ℝ) • ginibreQ := by
-    funext z; simp [ginibreQ, div_eq_inv_mul]
-  have h1 := qLap_ginibreQ z
-  unfold qLap at h1 ⊢
-  have hc : ContDiffAt ℝ 2 ginibreQ z := (contDiff_norm_sq ℝ).contDiffAt
-  rw [h, InnerProductSpace.laplacian_smul _ hc]
-  simp only [smul_eq_mul]
-  rw [mul_div_assoc, h1]
-  ring
-
 /-- The derivative of `γ(s) = R e^{is/R}`. -/
 theorem hasDerivAt_disc {R : ℝ} (hR : 0 < R) (s : ℝ) :
     HasDerivAt (fun s : ℝ => (R : ℂ) * cexp (((s / R : ℝ) : ℂ) * I))
@@ -94,7 +80,7 @@ theorem edgeGeometry_disc {R : ℝ} (hR : 0 < R) :
       cexp (((s / R : ℝ) : ℂ) * I) := fun s => by
     field_simp
   have hqL : ∀ z : ℂ, qLap (fun z : ℂ => ‖z‖ ^ 2 / R ^ 2) z = 1 / R ^ 2 :=
-    qLap_ginibre_dilate R
+    qLap_dilatedGinibre R
   refine ⟨⟨by positivity, ?_, injOn_disc hR, ?_, ?_, ?_, ?_, ?_⟩, isClosed_closedBall, ?_, ?_⟩
   · intro s
     change (R : ℂ) * cexp (((s + 2 * π * R) / R : ℝ) * I) = (R : ℂ) * cexp (((s / R : ℝ) : ℂ) * I)

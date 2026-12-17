@@ -1,5 +1,8 @@
 # M10 `RiemannSum.lean` — the trapezoid rule and Lemma 4.2
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** `tendsto_log_pow_div_sqrt` (§4.1)
+> moved to `Asymptotics.lean`, shared with M04a, M11 and M12e.
+
 **Paper:** Lemma 4.2 and its proof, PDF p. 17 (TeX lines 537–569); the sum it comes from, p. 16.
 NOTEBOOK: N-09 (Lemma 4.2), N-17 (dropped additive error).
 **Depends on:** Mathlib only (the file imports `CountingStatistics.Defs` but uses none of its

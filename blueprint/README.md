@@ -128,7 +128,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M15 | `Obstacle.lean` (+ `Obstacle/*.lean`) | subharmonic functions, the obstacle function `Q̌`, predroplet; Ginibre `Q̌ = ginibreQc` | M07, Tau Ceti | G13 |
 | M16 | `Equilibrium.lean` (+ `Equilibrium/*.lean`) | weighted energy, equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q`; Ginibre | M07, Tau Ceti | G14 |
 | Final | `Final.lean` | the main theorems with `orthoPolys`, `obstacle`, `interior (droplet Q)`; Ginibre instance | M14, M15, M16 | coordinator |
-| M17 | `MatrixModel.lean` (+ `MatrixModel/*.lean`) | the matrix model (1) ⇒ the law (3): chart, Jacobian, area formula, Haar averaging | M01b, Tau Ceti | G15 |
+| M17 | `MatrixModel.lean` (+ `MatrixModel/*.lean`) | the matrix model (1) ⇒ the law (3): chart, Jacobian, area formula, Haar averaging | M01b, M14 (`Z_n < ∞`), Tau Ceti | G15 |
 | M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01, M01b, M07, M08, M11, Tau Ceti | G11 |
 
 ## 4. Pinned statements

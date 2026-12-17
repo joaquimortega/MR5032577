@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.EdgeTheorem.Near
 import CountingStatistics.EdgeTheorem.Profile
+import CountingStatistics.Asymptotics
 
 /-!
 # Lemma 6.1 (corrected): the region `d(z₀, w₀) ≤ √(log n / n)`

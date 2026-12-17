@@ -1,5 +1,11 @@
 # M04a — Polarization: (16) and (21) from the first-order approximation (14)–(15)
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** `tendsto_log_pow_div_sqrt_natCast`
+> (§3.14) and RiemannSum's `tendsto_log_pow_div_sqrt` were merged into
+> `CS.tendsto_log_pow_div_sqrt` (`Asymptotics.lean`). `exists_pos_forall_le_of_isCompact`
+> (`Local.lean`) is Mathlib's `IsCompact.exists_forall_le'`, and `hasDerivAt_fst`
+> (`Partial.lean`) is Tau Ceti's `hasDerivAt_slice_left`.
+
 **Paper pages:** pp. 10–12 (Section 2: (14), (15), the polarization `Q(z, w)`, (16), (17), (18),
 (19)–(21)).
 

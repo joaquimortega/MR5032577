@@ -276,15 +276,9 @@ theorem prod_finStrictUpper_eq_prod_Ioi {M : Type*} [CommMonoid M] (f : Fin n �
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← Finset.prod_filter, Finset.filter_lt_eq_Ioi]
 
-/-- A sum over the strictly increasing pairs is a sum over `i` and `j ∈ Ioi i`. -/
-theorem sum_finStrictUpper_eq_sum_Ioi {M : Type*} [AddCommMonoid M] (f : Fin n → Fin n → M) :
-    ∑ ij : TauCeti.FinStrictUpper n, f ij.val.1 ij.val.2 =
-      ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, f i j := by
-  classical
-  rw [← Finset.sum_subtype (Finset.univ.filter fun x : Fin n × Fin n => x.1 < x.2)
-      (by simp) (fun x : Fin n × Fin n => f x.1 x.2), Finset.sum_filter, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Finset.sum_filter, Finset.filter_lt_eq_Ioi]
+attribute [to_additive
+  /-- A sum over the strictly increasing pairs is a sum over `i` and `j ∈ Ioi i`. -/]
+  prod_finStrictUpper_eq_prod_Ioi
 
 /-- Entry identity behind `sum_re_star_angularMatrix_mul`. -/
 theorem re_star_mul_add_re_star_mul (w x y : ℂ) :

@@ -1,5 +1,12 @@
 # M04 — Reduction to the Gaussian model (Lemmas 5.2, 5.3)
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** Reduction's own copies of
+> `sFinite_dA` (local instance), `dA_ball`, `lintegral_dA`, `tendsto_radius` and
+> `measurable_setLIntegral_ball` were removed: the code uses `CS.lintegral_dA` and the Haar
+> instance `CS.isAddHaarMeasure_dA` (`Kernel.lean`) and `CS.dA_ball`, `CS.tendsto_radius`,
+> `CS.measurable_setLIntegral_ball` (`Gaussian.lean`). The inline `unfold dA` steps now use
+> `CS.ae_dA` and `CS.integrable_dA_iff` (`Kernel.lean`).
+
 File: `CountingStatistics/Reduction.lean` (single file, ~25 declarations). Paper: PDF pp. 21–23
 (Lemmas 5.2, 5.3 and their proofs). Background: pp. 10–12 (Section 2, the estimates (14)–(21)).
 

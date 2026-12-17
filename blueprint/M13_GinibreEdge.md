@@ -1,5 +1,9 @@
 # M13 `GinibreEdge.lean` — Theorem 1.2 (corrected) for the dilated Ginibre ensembles
 
+> **Quality pass, second part (December 2026, `blueprint/QUALITY_PASS.md`).**
+> `qLap_dilatedGinibre` moved from `GinibreEdge/Variance.lean` to `Ginibre/Basic.lean`, unchanged,
+> because `EdgeTheorem/Disc.lean` had a copy of it.
+
 **Paper:** Theorem 1.2 and the Ginibre result of [41] quoted before it, pp. 6–7; (11), (12);
 NOTEBOOK N-08 (arc length, not the harmonic measure).
 **Files:** `CountingStatistics/GinibreEdge.lean` (main),

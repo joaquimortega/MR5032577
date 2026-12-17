@@ -1,5 +1,9 @@
 # M11 `Printed.lean` — printed statements that are false; the integral of Lemma 6.3
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** The instance `isAddHaarMeasure_dA`
+> moved from `Printed.lean` to `Kernel.lean`, with the rest of the `dA` API (F5 done), and
+> `tendsto_log_pow_div_sqrt` from `RiemannSum.lean` to `Asymptotics.lean`.
+
 **Paper:** Lemma 1.3, (13), p. 8; Lemma 1.4, p. 9 (proof p. 20–21); Theorem 1.2, p. 7; proof of
 Lemma 6.3, p. 32–33. NOTEBOOK: N-05, N-17 (Lemma 1.3), N-07, N-18 (Lemma 1.4), N-08 (Theorem 1.2),
 N-10 (Lemma 6.3).

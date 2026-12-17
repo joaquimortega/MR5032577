@@ -200,6 +200,73 @@ theorem lintegral_triple_mul (K0 : ℝ≥0∞) {g h f : ℝ → ℝ≥0∞} (hg 
   rw [lintegral_const_mul _ hg]
   ring
 
+/-- The far part is at most a product of three one-dimensional integrals once its integrand is
+bounded by `K₀ e^{-c(δ' - ξ)} e^{-c(η - δ')} max(r, m|s - s'|)⁻²`:
+`edgeFar ≤ K₀ c⁻² · 4/(m r)`. -/
+theorem edgeFar_le_of_le (hφ : IsBoundaryAngle φ γ L τ) {n : ℕ} {ε δ' r s K0 c m : ℝ}
+    (hr0 : 0 < r) (hm : 0 < m) (hc : 0 < c)
+    (hpt : ∀ ξ ∈ Ioo (-ε) δ', ∀ η ∈ Ioo δ' ε,
+      ∀ s' ∈ Ioc (s - L / 2) (s + L / 2) \ angleNear τ s r,
+      edgeIntegrand Q ν γ K n s ξ s' η ≤ ENNReal.ofReal K0 *
+        ENNReal.ofReal (Real.exp (-(c * (δ' - ξ)))) *
+          ENNReal.ofReal (Real.exp (-(c * (η - δ')))) *
+            ENNReal.ofReal ((max r (m * |s - s'|))⁻¹ ^ 2)) :
+    edgeFar Q ν γ L K τ n ε δ' r s ≤ ENNReal.ofReal K0 *
+      ENNReal.ofReal (1 / c) * ENNReal.ofReal (1 / c) * ENNReal.ofReal (4 / (m * r)) := by
+  set F : ℝ → ℝ := fun s' => (max r (m * |s - s'|))⁻¹ ^ 2
+  have hmeasW : MeasurableSet (Ioc (s - L / 2) (s + L / 2) \ angleNear τ s r) :=
+    measurableSet_Ioc.diff (measurableSet_angleNear hφ s r)
+  have hg1 : Measurable fun ξ : ℝ => ENNReal.ofReal (Real.exp (-(c * (δ' - ξ)))) :=
+    ENNReal.measurable_ofReal.comp (Real.continuous_exp.comp (by fun_prop)).measurable
+  have hh1 : Measurable fun η : ℝ => ENNReal.ofReal (Real.exp (-(c * (η - δ')))) :=
+    ENNReal.measurable_ofReal.comp (Real.continuous_exp.comp (by fun_prop)).measurable
+  have hf1 : Measurable fun s' : ℝ => ENNReal.ofReal (F s') := by
+    refine ENNReal.measurable_ofReal.comp ?_
+    refine (Continuous.pow (Continuous.inv₀ (continuous_const.max (by fun_prop))
+      (fun x => (lt_max_of_lt_left hr0).ne')) 2).measurable
+  unfold edgeFar
+  calc _ ≤ ∫⁻ ξ in Ioo (-ε) δ', ∫⁻ η in Ioo δ' ε, ∫⁻ s' in Ioc (s - L / 2) (s + L / 2) \
+        angleNear τ s r, ENNReal.ofReal K0 * ENNReal.ofReal (Real.exp (-(c * (δ' - ξ)))) *
+          ENNReal.ofReal (Real.exp (-(c * (η - δ')))) * ENNReal.ofReal (F s') :=
+        setLIntegral_mono' measurableSet_Ioo fun ξ hξ => setLIntegral_mono' measurableSet_Ioo
+          fun η hη => setLIntegral_mono' hmeasW fun s' hs' => hpt ξ hξ η hη s' hs'
+    _ = ENNReal.ofReal K0 * (∫⁻ ξ in Ioo (-ε) δ', ENNReal.ofReal (Real.exp (-(c * (δ' - ξ))))) *
+        (∫⁻ η in Ioo δ' ε, ENNReal.ofReal (Real.exp (-(c * (η - δ'))))) *
+          ∫⁻ s' in Ioc (s - L / 2) (s + L / 2) \ angleNear τ s r, ENNReal.ofReal (F s') :=
+        lintegral_triple_mul _ hg1 hh1 hf1 _ _ _
+    _ ≤ _ := by
+        have i1 : ∫⁻ ξ in Ioo (-ε) δ', ENNReal.ofReal (Real.exp (-(c * (δ' - ξ)))) ≤
+            ENNReal.ofReal (1 / c) :=
+          (lintegral_mono_set Ioo_subset_Iio_self).trans (lintegral_exp_neg_Iio hc δ').le
+        have i2 : ∫⁻ η in Ioo δ' ε, ENNReal.ofReal (Real.exp (-(c * (η - δ')))) ≤
+            ENNReal.ofReal (1 / c) :=
+          (lintegral_mono_set Ioo_subset_Ioi_self).trans (lintegral_exp_neg_Ioi hc δ').le
+        have i3 : ∫⁻ s' in Ioc (s - L / 2) (s + L / 2) \ angleNear τ s r,
+            ENNReal.ofReal (F s') ≤ ENNReal.ofReal (4 / (m * r)) :=
+          (setLIntegral_le_lintegral _ _).trans (lintegral_inv_max_sq_le hr0 hm s)
+        gcongr
+
+/-- `n^{-1/2} · K₀ c⁻² · 4/(m r) = K₀ c⁻² 4/m · (log n)^{-1/2}` for `r = √(log n / n)`. -/
+theorem inv_sqrt_mul_edgeFar_bound_eq {n : ℕ} (hlog : 0 < Real.log n)
+    {K0 c m : ℝ} (hK0 : 0 ≤ K0) (hc : 0 < c) (hm : 0 < m) :
+    (ENNReal.ofReal √n)⁻¹ * (ENNReal.ofReal K0 * ENNReal.ofReal (1 / c) *
+        ENNReal.ofReal (1 / c) * ENNReal.ofReal (4 / (m * √(Real.log n / n)))) =
+      ENNReal.ofReal (K0 * (1 / c) * (1 / c) * 4 / m / √(Real.log n)) := by
+  have hnR : (0 : ℝ) < n := by
+    have := (Real.log_pos_iff (Nat.cast_nonneg n)).1 hlog
+    linarith
+  have hrn : √n * √(Real.log n / n) = √(Real.log n) := by
+    rw [← Real.sqrt_mul hnR.le]; congr 1; field_simp
+  rw [← ENNReal.ofReal_inv_of_pos (Real.sqrt_pos.2 hnR), ← ENNReal.ofReal_mul hK0,
+    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_mul (by positivity)]
+  congr 1
+  have : (√n)⁻¹ * (K0 * (1 / c) * (1 / c) * (4 / (m * √(Real.log n / n)))) =
+      K0 * (1 / c) * (1 / c) * 4 / (m * (√n * √(Real.log n / n))) := by
+    field_simp
+  rw [this, hrn]
+  field_simp
+
 /-- **Lemma 6.3** (p. 32–33, corrected: Lemma 1.4 in its corrected form and the threshold
 `√(log n / n)`; NOTEBOOK N-07, N-10, N-18): `n^{-1/2} Ĩ_n(s) = O(1/√(log n))`, uniformly in `s`
 and in `|δ'| ≤ D`. -/
@@ -237,7 +304,7 @@ theorem lemma63 (hS : EdgeGeometry Q S ν γ L) (hφ : IsBoundaryAngle φ γ L �
     have h3 : (3 : ℝ) ≤ n := by exact_mod_cast hn3
     linarith
   have hsl : 1 ≤ √(Real.log n) := Real.one_le_sqrt.2 hlog1
-  set r := √(Real.log n / n) with hr
+  set r := √(Real.log n / n)
   have hr0 : 0 < r := Real.sqrt_pos.2 (by positivity)
   set ε := E * √(Real.log n)
   have hDabs : |δ'| ≤ |D| := hδ'.trans (le_abs_self D)
@@ -286,54 +353,11 @@ theorem lemma63 (hS : EdgeGeometry Q S ν γ L) (hφ : IsBoundaryAngle φ γ L �
     rw [← ENNReal.ofReal_mul hK0nn, ← ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_mul (by positivity)]
     exact ENNReal.ofReal_le_ofReal h1
-  have hmeasW : MeasurableSet (Ioc (s - L / 2) (s + L / 2) \ angleNear τ s r) :=
-    measurableSet_Ioc.diff (measurableSet_angleNear hφ s r)
-  have hg1 : Measurable fun ξ : ℝ => ENNReal.ofReal (Real.exp (-(c * (δ' - ξ)))) :=
-    ENNReal.measurable_ofReal.comp (Real.continuous_exp.comp (by fun_prop)).measurable
-  have hh1 : Measurable fun η : ℝ => ENNReal.ofReal (Real.exp (-(c * (η - δ')))) :=
-    ENNReal.measurable_ofReal.comp (Real.continuous_exp.comp (by fun_prop)).measurable
-  have hf1 : Measurable fun s' : ℝ => ENNReal.ofReal (F s') := by
-    refine ENNReal.measurable_ofReal.comp ?_
-    refine (Continuous.pow (Continuous.inv₀ (continuous_const.max (by fun_prop))
-      (fun x => (lt_max_of_lt_left hr0).ne')) 2).measurable
-  have hbound : edgeFar Q ν γ L K τ n ε δ' r s ≤ ENNReal.ofReal K0 *
-      ENNReal.ofReal (1 / c) * ENNReal.ofReal (1 / c) * ENNReal.ofReal (4 / (m * r)) := by
-    unfold edgeFar
-    calc _ ≤ ∫⁻ ξ in Ioo (-ε) δ', ∫⁻ η in Ioo δ' ε, ∫⁻ s' in Ioc (s - L / 2) (s + L / 2) \
-          angleNear τ s r, ENNReal.ofReal K0 * ENNReal.ofReal (Real.exp (-(c * (δ' - ξ)))) *
-            ENNReal.ofReal (Real.exp (-(c * (η - δ')))) * ENNReal.ofReal (F s') :=
-          setLIntegral_mono' measurableSet_Ioo fun ξ hξ => setLIntegral_mono' measurableSet_Ioo
-            fun η hη => setLIntegral_mono' hmeasW fun s' hs' => hpt ξ hξ η hη s' hs'
-      _ = ENNReal.ofReal K0 * (∫⁻ ξ in Ioo (-ε) δ', ENNReal.ofReal (Real.exp (-(c * (δ' - ξ))))) *
-          (∫⁻ η in Ioo δ' ε, ENNReal.ofReal (Real.exp (-(c * (η - δ'))))) *
-            ∫⁻ s' in Ioc (s - L / 2) (s + L / 2) \ angleNear τ s r, ENNReal.ofReal (F s') :=
-          lintegral_triple_mul _ hg1 hh1 hf1 _ _ _
-      _ ≤ _ := by
-          have i1 : ∫⁻ ξ in Ioo (-ε) δ', ENNReal.ofReal (Real.exp (-(c * (δ' - ξ)))) ≤
-              ENNReal.ofReal (1 / c) :=
-            (lintegral_mono_set Ioo_subset_Iio_self).trans (lintegral_exp_neg_Iio hc δ').le
-          have i2 : ∫⁻ η in Ioo δ' ε, ENNReal.ofReal (Real.exp (-(c * (η - δ')))) ≤
-              ENNReal.ofReal (1 / c) :=
-            (lintegral_mono_set Ioo_subset_Ioi_self).trans (lintegral_exp_neg_Ioi hc δ').le
-          have i3 : ∫⁻ s' in Ioc (s - L / 2) (s + L / 2) \ angleNear τ s r,
-              ENNReal.ofReal (F s') ≤ ENNReal.ofReal (4 / (m * r)) :=
-            (setLIntegral_le_lintegral _ _).trans (lintegral_inv_max_sq_le hr0 hm s)
-          gcongr
-  have hrn : √n * r = √(Real.log n) := by
-    rw [hr, ← Real.sqrt_mul hnR.le]; congr 1; field_simp
+  have hlog : 0 < Real.log n := by linarith
   calc (ENNReal.ofReal √n)⁻¹ * edgeFar Q ν γ L K τ n ε δ' r s
       ≤ (ENNReal.ofReal √n)⁻¹ * (ENNReal.ofReal K0 * ENNReal.ofReal (1 / c) *
-        ENNReal.ofReal (1 / c) * ENNReal.ofReal (4 / (m * r))) := mul_le_mul_right hbound _
-    _ = ENNReal.ofReal ((√n)⁻¹ * (K0 * (1 / c) * (1 / c) * (4 / (m * r)))) := by
-        rw [← ENNReal.ofReal_inv_of_pos (Real.sqrt_pos.2 hnR), ← ENNReal.ofReal_mul (by positivity),
-          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-          ← ENNReal.ofReal_mul (by positivity)]
-    _ = _ := by
-        congr 1
-        have : (√n)⁻¹ * (K0 * (1 / c) * (1 / c) * (4 / (m * r))) =
-            K0 * (1 / c) * (1 / c) * 4 / (m * (√n * r)) := by
-          field_simp
-        rw [this, hrn]
-        field_simp
+        ENNReal.ofReal (1 / c) * ENNReal.ofReal (4 / (m * r))) :=
+        mul_le_mul_right (edgeFar_le_of_le hφ hr0 hm hc hpt) _
+    _ = _ := inv_sqrt_mul_edgeFar_bound_eq hlog hK0nn hc hm
 
 end CS

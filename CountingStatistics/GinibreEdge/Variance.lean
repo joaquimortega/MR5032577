@@ -33,17 +33,6 @@ namespace CS
 
 /-! ## The potential `Q_R` and the sets `A_n(δ)` -/
 
-/-- `ΔQ_R = 1/R²` for `Q_R(z) = |z|²/R²` (quarter Laplacian; true also for `R = 0`, where both
-sides vanish). -/
-theorem qLap_dilatedGinibre (R : ℝ) (z : ℂ) : qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z = 1 / R ^ 2 := by
-  have hf : (fun z : ℂ => ‖z‖ ^ 2 / R ^ 2) = (R ^ 2)⁻¹ • ginibreQ := by
-    funext w
-    simp [ginibreQ, div_eq_inv_mul]
-  have h1 := qLap_ginibreQ z
-  rw [qLap] at h1 ⊢
-  rw [hf, InnerProductSpace.laplacian_smul _ (contDiff_ginibreQ (k := 2)).contDiffAt, smul_eq_mul,
-    mul_div_assoc, h1, mul_one, one_div]
-
 /-- Membership in the tube `S^δ_{Q_R,n}` (p. 6): `R(1 - |δ|/√(2n)) < |w| < R(1 + |δ|/√(2n))`.
 Here `h_n(z, t) = z (1 + t/√(2n))` on `|z| = R`; the point `w = 0` is in the tube iff
 `|δ| > √(2n)` (take `t = -√(2n)`). -/

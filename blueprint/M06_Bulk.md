@@ -1,5 +1,13 @@
 # M06 — The bulk theorem (`Bulk.lean`, `Bulk/*.lean`) and M07b (`GinibreBulk.lean`)
 
+> **Quality pass (December 2026, `blueprint/QUALITY_PASS.md`).** The `dA` API is in `Kernel.lean`:
+> `ae_dA` (§4.1) and `setLIntegral_dA` moved there, and the instances `sFinite_dA`,
+> `isAddRightInvariant_dA` are inferred from the Haar instance `CS.isAddHaarMeasure_dA`;
+> `dA_lt_top` is Mathlib's `IsCompact.measure_lt_top`.
+> `apply_eq_of_support_subset_of_notMem_thickening` moved from `Bulk/Energy.lean` to
+> `Gaussian.lean`, and `lintegral_swap3` (`Bulk/Compare.lean`) is Tau Ceti's
+> `lintegral_lintegral_lintegral_rotate`.
+
 **Paper.** Section 5, pp. 21–29 (Proposition 5.1, Lemmas 5.2–5.9, Corollaries 5.5, 5.8, proof
 of Theorem 1.1); Theorem 1.1, p. 5; Corollary 5.8, p. 27.
 

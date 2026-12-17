@@ -265,6 +265,43 @@ theorem tendsto_of_eventually_close {X W : ℕ → ℝ≥0∞} {B : ℝ≥0∞} 
       _ ≤ B + ε / 2 + ε / 2 := add_le_add hn2 le_rfl
       _ = B + ε := by rw [add_assoc, ENNReal.add_halves]
 
+/-- If `λ_n X_n ≤ a Y_n ≤ μ_n X_n` eventually, with `λ_n, μ_n → 1`, `w_n X_n → B` and
+`a ≠ 0, ∞`, then `w_n Y_n → a⁻¹ B`. -/
+theorem tendsto_mul_of_le_mul_le {X Y lo hi w : ℕ → ℝ≥0∞} {a B : ℝ≥0∞} (ha : a ≠ 0)
+    (ha' : a ≠ ⊤) (hX : Tendsto (fun n => w n * X n) atTop (𝓝 B))
+    (hlo : Tendsto lo atTop (𝓝 1)) (hhi : Tendsto hi atTop (𝓝 1))
+    (h₁ : ∀ᶠ n in atTop, lo n * X n ≤ a * Y n) (h₂ : ∀ᶠ n in atTop, a * Y n ≤ hi n * X n) :
+    Tendsto (fun n => w n * Y n) atTop (𝓝 (a⁻¹ * B)) := by
+  have hlo' := ENNReal.Tendsto.const_mul (ENNReal.Tendsto.mul hlo (Or.inl one_ne_zero) hX
+    (Or.inr ENNReal.one_ne_top)) (Or.inr (ENNReal.inv_ne_top.2 ha))
+  have hhi' := ENNReal.Tendsto.const_mul (ENNReal.Tendsto.mul hhi (Or.inl one_ne_zero) hX
+    (Or.inr ENNReal.one_ne_top)) (Or.inr (ENNReal.inv_ne_top.2 ha))
+  rw [one_mul] at hlo' hhi'
+  have hcancel : ∀ y : ℝ≥0∞, a⁻¹ * (a * y) = y := fun y => by
+    rw [← mul_assoc, ENNReal.inv_mul_cancel ha ha', one_mul]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo' hhi' ?_ ?_
+  · filter_upwards [h₁] with n hn
+    calc a⁻¹ * (lo n * (w n * X n)) = a⁻¹ * (w n * (lo n * X n)) := by
+          rw [mul_left_comm (lo n)]
+      _ ≤ a⁻¹ * (w n * (a * Y n)) := by gcongr
+      _ = w n * Y n := by rw [mul_left_comm (w n), hcancel]
+  · filter_upwards [h₂] with n hn
+    calc w n * Y n = a⁻¹ * (w n * (a * Y n)) := by rw [mul_left_comm (w n), hcancel]
+      _ ≤ a⁻¹ * (w n * (hi n * X n)) := by gcongr
+      _ = a⁻¹ * (hi n * (w n * X n)) := by rw [mul_left_comm (hi n)]
+
+/-- `ε_n / √(n a₀) → 0` for `ε_n = E √(log n)`. -/
+theorem tendsto_mul_sqrt_log_div_sqrt (E : ℝ) {a₀ : ℝ} (ha₀ : 0 < a₀) :
+    Tendsto (fun n : ℕ => E * √(Real.log n) / √(n * a₀)) atTop (𝓝 0) := by
+  have h := tendsto_sqrt_log_div.const_mul (E / √a₀)
+  rw [mul_zero] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [Real.sqrt_mul hnR.le, Real.sqrt_div (Real.log_natCast_nonneg n)]
+  have : 0 < √(n : ℝ) := Real.sqrt_pos.2 hnR
+  field_simp
+
 theorem lintegral_sqrt_qLap_ne_top (hS : EdgeGeometry Q S ν γ L) :
     ∫⁻ s in Ico 0 L, ENNReal.ofReal (√(qLap Q (γ s)) / 4) ≠ ⊤ := by
   obtain ⟨_, a₁, -, ha⟩ := hS.exists_qLap_bounds
@@ -435,41 +472,20 @@ theorem tendsto_edgeNear (hS : EdgeGeometry Q S ν γ L) (hφ : IsBoundaryAngle 
   obtain ⟨Kc, -, hKc, -⟩ := hγ.exists_deriv2_bound
   obtain ⟨r, hr⟩ := hγ.exists_isTubeRadius
   have hr0 := hr.1
-  have hX := tendsto_edgeX hS hφ hK h13 h14 hE hδ
   have hπ2 : ENNReal.ofReal π ^ 2 ≠ 0 := pow_ne_zero _ (by simpa using Real.pi_pos)
   have hπ2t : ENNReal.ofReal π ^ 2 ≠ ⊤ := ENNReal.pow_ne_top ENNReal.ofReal_ne_top
   have hlogt : Tendsto (fun n : ℕ => √(Real.log n)) atTop atTop :=
     Real.tendsto_sqrt_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
   -- `ε_n / √(n a₀) → 0`
-  set g : ℕ → ℝ := fun n => E * √(Real.log n) / √(n * a₀) with hg
-  have hgeq : ∀ n : ℕ, 0 < n → g n = E / √a₀ * √(Real.log n / n) := fun n hn => by
-    have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-    have hlog : 0 ≤ Real.log n := Real.log_natCast_nonneg n
-    rw [hg]; simp only
-    rw [Real.sqrt_mul hnR.le, Real.sqrt_div hlog]
-    have : 0 < √(n : ℝ) := Real.sqrt_pos.2 hnR
-    field_simp
-  have hg0 : Tendsto g atTop (𝓝 0) := by
-    have := tendsto_sqrt_log_div.const_mul (E / √a₀)
-    rw [mul_zero] at this
-    refine this.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn using (hgeq n hn).symm
+  set g : ℕ → ℝ := fun n => E * √(Real.log n) / √(n * a₀)
+  have hg0 : Tendsto g atTop (𝓝 0) := tendsto_mul_sqrt_log_div_sqrt E ha₀
   set κ : ℕ → ℝ := fun n => Kc * g n
   have hκ0 : Tendsto κ atTop (𝓝 0) := by
     simpa using hg0.const_mul Kc
   have hlo : Tendsto (fun n => ENNReal.ofReal ((1 - κ n) ^ 2)) atTop (𝓝 1) := by
-    have := ENNReal.tendsto_ofReal (((tendsto_const_nhds (x := (1 : ℝ))).sub hκ0).pow 2)
-    simpa using this
+    simpa using ENNReal.tendsto_ofReal (((tendsto_const_nhds (x := (1 : ℝ))).sub hκ0).pow 2)
   have hhi : Tendsto (fun n => ENNReal.ofReal ((1 + κ n) ^ 2)) atTop (𝓝 1) := by
-    have := ENNReal.tendsto_ofReal (((tendsto_const_nhds (x := (1 : ℝ))).add hκ0).pow 2)
-    simpa using this
-  have hlo' := ENNReal.Tendsto.const_mul
-    (ENNReal.Tendsto.mul hlo (Or.inl one_ne_zero) hX (Or.inr ENNReal.one_ne_top) |>.congr
-      fun n => rfl) (Or.inr (ENNReal.inv_ne_top.2 hπ2))
-  have hhi' := ENNReal.Tendsto.const_mul
-    (ENNReal.Tendsto.mul hhi (Or.inl one_ne_zero) hX (Or.inr ENNReal.one_ne_top) |>.congr
-      fun n => rfl) (Or.inr (ENNReal.inv_ne_top.2 hπ2))
-  rw [one_mul] at hlo' hhi'
+    simpa using ENNReal.tendsto_ofReal (((tendsto_const_nhds (x := (1 : ℝ))).add hκ0).pow 2)
   have hsq2 : Tendsto (fun n : ℕ => 2 * (n : ℝ) * a₀) atTop atTop :=
     (tendsto_natCast_atTop_atTop.const_mul_atTop two_pos).atTop_mul_const ha₀
   have hg2 : Tendsto (fun n : ℕ => (|δ₀| + 1) / √(2 * (n : ℝ) * a₀)) atTop (𝓝 0) :=
@@ -505,37 +521,9 @@ theorem tendsto_edgeNear (hS : EdgeGeometry Q S ν γ L) (hφ : IsBoundaryAngle 
     have h8 : |δ n| / √(2 * (n : ℝ) * a₀) ≤ r :=
       (div_le_div_of_nonneg_right h3.le (Real.sqrt_nonneg _)).trans h5.le
     exact edgeNear_bounds hS hK hr ha₀ ha' hKc hn0 hε h1.le h2.le h7 h8
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo' hhi' ?_ ?_
-  · filter_upwards [eventually_ge_atTop N] with n hn
-    have hb := (hbn n hn).1
-    calc (ENNReal.ofReal π ^ 2)⁻¹ * (ENNReal.ofReal ((1 - κ n) ^ 2) * ((ENNReal.ofReal √n)⁻¹ *
-          edgeX Q ν γ L K n (E * √(Real.log n)) (δ n / √2)))
-        = (ENNReal.ofReal π ^ 2)⁻¹ * ((ENNReal.ofReal √n)⁻¹ *
-          (ENNReal.ofReal ((1 - κ n) ^ 2) * edgeX Q ν γ L K n (E * √(Real.log n)) (δ n / √2))) :=
-          by ring
-      _ ≤ (ENNReal.ofReal π ^ 2)⁻¹ * ((ENNReal.ofReal √n)⁻¹ * (ENNReal.ofReal π ^ 2 *
-          edgeNear K n (edgeDilation Q S ν n (δ n))
-            (edgeTube Q S ν n (√2 * (E * √(Real.log n)))))) :=
-          mul_le_mul_right (mul_le_mul_right hb _) _
-      _ = ((ENNReal.ofReal π ^ 2)⁻¹ * ENNReal.ofReal π ^ 2) * ((ENNReal.ofReal √n)⁻¹ *
-          edgeNear K n (edgeDilation Q S ν n (δ n))
-            (edgeTube Q S ν n (√2 * (E * √(Real.log n))))) := by ring
-      _ = _ := by rw [ENNReal.inv_mul_cancel hπ2 hπ2t, one_mul]
-  · filter_upwards [eventually_ge_atTop N] with n hn
-    have hb := (hbn n hn).2
-    calc (ENNReal.ofReal √n)⁻¹ * edgeNear K n (edgeDilation Q S ν n (δ n))
-          (edgeTube Q S ν n (√2 * (E * √(Real.log n))))
-        = ((ENNReal.ofReal π ^ 2)⁻¹ * ENNReal.ofReal π ^ 2) * ((ENNReal.ofReal √n)⁻¹ *
-          edgeNear K n (edgeDilation Q S ν n (δ n))
-            (edgeTube Q S ν n (√2 * (E * √(Real.log n))))) := by
-          rw [ENNReal.inv_mul_cancel hπ2 hπ2t, one_mul]
-      _ = (ENNReal.ofReal π ^ 2)⁻¹ * ((ENNReal.ofReal √n)⁻¹ * (ENNReal.ofReal π ^ 2 *
-          edgeNear K n (edgeDilation Q S ν n (δ n))
-            (edgeTube Q S ν n (√2 * (E * √(Real.log n)))))) := by ring
-      _ ≤ (ENNReal.ofReal π ^ 2)⁻¹ * ((ENNReal.ofReal √n)⁻¹ *
-          (ENNReal.ofReal ((1 + κ n) ^ 2) * edgeX Q ν γ L K n (E * √(Real.log n)) (δ n / √2))) :=
-          mul_le_mul_right (mul_le_mul_right hb _) _
-      _ = _ := by ring
+  refine tendsto_mul_of_le_mul_le hπ2 hπ2t (tendsto_edgeX hS hφ hK h13 h14 hE hδ) hlo hhi ?_ ?_
+  · filter_upwards [eventually_ge_atTop N] with n hn using (hbn n hn).1
+  · filter_upwards [eventually_ge_atTop N] with n hn using (hbn n hn).2
 
 /-- The constant of Theorem 1.2 in `ℝ≥0∞`. -/
 theorem edge_constant_enn (hS : EdgeGeometry Q S ν γ L) (δ₀ : ℝ) :
