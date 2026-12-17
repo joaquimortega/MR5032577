@@ -119,7 +119,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M11 | `Printed.lean` | Lemmas 1.3, 1.4, Theorem 1.2 as printed are false (Ginibre, dilation), Lemma 6.3's integral | M07, M08, M09, M10 | G6 |
 | M12 | `Main.lean` | imports every module with a main result | all | coordinator |
 | M14 | `OrthoPolys.lean`, `Canonical.lean` | existence and uniqueness of the orthonormal polynomials, `0 < Z_n < ∞`, the main theorems without `p` | M01, M01b, M06, M07 | G12 |
-| M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01b, M07, M09, M11 | G11 |
+| M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01, M01b, M07, M08, M11, Tau Ceti | G11 |
 
 ## 4. Pinned statements
 
