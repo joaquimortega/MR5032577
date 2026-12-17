@@ -60,6 +60,10 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-38 | 33 | C | Lemma 1.4 in base-point form; constants grow with `B` | `edgeOffDiagonalBound_of_szego` |
 | N-39 | 30–31 | C | Angular substitution in Lemma 6.1 | `lemma61` |
 | N-40 | — | S | Numerical support for the corrected Lemmas 1.3, 1.4 | — |
+| N-41 | 11 | C | Q̌: "maximal" = greatest; existence is a theorem; nonempty class | `isGreatest_obstacle` |
+| N-42 | 11 | C | "predroplet = S_Q ∪ 𝒩, σ_Q(𝒩) = 0" only says S_Q ⊆ {Q̌ = Q} | — |
+| N-43 | 3, 11 | C | S_Q := supp σ_Q not stated; minimisation class; normalisation | `droplet`, `equilibriumMeasure` |
+| N-44 | 14 | T | "convex body" → "convex set" | — |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -648,6 +652,39 @@ Ginibre (exact kernel, on the Lean regions): the corrected Lemma 1.3 has error `
 (`B = 1, 2`, `n ≤ 6400`); elliptic Ginibre (`τ = 0.5`, `|φ'| ≠ 1`): error `→ 0` like `1/√n` with the
 normalisation `L/|φ'|`, while `|φ'|` inverted leaves an `O(1)` error; the corrected Lemma 1.4 (both
 forms) stays bounded. (rv9 §A.)
+
+## N-41 (C). The obstacle function (p. 11)
+
+"`Q̌` … the maximal subharmonic function that satisfies both `Q̌ ≤ Q` and `Q̌(z) = log|z|² + O(1)`":
+"maximal" must mean *greatest*, and its existence is a theorem (the upper envelope of the class is
+subharmonic after usc regularisation, and the regularisation is still `≤ Q` because `Q` is
+continuous). The class is nonempty under continuity and (2) (sufficient, not necessary: for `Q ≡ 0`
+it is nonempty, for `Q = −|z|²` empty). The two-sided condition `= log|z|² + O(1)` and the one-sided
+`≤ log|z|² + O(1)` (p. 14) give the same function. (M15 author; rv10.) **Formalization.**
+`obstacle`, `isGreatest_obstacle`, `isGreatest_obstacle_twoSided`, `obstacle_ginibreQ`.
+
+## N-42 (C). Predroplet and droplet (p. 11)
+
+"Under the assumption that `Q` is `C²` (or even `C^{1,1}`) the predroplet equals `S_Q ∪ 𝒩` where
+`𝒩` is a set of measure 0 with respect to `σ_Q`": since `σ_Q(S_Q^c) = 0`, this only says
+`S_Q ⊆ {Q̌ = Q}`, which holds for every continuous `Q` with (2); the `C^{1,1}` content is presumably
+`σ_Q = ΔQ 𝟙_{{Q̌ = Q}} dA`, i.e. `∫_𝒩 ΔQ dA = 0`. (M15, M16 authors; rv10, rv11.) The inclusion is
+not formalized for general `Q`; for Ginibre `droplet = predroplet = D̄(0,1)`.
+
+## N-43 (C). The equilibrium problem (pp. 3, 11)
+
+The paper never states `S_Q := supp σ_Q` (p. 11 uses `S_Q` to write `σ_Q`); it minimises `I_Q` over
+compactly supported probability measures and leaves `I_Q` unspecified elsewhere. The formalization
+minimises over all probability measures (with `∞ − ∞ = +∞`) and proves that the minimiser is the
+same, and unique; in Saff–Totik's normalisation `Q_ST = Q/2`, `c_Q = 2F_w`, and (2) implies their
+admissibility. The constants in `dσ_Q = ΔQ 𝟙_{S_Q} dA` (`Δ = ∂∂̄`, `dA = dxdy/π`) are right; for
+Ginibre `σ = 𝟙_D dA`, `I_Q(σ) = 3/4`, `Q̌ + 2U_Q = 1`. (M16 author; rv11.) **Formalization.**
+`weightedEnergy`, `equilibriumMeasure`, `droplet`, `eq_equilibriumMeasure_of_isMinOn_compactSupport`,
+`droplet_ginibreQ`.
+
+## N-44 (T). "Convex body" (p. 14)
+
+Should be "convex set". (M15 author; rv10.)
 
 ## Implementation log
 
