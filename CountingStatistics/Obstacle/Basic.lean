@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.Obstacle.Defs
+import CountingStatistics.Defs
 import CountingStatistics.Obstacle.Subharmonic
 
 /-!
@@ -17,7 +17,7 @@ The paper (p. 11): "`Q̌` denotes the obstacle function, that is, the maximal su
 that satisfies both `Q̌ ≤ Q` and `Q̌(z) = log|z|² + O(1)` as `|z| → ∞`.  The predroplet is defined
 as the coincidence set `Q̌ = Q`."
 
-* `CS.IsObstacleAdmissible Q s` (defined in `Obstacle/Defs.lean`): `s` is subharmonic on `ℂ`,
+* `CS.IsObstacleAdmissible Q s` (defined in `Defs.lean`): `s` is subharmonic on `ℂ`,
   `s ≤ Q`, and `s(z) ≤ log|z|² + O(1)` as `|z| → ∞`.
 * `CS.obstacleSup Q z = sup {s z : s admissible}` (in `EReal`) and
   `CS.obstacle Q = (CS.obstacleSup Q ·).toReal`, the obstacle function `Q̌`.

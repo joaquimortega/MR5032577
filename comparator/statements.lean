@@ -107,6 +107,30 @@ theorem cor58 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
           + ENNReal.ofReal C *
             (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1) := by sorry
 
+/-! ### The obstacle function Q̌ (p. 11): the greatest admissible subharmonic minorant; it fills Qc -/
+
+/-- **`Q̌` is the greatest admissible function** ("the maximal subharmonic function that
+satisfies `Q̌ ≤ Q` and `Q̌ = log|z|² + O(1)`", p. 11). -/
+theorem isGreatest_obstacle {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hQg : ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → Real.log (‖z‖ ^ 2) - C ≤ Q z) :
+    IsGreatest {s | IsObstacleAdmissible Q s} (fun z => ((obstacle Q z : ℝ) : EReal)) := by sorry
+
+/-- **The paper's literal definition** (p. 11): `Q̌` is also the greatest element of the class of
+subharmonic `s ≤ Q` with the two-sided bound `s(z) = log|z|² + O(1)`. -/
+theorem isGreatest_obstacle_twoSided {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hQg : ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → Real.log (‖z‖ ^ 2) - C ≤ Q z) :
+    IsGreatest {s : ℂ → EReal | IsSubharmonicOn s univ ∧ (∀ z, s z ≤ ((Q z : ℝ) : EReal)) ∧
+        ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → ((Real.log (‖z‖ ^ 2) - C : ℝ) : EReal) ≤ s z ∧
+          s z ≤ ((Real.log (‖z‖ ^ 2) + C : ℝ) : EReal)}
+      (fun z => ((obstacle Q z : ℝ) : EReal)) := by sorry
+
+/-- **Bridge to Theorem 1.1**: a potential satisfying the hypotheses of Theorem 1.1 satisfies
+`CS.BulkPotential` with `Qc` the true obstacle function `Q̌`. -/
+theorem bulkPotential_obstacle {Q : ℂ → ℝ} {U : Set ℂ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (hU : IsOpen U) (han : AnalyticOnNhd ℝ Q U) (hpos : ∀ z ∈ U, 0 < qLap Q z) :
+    BulkPotential Q (obstacle Q) U := by sorry
+
 /-! ### The orthonormal polynomials exist and are unique; 0 < Z_n < ∞; the main results without p -/
 
 section
@@ -216,6 +240,9 @@ theorem prop51_printed_false_ginibre :
       ¬ Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
           pairEnergy (corrKernel ginibreQ n (ginibrePoly n)) f) atTop
         (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun _ => 1) f)) := by sorry
+
+/-- **The obstacle function of the Ginibre potential** is `ginibreQc`. -/
+theorem obstacle_ginibreQ : obstacle ginibreQ = ginibreQc := by sorry
 
 /-! ### Section 4: the closed form of p. 17, Lemma 4.2 -/
 

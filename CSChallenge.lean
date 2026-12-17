@@ -373,6 +373,50 @@ def EdgeSzegoBound (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (K : �
             edgeDecay (‖deriv φ z₀‖ / (2 * √(qLap Q z₀))) (‖deriv φ w₀‖ / (2 * √(qLap Q w₀)))
               ξ η
 
+/-! ## The obstacle problem (p. 11, after (17))
+
+Subharmonic functions `u : ℂ → [-∞, ∞)` (`CS.IsSubharmonicOn`; equivalent to Tau Ceti's
+superharmonic notion by `CS.isSubharmonicOn_iff_isSuperharmonicOn`, `Obstacle/Subharmonic.lean`),
+the admissible class, the obstacle function `Q̌` (`CS.obstacle`) and the predroplet
+(`CS.predroplet`).  The paper: "`Q̌` denotes the obstacle function, that is, the maximal subharmonic
+function that satisfies both `Q̌ ≤ Q` and `Q̌(z) = log|z|² + O(1)` as `|z| → ∞`.  The predroplet is
+defined as the coincidence set `Q̌ = Q`."  (NOTEBOOK N-41, N-42.) -/
+
+/-- A function `u : ℂ → [-∞, ∞]` is **subharmonic** on `Ω` if it is upper semicontinuous on `Ω`,
+`< +∞` there, satisfies `u x ≤ ⨍_{B(x,r)} φ` for every closed disc `closedBall x r ⊆ Ω`
+(`r > 0`) and every continuous majorant `φ` of `u` on that disc (for `u` usc this is the area
+sub-mean-value inequality `u x ≤ ⨍_{B(x,r)} u`), and is not identically `-∞` on any connected
+component of `Ω`. -/
+def IsSubharmonicOn (u : ℂ → EReal) (Ω : Set ℂ) : Prop :=
+  UpperSemicontinuousOn u Ω ∧ (∀ x ∈ Ω, u x ≠ ⊤) ∧
+    (∀ ⦃x : ℂ⦄ ⦃r : ℝ⦄, 0 < r → closedBall x r ⊆ Ω → ∀ φ : C(ℂ, ℝ),
+      (∀ y ∈ closedBall x r, u y ≤ (φ y : EReal)) →
+        u x ≤ ((⨍ y in ball x r, φ y : ℝ) : EReal)) ∧
+    ∀ x ∈ Ω, ∃ y ∈ connectedComponentIn Ω x, u y ≠ ⊥
+
+/-- The admissible class of the obstacle problem (p. 11): `s` is subharmonic on `ℂ`, `s ≤ Q`, and
+`s(z) ≤ log|z|² + O(1)` as `|z| → ∞`. -/
+structure IsObstacleAdmissible (Q : ℂ → ℝ) (s : ℂ → EReal) : Prop where
+  isSubharmonicOn : IsSubharmonicOn s univ
+  le : ∀ z, s z ≤ ((Q z : ℝ) : EReal)
+  growth : ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → s z ≤ ((Real.log (‖z‖ ^ 2) + C : ℝ) : EReal)
+
+/-- The upper envelope `sup {s z : s admissible}` of the admissible class, in `EReal`.  It is `⊥`
+if every admissible `s` has `s z = ⊥` (in particular if the class is empty); it is never `⊤`
+(`CS.obstacleSup_ne_top`). -/
+def obstacleSup (Q : ℂ → ℝ) (z : ℂ) : EReal :=
+  ⨆ (s : ℂ → EReal) (_ : IsObstacleAdmissible Q s), s z
+
+/-- The obstacle function `Q̌` (p. 11): the upper envelope of the admissible class.  It is finite
+when `Q` is continuous with `Q(z) ≥ log|z|² - C` near `∞` (`CS.coe_obstacle`).  Wherever the
+envelope is `-∞` (for instance when the class is empty) the junk value is `0`. -/
+def obstacle (Q : ℂ → ℝ) (z : ℂ) : ℝ :=
+  (obstacleSup Q z).toReal
+
+/-- The predroplet (p. 11): the coincidence set `{Q̌ = Q}`. -/
+def predroplet (Q : ℂ → ℝ) : Set ℂ :=
+  {z | obstacle Q z = Q z}
+
 
 /-! ## Main results -/
 
@@ -485,6 +529,30 @@ theorem cor58 {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q Qc U)
           + ENNReal.ofReal C *
             (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1) := by sorry
 
+/-! ### The obstacle function Q̌ (p. 11): the greatest admissible subharmonic minorant; it fills Qc -/
+
+/-- **`Q̌` is the greatest admissible function** ("the maximal subharmonic function that
+satisfies `Q̌ ≤ Q` and `Q̌ = log|z|² + O(1)`", p. 11). -/
+theorem isGreatest_obstacle {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hQg : ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → Real.log (‖z‖ ^ 2) - C ≤ Q z) :
+    IsGreatest {s | IsObstacleAdmissible Q s} (fun z => ((obstacle Q z : ℝ) : EReal)) := by sorry
+
+/-- **The paper's literal definition** (p. 11): `Q̌` is also the greatest element of the class of
+subharmonic `s ≤ Q` with the two-sided bound `s(z) = log|z|² + O(1)`. -/
+theorem isGreatest_obstacle_twoSided {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hQg : ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → Real.log (‖z‖ ^ 2) - C ≤ Q z) :
+    IsGreatest {s : ℂ → EReal | IsSubharmonicOn s univ ∧ (∀ z, s z ≤ ((Q z : ℝ) : EReal)) ∧
+        ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → ((Real.log (‖z‖ ^ 2) - C : ℝ) : EReal) ≤ s z ∧
+          s z ≤ ((Real.log (‖z‖ ^ 2) + C : ℝ) : EReal)}
+      (fun z => ((obstacle Q z : ℝ) : EReal)) := by sorry
+
+/-- **Bridge to Theorem 1.1**: a potential satisfying the hypotheses of Theorem 1.1 satisfies
+`CS.BulkPotential` with `Qc` the true obstacle function `Q̌`. -/
+theorem bulkPotential_obstacle {Q : ℂ → ℝ} {U : Set ℂ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (hU : IsOpen U) (han : AnalyticOnNhd ℝ Q U) (hpos : ∀ z ∈ U, 0 < qLap Q z) :
+    BulkPotential Q (obstacle Q) U := by sorry
+
 /-! ### The orthonormal polynomials exist and are unique; 0 < Z_n < ∞; the main results without p -/
 
 section
@@ -594,6 +662,9 @@ theorem prop51_printed_false_ginibre :
       ¬ Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
           pairEnergy (corrKernel ginibreQ n (ginibrePoly n)) f) atTop
         (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun _ => 1) f)) := by sorry
+
+/-- **The obstacle function of the Ginibre potential** is `ginibreQc`. -/
+theorem obstacle_ginibreQ : obstacle ginibreQ = ginibreQc := by sorry
 
 /-! ### Section 4: the closed form of p. 17, Lemma 4.2 -/
 

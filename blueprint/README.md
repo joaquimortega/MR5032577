@@ -30,6 +30,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Paper | Status | Lean (namespace `CS`) |
 |---|---|---|
 | Correlation kernel (5), reproducing property (p. 10) | defined from an orthonormal polynomial system; reproducing property proved | `corrKernel`, `isReproducingFamily_corrKernel` |
+| Obstacle function `Q̌` and predroplet (p. 11) | **proved**: `Q̌` (supremum over all usc subharmonic `s ≤ Q` with `s ≤ log|z|² + O(1)`) is the greatest such function, also for the two-sided `O(1)`; `Q̌ ≤ Q`, `Q̌ ≤ log|z|² + C`, so it fills the `Qc` slot of `BulkPotential`; Ginibre: `Q̌ = ginibreQc`, predroplet `= D̄(0,1)` (N-41, N-42) | `isGreatest_obstacle`, `isGreatest_obstacle_twoSided`, `bulkPotential_obstacle`, `obstacle_ginibreQ` |
 | Orthonormal polynomials `p_j` (p. 3) | existence and uniqueness **proved** (continuity + growth (2)); canonical system `orthoPolys`; `0 < Z_n < ∞`; the main theorems restated without the parameter `p` | `isOrthonormalPolys_orthoPolys`, `eq_of_isOrthonormalPolys`, `*_canonical` |
 | Eigenvalue law (3), linear statistics (7), number variance | defined (`eigenvalueLaw`, `linearStatistic`, `numberVariance` = variance under (3)) | — |
 | Variance formulas (8), (9) | proved (Vandermonde, Andreief identity) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
@@ -581,6 +582,39 @@ theorem cor58_canonical {Q Qc : ℂ → ℝ} {U : Set ℂ} (hQ : BulkPotential Q
             weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)
           + ENNReal.ofReal C *
             (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1)
+
+/-! M15 `Obstacle.lean` (and `Obstacle/*.lean`) -/
+theorem obstacle_le {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hQg : ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → Real.log (‖z‖ ^ 2) - C ≤ Q z) (z : ℂ) :
+    obstacle Q z ≤ Q z
+
+theorem obstacle_growth {Q : ℂ → ℝ} (hQ : Continuous Q) :
+    ∃ C : ℝ, ∀ z : ℂ, 1 ≤ ‖z‖ → obstacle Q z ≤ Real.log (‖z‖ ^ 2) + C
+
+-- ★
+theorem isGreatest_obstacle {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hQg : ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → Real.log (‖z‖ ^ 2) - C ≤ Q z) :
+    IsGreatest {s | IsObstacleAdmissible Q s} (fun z => ((obstacle Q z : ℝ) : EReal))
+
+-- ★
+theorem isGreatest_obstacle_twoSided {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hQg : ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → Real.log (‖z‖ ^ 2) - C ≤ Q z) :
+    IsGreatest {s : ℂ → EReal | IsSubharmonicOn s univ ∧ (∀ z, s z ≤ ((Q z : ℝ) : EReal)) ∧
+        ∃ C R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → ((Real.log (‖z‖ ^ 2) - C : ℝ) : EReal) ≤ s z ∧
+          s z ≤ ((Real.log (‖z‖ ^ 2) + C : ℝ) : EReal)}
+      (fun z => ((obstacle Q z : ℝ) : EReal))
+
+-- ★
+theorem bulkPotential_obstacle {Q : ℂ → ℝ} {U : Set ℂ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (hU : IsOpen U) (han : AnalyticOnNhd ℝ Q U) (hpos : ∀ z ∈ U, 0 < qLap Q z) :
+    BulkPotential Q (obstacle Q) U where
+  contDiff
+
+-- ★
+theorem obstacle_ginibreQ : obstacle ginibreQ = ginibreQc
+
+theorem predroplet_ginibreQ : predroplet ginibreQ = closedBall 0 1
 
 ```
 

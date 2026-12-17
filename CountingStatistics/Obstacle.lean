@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.Obstacle.Defs
+import CountingStatistics.Defs
 import CountingStatistics.Obstacle.Subharmonic
 import CountingStatistics.Obstacle.Basic
 import CountingStatistics.Obstacle.Ginibre
@@ -21,9 +21,8 @@ function `CS.obstacle Q` (the upper envelope of the subharmonic functions `s ≤
 `s ≤ log|z|² + O(1)`), proves that it is the greatest such function, and that it can be used as
 `Qc` (`CS.bulkPotential_obstacle`).
 
-* `CountingStatistics/Obstacle/Defs.lean` (imports `CountingStatistics.Defs` only, so that it can
-  be moved into `Defs.lean`): `CS.IsSubharmonicOn` (`[-∞, ∞)`-valued, upper semicontinuous,
-  sub-mean-value inequality on discs), `CS.IsObstacleAdmissible`, `CS.obstacleSup`,
+* `CountingStatistics/Defs.lean` (last section, Mathlib only): `CS.IsSubharmonicOn`
+  (`[-∞, ∞)`-valued, upper semicontinuous, sub-mean-value inequality on discs), `CS.IsObstacleAdmissible`, `CS.obstacleSup`,
   `CS.obstacle`, `CS.predroplet`.
 * `CountingStatistics/Obstacle/Subharmonic.lean`: the bridge to Tau Ceti's
   `TauCeti.IsSuperharmonicOn` (`CS.isSubharmonicOn_iff_isSuperharmonicOn`), criteria, the

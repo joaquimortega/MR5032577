@@ -5,7 +5,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 R = root / "CountingStatistics"
 order = [('M01','Kernel'),('M01b','Determinantal'),('M02','BV'),('M02b','Perimeter'),('M03','Gaussian'),
          ('M05','Smooth'),('M04a','Polarization'),('M04','Reduction'),('M06','Bulk'),('M07','Ginibre'),
-         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed'),('M12e','EdgeTheorem'),('M13','GinibreEdge'),('M14','OrthoPolys')]
+         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed'),('M12e','EdgeTheorem'),('M13','GinibreEdge'),('M14','OrthoPolys'),('M15','Obstacle')]
 PINNED = {
  'M01': ['isReproducingFamily_corrKernel','pairEnergy_indicator_eq','kernelVariance_le_lintegral_diag'],
  'M01b': ['variance_linearStatistic','numberVariance_eq_kernelVariance'],
@@ -31,6 +31,8 @@ PINNED = {
  'M14': ['isOrthonormalPolys_orthoPolys','eq_of_isOrthonormalPolys','corrKernel_eq_of_isOrthonormalPolys',
          'lintegral_jointDensity_pos_lt_top','isProbabilityMeasure_eigenvalueLaw_of_growth','prop51_canonical',
          'theorem11_canonical','theorem11_hausdorff_canonical','cor58_canonical'],
+ 'M15': ['obstacle_le','obstacle_growth','isGreatest_obstacle','isGreatest_obstacle_twoSided',
+         'bulkPotential_obstacle','obstacle_ginibreQ','predroplet_ginibreQ'],
 }
 MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVariance_eq_kernelVariance',
  'weightedVariation_indicator_eq_lintegral','prop51','prop51_printed_false','theorem11',
@@ -43,7 +45,8 @@ MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVaria
  'theorem12_ginibre_uniform','isOrthonormalPolys_orthoPolys','eq_of_isOrthonormalPolys',
  'isProbabilityMeasure_eigenvalueLaw_of_growth','prop51_canonical','theorem11_canonical',
  'theorem11_hausdorff_canonical','cor58_canonical','theorem12_corrected','theorem12_corrected_uniform',
- 'theorem12_corrected_tendstoUniformlyOn','theorem12_corrected_szego'}
+ 'theorem12_corrected_tendstoUniformlyOn','theorem12_corrected_szego','isGreatest_obstacle',
+ 'isGreatest_obstacle_twoSided','bulkPotential_obstacle','obstacle_ginibreQ'}
 files = {p: p.read_text() for p in sorted(R.rglob("*.lean"))}
 out = ["```lean"]
 missing = []

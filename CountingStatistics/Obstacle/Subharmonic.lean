@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.Obstacle.Defs
+import CountingStatistics.Defs
 import TauCeti.Analysis.InnerProductSpace.Harmonic.Superharmonic
 import TauCeti.Analysis.InnerProductSpace.Harmonic.MeanValue.Basic
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
@@ -20,7 +20,7 @@ logarithmic growth.  This file provides the notion of subharmonic function and t
 build `Q̌` (`CountingStatistics/Obstacle/Basic.lean`).
 
 A function `u : ℂ → EReal` is subharmonic on `Ω` (`CS.IsSubharmonicOn`, defined in
-`CountingStatistics/Obstacle/Defs.lean` with Mathlib only) if `u` is upper semicontinuous on `Ω`,
+`CountingStatistics/Defs.lean` with Mathlib only) if `u` is upper semicontinuous on `Ω`,
 never `+∞` there, satisfies the area sub-mean-value inequality `u x ≤ ⨍_{B(x,r)} u` on every
 closed disc `closedBall x r ⊆ Ω` (the mean being defined by continuous majorants, so no
 integrability is assumed), and is not identically `-∞` on any connected component of `Ω`.  This is
