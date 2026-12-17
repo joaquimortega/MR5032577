@@ -1,0 +1,76 @@
+Resolving dependencies
+Building CSChallenge
+⚠ [18399/18401] Replayed CSChallenge
+warning: CSChallenge.lean:540:8: declaration uses `sorry`
+warning: CSChallenge.lean:554:8: declaration uses `sorry`
+warning: CSChallenge.lean:568:8: declaration uses `sorry`
+warning: CSChallenge.lean:581:8: declaration uses `sorry`
+warning: CSChallenge.lean:597:8: declaration uses `sorry`
+warning: CSChallenge.lean:602:8: declaration uses `sorry`
+warning: CSChallenge.lean:615:8: declaration uses `sorry`
+warning: CSChallenge.lean:626:8: declaration uses `sorry`
+warning: CSChallenge.lean:633:8: declaration uses `sorry`
+warning: CSChallenge.lean:641:8: declaration uses `sorry`
+warning: CSChallenge.lean:652:8: declaration uses `sorry`
+warning: CSChallenge.lean:661:8: declaration uses `sorry`
+warning: CSChallenge.lean:673:8: declaration uses `sorry`
+warning: CSChallenge.lean:684:8: declaration uses `sorry`
+warning: CSChallenge.lean:695:8: declaration uses `sorry`
+warning: CSChallenge.lean:704:8: declaration uses `sorry`
+warning: CSChallenge.lean:716:8: declaration uses `sorry`
+warning: CSChallenge.lean:728:8: declaration uses `sorry`
+warning: CSChallenge.lean:739:8: declaration uses `sorry`
+warning: CSChallenge.lean:754:8: declaration uses `sorry`
+warning: CSChallenge.lean:760:8: declaration uses `sorry`
+warning: CSChallenge.lean:769:8: declaration uses `sorry`
+warning: CSChallenge.lean:777:8: declaration uses `sorry`
+warning: CSChallenge.lean:785:8: declaration uses `sorry`
+warning: CSChallenge.lean:794:8: declaration uses `sorry`
+warning: CSChallenge.lean:799:8: declaration uses `sorry`
+warning: CSChallenge.lean:808:8: declaration uses `sorry`
+warning: CSChallenge.lean:820:8: declaration uses `sorry`
+warning: CSChallenge.lean:830:8: declaration uses `sorry`
+warning: CSChallenge.lean:839:8: declaration uses `sorry`
+warning: CSChallenge.lean:849:8: declaration uses `sorry`
+warning: CSChallenge.lean:858:8: declaration uses `sorry`
+warning: CSChallenge.lean:867:8: declaration uses `sorry`
+warning: CSChallenge.lean:880:8: declaration uses `sorry`
+warning: CSChallenge.lean:884:8: declaration uses `sorry`
+warning: CSChallenge.lean:888:8: declaration uses `sorry`
+warning: CSChallenge.lean:892:8: declaration uses `sorry`
+warning: CSChallenge.lean:898:8: declaration uses `sorry`
+warning: CSChallenge.lean:905:8: declaration uses `sorry`
+warning: CSChallenge.lean:912:8: declaration uses `sorry`
+warning: CSChallenge.lean:920:8: declaration uses `sorry`
+warning: CSChallenge.lean:928:8: declaration uses `sorry`
+warning: CSChallenge.lean:939:8: declaration uses `sorry`
+warning: CSChallenge.lean:950:8: declaration uses `sorry`
+warning: CSChallenge.lean:962:8: declaration uses `sorry`
+warning: CSChallenge.lean:977:8: declaration uses `sorry`
+warning: CSChallenge.lean:991:8: declaration uses `sorry`
+warning: CSChallenge.lean:1002:8: declaration uses `sorry`
+warning: CSChallenge.lean:1008:8: declaration uses `sorry`
+warning: CSChallenge.lean:1017:8: declaration uses `sorry`
+warning: CSChallenge.lean:1023:8: declaration uses `sorry`
+warning: CSChallenge.lean:1030:8: declaration uses `sorry`
+warning: CSChallenge.lean:1033:8: declaration uses `sorry`
+warning: CSChallenge.lean:1036:8: declaration uses `sorry`
+warning: CSChallenge.lean:1040:8: declaration uses `sorry`
+warning: CSChallenge.lean:1049:8: declaration uses `sorry`
+warning: CSChallenge.lean:1063:8: declaration uses `sorry`
+warning: CSChallenge.lean:1077:8: declaration uses `sorry`
+warning: CSChallenge.lean:1086:8: declaration uses `sorry`
+warning: CSChallenge.lean:1095:8: declaration uses `sorry`
+warning: CSChallenge.lean:1113:8: declaration uses `sorry`
+warning: CSChallenge.lean:1133:8: declaration uses `sorry`
+warning: CSChallenge.lean:1153:8: declaration uses `sorry`
+warning: CSChallenge.lean:1173:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, CS.prop51_droplet, CS.theorem11_droplet, CS.theorem11_hausdorff_droplet, CS.cor58_droplet, CS.ginibre_kernelEstimates_droplet, CS.theorem11_droplet_ginibre, CS.normalMatrixVolume_eq_restrict_separable, CS.lintegral_charpoly_roots_matrixModel, CS.isProbabilityMeasure_matrixModel, CS.numberVariance_eq_evariance_eigenvalueCount, CS.isReproducingFamily_corrKernel, CS.variance_linearStatistic, CS.numberVariance_eq_kernelVariance, CS.weightedVariation_indicator_eq_lintegral, CS.prop51, CS.prop51_printed_false, CS.theorem11, CS.theorem11_hausdorff, CS.cor58, CS.isGreatest_obstacle, CS.isGreatest_obstacle_twoSided, CS.bulkPotential_obstacle, CS.eq_equilibriumMeasure_of_isMinOn, CS.eq_equilibriumMeasure_of_isMinOn_compactSupport, CS.isCompact_droplet, CS.droplet_ginibreQ, CS.isOrthonormalPolys_orthoPolys, CS.eq_of_isOrthonormalPolys, CS.isProbabilityMeasure_eigenvalueLaw_of_growth, CS.prop51_canonical, CS.theorem11_canonical, CS.theorem11_hausdorff_canonical, CS.cor58_canonical, CS.qLap_ginibreQ, CS.ginibre_isOrthonormalPolys, CS.ginibre_bulkPotential, CS.ginibre_kernelEstimates, CS.theorem11_ginibre, CS.prop51_printed_false_ginibre, CS.obstacle_ginibreQ, CS.integral_exp_quadratic_eq_erfc, CS.integral_exp_quadratic_eq_erfc_printed_false, CS.lemma42, CS.lemma42_printed_endpoint_false, CS.lemma42_printed_false, CS.lemma13_printed_false, CS.lemma14_printed_false, CS.lemma14_integral, CS.lemma14_integral_not_isBigO, CS.integral_exp_mul_norm_erfc_sq, CS.lemma62, CS.edgeProfile_zero, CS.tendsto_edgeProfile_atBot, CS.tendsto_edgeProfile_atTop, CS.edge_constant, CS.lemma63_integral, CS.theorem12_printed_false, CS.theorem12_ginibre, CS.theorem12_ginibre_uniform, CS.theorem12_ginibre_uniform_arcLength, CS.theorem12_corrected, CS.theorem12_corrected_uniform, CS.theorem12_corrected_tendstoUniformlyOn, CS.theorem12_corrected_szego, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from CSChallenge
+Building CSSolution
+Build completed successfully (21304 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, CS.prop51_droplet, CS.theorem11_droplet, CS.theorem11_hausdorff_droplet, CS.cor58_droplet, CS.ginibre_kernelEstimates_droplet, CS.theorem11_droplet_ginibre, CS.normalMatrixVolume_eq_restrict_separable, CS.lintegral_charpoly_roots_matrixModel, CS.isProbabilityMeasure_matrixModel, CS.numberVariance_eq_evariance_eigenvalueCount, CS.isReproducingFamily_corrKernel, CS.variance_linearStatistic, CS.numberVariance_eq_kernelVariance, CS.weightedVariation_indicator_eq_lintegral, CS.prop51, CS.prop51_printed_false, CS.theorem11, CS.theorem11_hausdorff, CS.cor58, CS.isGreatest_obstacle, CS.isGreatest_obstacle_twoSided, CS.bulkPotential_obstacle, CS.eq_equilibriumMeasure_of_isMinOn, CS.eq_equilibriumMeasure_of_isMinOn_compactSupport, CS.isCompact_droplet, CS.droplet_ginibreQ, CS.isOrthonormalPolys_orthoPolys, CS.eq_of_isOrthonormalPolys, CS.isProbabilityMeasure_eigenvalueLaw_of_growth, CS.prop51_canonical, CS.theorem11_canonical, CS.theorem11_hausdorff_canonical, CS.cor58_canonical, CS.qLap_ginibreQ, CS.ginibre_isOrthonormalPolys, CS.ginibre_bulkPotential, CS.ginibre_kernelEstimates, CS.theorem11_ginibre, CS.prop51_printed_false_ginibre, CS.obstacle_ginibreQ, CS.integral_exp_quadratic_eq_erfc, CS.integral_exp_quadratic_eq_erfc_printed_false, CS.lemma42, CS.lemma42_printed_endpoint_false, CS.lemma42_printed_false, CS.lemma13_printed_false, CS.lemma14_printed_false, CS.lemma14_integral, CS.lemma14_integral_not_isBigO, CS.integral_exp_mul_norm_erfc_sq, CS.lemma62, CS.edgeProfile_zero, CS.tendsto_edgeProfile_atBot, CS.tendsto_edgeProfile_atTop, CS.edge_constant, CS.lemma63_integral, CS.theorem12_printed_false, CS.theorem12_ginibre, CS.theorem12_ginibre_uniform, CS.theorem12_ginibre_uniform_arcLength, CS.theorem12_corrected, CS.theorem12_corrected_uniform, CS.theorem12_corrected_tendstoUniformlyOn, CS.theorem12_corrected_szego, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from CSSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+exit 0
