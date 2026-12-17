@@ -10,6 +10,7 @@ import CountingStatistics.Printed
 import CountingStatistics.GinibreEdge
 import CountingStatistics.Canonical
 import CountingStatistics.Final
+import CountingStatistics.MatrixModel
 
 /-!
 # Main results

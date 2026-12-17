@@ -23,3 +23,4 @@ import CountingStatistics.Canonical
 import CountingStatistics.Obstacle
 import CountingStatistics.Equilibrium
 import CountingStatistics.Final
+import CountingStatistics.MatrixModel

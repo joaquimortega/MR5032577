@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.MatrixModel.Defs
+import CountingStatistics.Defs
 import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Basic
 import TauCeti.Topology.Algebra.UnitaryGroup
 import TauCeti.Analysis.Matrix.Frobenius
@@ -14,7 +14,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 J. Marzo, L. Molag, J. Ortega-Cerdà, *Universality for fluctuations of counting statistics of
 random normal matrices*, J. London Math. Soc. (2) **113** (2026), e70462, p. 2, display (1).
 
-The definitions of the matrix model are in `CountingStatistics/MatrixModel/Defs.lean`.  Here:
+The definitions of the matrix model are in `CountingStatistics/Defs.lean`.  Here:
 the maps between matrices and points of `ℂ^{n×n}`, and unitary conjugation `CS.conjMap`.
 Blueprint: `blueprint/M17_MatrixModel.md` §3, §6 (helpers 1, 2, 16).
 -/

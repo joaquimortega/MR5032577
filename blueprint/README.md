@@ -34,6 +34,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q` (pp. 3, 11) | **proved**: existence, uniqueness (also over the paper's compactly supported class), compact droplet; Ginibre: `σ = 𝟙_D dA`, `S_Q = D̄(0,1)`, `I_Q(σ) = 3/4`, `Q̌ + 2U_Q = 1` (N-43) | `eq_equilibriumMeasure_of_isMinOn`, `isCompact_droplet`, `droplet_ginibreQ` |
 | Obstacle function `Q̌` and predroplet (p. 11) | **proved**: `Q̌` (supremum over all usc subharmonic `s ≤ Q` with `s ≤ log|z|² + O(1)`) is the greatest such function, also for the two-sided `O(1)`; `Q̌ ≤ Q`, `Q̌ ≤ log|z|² + C`, so it fills the `Qc` slot of `BulkPotential`; Ginibre: `Q̌ = ginibreQc`, predroplet `= D̄(0,1)` (N-41, N-42) | `isGreatest_obstacle`, `isGreatest_obstacle_twoSided`, `bulkPotential_obstacle`, `obstacle_ginibreQ` |
 | Orthonormal polynomials `p_j` (p. 3) | existence and uniqueness **proved** (continuity + growth (2)); canonical system `orthoPolys`; `0 < Z_n < ∞`; the main theorems restated without the parameter `p` | `isOrthonormalPolys_orthoPolys`, `eq_of_isOrthonormalPolys`, `*_canonical` |
+| Random normal matrix model (1) ⇒ eigenvalue law (3) (pp. 2–3) | **proved**: `dM = ℋ^{n²+n}` on the normal matrices (N-45); the eigenvalues of `𝒫_n` have the law (3); `0 < 𝒵_n < ∞`; `numberVariance` is the variance of the eigenvalue count of the matrix model | `lintegral_charpoly_roots_matrixModel`, `numberVariance_eq_evariance_eigenvalueCount` |
 | Eigenvalue law (3), linear statistics (7), number variance | defined (`eigenvalueLaw`, `linearStatistic`, `numberVariance` = variance under (3)) | — |
 | Variance formulas (8), (9) | proved (Vandermonde, Andreief identity) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
 | First-order approximation (14)–(15) [Berman, AHM Thm 2.3], off-diagonal decay (17) [AHM Thm 2.12] | **hypotheses** (`KernelEstimates`), the results the paper quotes | — |
@@ -126,6 +127,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M15 | `Obstacle.lean` (+ `Obstacle/*.lean`) | subharmonic functions, the obstacle function `Q̌`, predroplet; Ginibre `Q̌ = ginibreQc` | M07, Tau Ceti | G13 |
 | M16 | `Equilibrium.lean` (+ `Equilibrium/*.lean`) | weighted energy, equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q`; Ginibre | M07, Tau Ceti | G14 |
 | Final | `Final.lean` | the main theorems with `orthoPolys`, `obstacle`, `interior (droplet Q)`; Ginibre instance | M14, M15, M16 | coordinator |
+| M17 | `MatrixModel.lean` (+ `MatrixModel/*.lean`) | the matrix model (1) ⇒ the law (3): chart, Jacobian, area formula, Haar averaging | M01b, Tau Ceti | G15 |
 | M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01, M01b, M07, M08, M11, Tau Ceti | G11 |
 
 ## 4. Pinned statements
@@ -669,6 +671,44 @@ theorem equilibriumMeasure_ginibreQ :
 
 -- ★
 theorem droplet_ginibreQ : droplet ginibreQ = closedBall 0 1
+
+/-! M17 `MatrixModel.lean` (and `MatrixModel/*.lean`) -/
+-- ★
+theorem normalMatrixVolume_eq_restrict_separable (n : ℕ) :
+    normalMatrixVolume n = (μHE[n ^ 2 + n] : Measure (MatrixSpace n)).restrict
+      {M | M ∈ normalMatrices n ∧ (toMatrix M).charpoly.Separable}
+
+theorem exists_lintegral_normalMatrixVolume_eq (n : ℕ) :
+    ∃ c : ℝ≥0∞, c ∈ Ioo 0 ⊤ ∧ ∀ G : Multiset ℂ → ℝ≥0∞,
+      Measurable (fun z : Fin n → ℂ => G (Multiset.map z Finset.univ.val)) →
+        ∫⁻ M, G (toMatrix M).charpoly.roots ∂normalMatrixVolume n =
+          c * ∫⁻ z, G (Multiset.map z Finset.univ.val) *
+            ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, ‖z j - z i‖ₑ ^ 2 ∂(Measure.pi fun _ => dA)
+
+-- ★
+theorem lintegral_charpoly_roots_matrixModel {Q : ℂ → ℝ} (hQ : Measurable Q) (n : ℕ)
+    (G : Multiset ℂ → ℝ≥0∞)
+    (hG : Measurable fun z : Fin n → ℂ => G (Multiset.map z Finset.univ.val)) :
+    ∫⁻ M, G (toMatrix M).charpoly.roots ∂matrixModel Q n =
+      ∫⁻ z, G (Multiset.map z Finset.univ.val) ∂eigenvalueLaw Q n
+
+theorem matrixModelZ_pos {Q : ℂ → ℝ} (hQ : Measurable Q) (n : ℕ) : 0 < matrixModelZ Q n
+
+theorem matrixModelZ_lt_top {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (n : ℕ) : matrixModelZ Q n < ⊤
+
+-- ★
+theorem isProbabilityMeasure_matrixModel {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (n : ℕ) : IsProbabilityMeasure (matrixModel Q n)
+
+-- ★
+theorem numberVariance_eq_evariance_eigenvalueCount {Q : ℂ → ℝ} (hQ : Measurable Q) (n : ℕ)
+    {A : Set ℂ} (hA : MeasurableSet A) :
+    numberVariance Q n A =
+      ProbabilityTheory.evariance (fun M => (eigenvalueCount A (toMatrix M) : ℝ))
+        (matrixModel Q n)
 
 /-! Final `Final.lean` (and `Final/*.lean`) -/
 -- ★

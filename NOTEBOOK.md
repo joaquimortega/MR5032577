@@ -696,7 +696,11 @@ metric in `ℂ^{n²}`": for `n ≥ 2` the set of normal matrices is not an embed
 embedded submanifold of real dimension `n² + n` whose complement in the normal matrices is null for
 the `(n² + n)`-dimensional Hausdorff measure, so `dM` is that Hausdorff measure restricted to the
 normal matrices; "volume form" should read "volume measure". (M17 author; rv12.)
-**Formalization.** `normalMatrixVolume`, `normalMatrixVolume_eq_restrict_separable` (M17).
+**Formalization.** `normalMatrixVolume`, `normalMatrixVolume_eq_restrict_separable` (M17). The law
+(3), which the paper quotes from [20], is derived from (1): the eigenvalue multiset of the matrix
+model has the law (3) (`lintegral_charpoly_roots_matrixModel`), `0 < 𝒵_n < ∞` for continuous `Q`
+with (2) (`matrixModelZ_pos`, `matrixModelZ_lt_top`), and `numberVariance` is the variance of the
+number of eigenvalues of `M` in `A` (`numberVariance_eq_evariance_eigenvalueCount`).
 
 ## Implementation log
 

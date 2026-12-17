@@ -459,4 +459,65 @@ violated) so is the droplet; under `CS.BulkPotential` it is the genuine droplet.
 def droplet (Q : ℂ → ℝ) : Set ℂ :=
   (equilibriumMeasure Q : Measure ℂ).support
 
+/-! ## The random normal matrix model (1) (p. 2)
+
+The normal matrices in the Frobenius Euclidean model `ℂ^{n×n} ≅ ℝ^{2n²}`, the measure
+`dM = ℋ^{n²+n}` restricted to them (NOTEBOOK N-45), `Tr Q(M)` as the sum of `Q` over the
+eigenvalues, the matrix model `𝒫_n` and the eigenvalue count; `MatrixModel.lean` proves that the
+eigenvalues of `𝒫_n` have the law (3) and that `CS.numberVariance` is the variance of the
+eigenvalue count under `𝒫_n`. -/
+
+open scoped Matrix
+
+noncomputable section
+
+/-! ## The matrix model -/
+
+
+/-- The space `ℂ^{n×n}` of complex `n × n` matrices, as the Euclidean space `ℂ^{n²}`: its norm
+is the Frobenius norm `(∑ |M_ij|²)^{1/2}` and its real inner product `Re ∑ X_ij conj(Y_ij)` is
+the standard metric of `ℂ^{n²}` (paper, p. 2). -/
+abbrev MatrixSpace (n : ℕ) : Type := EuclideanSpace ℂ (Fin n × Fin n)
+
+/-- The matrix `[M_ij]` of a point `M` of `ℂ^{n×n}`. -/
+def toMatrix {n : ℕ} (M : MatrixSpace n) : Matrix (Fin n) (Fin n) ℂ :=
+  Matrix.of fun i j => M (i, j)
+
+/-- The normal matrices `M Mᴴ = Mᴴ M` (paper, p. 2). -/
+def normalMatrices (n : ℕ) : Set (MatrixSpace n) :=
+  {M | toMatrix M * (toMatrix M)ᴴ = (toMatrix M)ᴴ * toMatrix M}
+
+/-- `Tr Q(M)`: the sum of `Q` over the eigenvalues of `M` (the roots of its characteristic
+polynomial, counted with multiplicity), paper p. 2. For a normal matrix
+`M = U diag(λ) Uᴴ` this is `∑_i Q(λ_i)`. -/
+def traceQ (Q : ℂ → ℝ) {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
+  (M.charpoly.roots.map Q).sum
+
+/-- The volume `dM` of (1) on the normal matrices: the `(n² + n)`-dimensional Euclidean
+Hausdorff measure of `ℂ^{n²}`, restricted to the normal matrices.  On the normal matrices with
+distinct eigenvalues, an embedded submanifold of real dimension `n² + n`, this is the Riemannian
+volume of the metric induced by `ℂ^{n²}`; the normal matrices with a repeated eigenvalue are
+null (`blueprint/M17_MatrixModel.md` §1.3, §4.6, §4.7; `setLIntegral_patch_eq_area` shows that in
+coordinates `dM = normDet(DΦ) dλ da`, with `normDet = √det g` the Riemannian density). -/
+def normalMatrixVolume (n : ℕ) : Measure (MatrixSpace n) :=
+  (μHE[n ^ 2 + n] : Measure (MatrixSpace n)).restrict (normalMatrices n)
+
+/-- The normalising constant `𝒵_n = ∫ e^{-n Tr Q(M)} dM` of (1). -/
+def matrixModelZ (Q : ℂ → ℝ) (n : ℕ) : ℝ≥0∞ :=
+  ∫⁻ M, ENNReal.ofReal (Real.exp (-(n * traceQ Q (toMatrix M)))) ∂normalMatrixVolume n
+
+/-- The random normal matrix model (1): `d𝒫_n(M) = 𝒵_n⁻¹ e^{-n Tr Q(M)} dM` on the normal
+matrices.  (If `𝒵_n = ∞` this is the zero measure; for continuous `Q` satisfying (2),
+`0 < 𝒵_n < ∞`, `CS.isProbabilityMeasure_matrixModel`.) -/
+def matrixModel (Q : ℂ → ℝ) (n : ℕ) : Measure (MatrixSpace n) :=
+  (matrixModelZ Q n)⁻¹ • (normalMatrixVolume n).withDensity fun M =>
+    ENNReal.ofReal (Real.exp (-(n * traceQ Q (toMatrix M))))
+
+open Classical in
+/-- The number `N_A(M)` of eigenvalues of `M` in `A`, counted with multiplicity. -/
+def eigenvalueCount (A : Set ℂ) {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) : ℕ :=
+  (M.charpoly.roots.filter (· ∈ A)).card
+
+end
+
 end CS

@@ -78,6 +78,45 @@ theorem theorem11_droplet_ginibre {L : Set ℂ} (hL : IsCompact L)
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         weightedVariation (fun z => √(qLap ginibreQ z)) (A.indicator fun _ => 1))) := by sorry
 
+/-! ### The random normal matrix model (1): its eigenvalues have the law (3); the number variance -/
+
+/-- **The singular normal matrices are null.**  The normal matrices with a repeated eigenvalue
+(non-separable characteristic polynomial) are `μHE[n² + n]`-null, so `dM` is the
+`(n² + n)`-dimensional Hausdorff measure of the manifold of normal matrices with distinct
+eigenvalues, i.e. its Riemannian volume for the metric induced by `ℂ^{n²}`
+(`blueprint/M17_MatrixModel.md` §1.3, step (iv)). -/
+theorem normalMatrixVolume_eq_restrict_separable (n : ℕ) :
+    normalMatrixVolume n = (μHE[n ^ 2 + n] : Measure (MatrixSpace n)).restrict
+      {M | M ∈ normalMatrices n ∧ (toMatrix M).charpoly.Separable} := by sorry
+
+/-- **The eigenvalues of the random normal matrix model (1) are distributed as (3)** (paper,
+p. 2).  For every function `G` of the multiset of eigenvalues that is measurable on `ℂⁿ / S_n`,
+the expectation of `G(spec M)` under `𝒫_n` equals that of `G({z_1, …, z_n})` under
+`eigenvalueLaw Q n`.  Equivalently, for every measurable `F : ℂⁿ → [0, ∞]` invariant under
+permutations of the coordinates, `𝔼_{𝒫_n} F(λ(M)) = ∫ F d(eigenvalueLaw Q n)` for any
+enumeration `λ(M)` of the eigenvalues (take `G({z_i}) = F(z)`).  No growth condition is needed:
+if `𝒵_n = ∞` both measures are zero. -/
+theorem lintegral_charpoly_roots_matrixModel {Q : ℂ → ℝ} (hQ : Measurable Q) (n : ℕ)
+    (G : Multiset ℂ → ℝ≥0∞)
+    (hG : Measurable fun z : Fin n → ℂ => G (Multiset.map z Finset.univ.val)) :
+    ∫⁻ M, G (toMatrix M).charpoly.roots ∂matrixModel Q n =
+      ∫⁻ z, G (Multiset.map z Finset.univ.val) ∂eigenvalueLaw Q n := by sorry
+
+/-- Under the growth condition (2), (1) is a probability measure. -/
+theorem isProbabilityMeasure_matrixModel {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (n : ℕ) : IsProbabilityMeasure (matrixModel Q n) := by sorry
+
+/-- **The number variance is the variance of the eigenvalue count of the matrix model.**
+`numberVariance Q n A`, defined from the eigenvalue law (3), is the variance of the number
+`N_A^{(n)}` of eigenvalues in `A` of a random normal matrix with law (1) (paper, p. 4: "the
+variance of `N_A^{(n)}` is called the number variance"). -/
+theorem numberVariance_eq_evariance_eigenvalueCount {Q : ℂ → ℝ} (hQ : Measurable Q) (n : ℕ)
+    {A : Set ℂ} (hA : MeasurableSet A) :
+    numberVariance Q n A =
+      ProbabilityTheory.evariance (fun M => (eigenvalueCount A (toMatrix M) : ℝ))
+        (matrixModel Q n) := by sorry
+
 /-! ### The eigenvalues: kernel and the variance formulas (8), (9) -/
 
 /-- The correlation kernel (5) of a continuous potential and a family of orthonormal polynomial
