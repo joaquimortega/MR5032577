@@ -32,13 +32,6 @@ open scoped ENNReal NNReal Real ComplexConjugate ComplexOrder
 
 namespace CS
 
-/-- `dA = π⁻¹ • volume` is σ-finite (needed for `Measure.pi` and Fubini). -/
-instance sigmaFinite_dA : SigmaFinite dA := by
-  refine Measure.sigmaFinite_of_le volume (Measure.le_iff'.2 fun s => ?_)
-  rw [dA, smul_apply, smul_eq_mul]
-  refine mul_le_of_le_one_left zero_le (ENNReal.inv_le_one.2 ?_)
-  exact ENNReal.one_le_ofReal.2 (by linarith [Real.pi_gt_three])
-
 /-! ## The Gram matrix of a test function -/
 
 /-- The Gram matrix `G_h = [∫ p_j conj(p_k) e^{-nQ} h dA]_{j,k<n}` of a test function
@@ -144,10 +137,11 @@ theorem integrable_jointDensity_mul_prod (hp : IsOrthonormalPolys Q n p) {h : �
   have hFG : ∀ j k : Fin n, Integrable (fun x => (p j).eval x * ((weight Q n x : ℂ) * h x) *
       conj ((p k).eval x)) dA := fun j k =>
     (integrable_gram_integrand hp hh hB j k).congr (ae_of_all _ fun x => by ring)
-  refine ((integrable_det_mul_det (μ := dA) (fun j x => (p j).eval x * ((weight Q n x : ℂ) * h x))
-    (fun k x => conj ((p k).eval x)) hFG).const_mul
+  refine ((integrable_det_mul_det hFG).const_mul
       (((‖∏ j : Fin n, (p j).leadingCoeff‖ ^ 2)⁻¹ : ℝ) : ℂ)).congr (ae_of_all _ fun z => ?_)
-  exact (ofReal_jointDensity_mul_prod hp h z).symm
+  dsimp only
+  rw [ofReal_jointDensity_mul_prod hp h z, ← det_transpose, ← det_transpose (of fun i j => _)]
+  rfl
 
 /-- **Andreief's identity for (3)**:
 `∫ jointDensity(z) ∏_i h(z_i) dA^{⊗n}(z) = n! |∏_j lc(p_j)|⁻² det G_h`. -/
@@ -165,10 +159,14 @@ theorem integral_jointDensity_mul_prod (hp : IsOrthonormalPolys Q n p) {h : ℂ 
     congr 1
     ext x
     ring
-  simp_rw [ofReal_jointDensity_mul_prod hp h]
-  rw [integral_const_mul, integral_det_mul_det (μ := dA)
-    (fun j x => (p j).eval x * ((weight Q n x : ℂ) * h x)) (fun k x => conj ((p k).eval x)) hFG,
-    hgram]
+  have ht : ∀ z : Fin n → ℂ, det (of fun i j : Fin n => (p j).eval (z i) *
+      ((weight Q n (z i) : ℂ) * h (z i))) * det (of fun i j : Fin n => conj ((p j).eval (z i))) =
+      det (of fun i j : Fin n => (p i).eval (z j) * ((weight Q n (z j) : ℂ) * h (z j))) *
+        det (of fun i j : Fin n => conj ((p i).eval (z j))) := fun z => by
+    rw [← det_transpose, ← det_transpose (of fun i j : Fin n => conj ((p j).eval (z i)))]
+    rfl
+  simp_rw [ofReal_jointDensity_mul_prod hp h, ht]
+  rw [integral_const_mul, integral_det_mul_det hFG, hgram, Fintype.card_fin]
   push_cast
   ring
 

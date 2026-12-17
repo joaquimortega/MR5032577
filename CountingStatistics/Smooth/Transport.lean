@@ -71,16 +71,16 @@ theorem gaussEnergy_eq_of_eqOn_cthickening {a ã : ℂ → ℝ} {L : Set ℂ} {�
     (hã : EqOn ã a (cthickening δ L)) {g : ℂ → ℝ} (hgL : tsupport g ⊆ L) (n : ℕ) :
     gaussEnergy a n r g = gaussEnergy ã n r g := by
   refine gaussEnergy_congr (S := cthickening δ L) hã.symm (fun w hw z hz => ?_) n
-  refine apply_eq_of_notMem_thickening (fun hw' => hw ?_) hz
-  exact thickening_subset_cthickening_of_le hr L (thickening_subset_of_subset r hgL hw')
+  exact apply_eq_of_support_subset_of_notMem_thickening ((subset_tsupport g).trans hgL)
+    (fun hw' => hw (thickening_subset_cthickening_of_le hr L hw')) hz
 
 /-- `gaussEnergy3` version of `gaussEnergy_eq_of_eqOn_cthickening`. -/
 theorem gaussEnergy3_eq_of_eqOn_cthickening {a ã : ℂ → ℝ} {L : Set ℂ} {δ r : ℝ} (hr : r ≤ δ)
     (hã : EqOn ã a (cthickening δ L)) {g : ℂ → ℝ} (hgL : tsupport g ⊆ L) (n : ℕ) :
     gaussEnergy3 a n r g = gaussEnergy3 ã n r g := by
   refine gaussEnergy3_congr (S := cthickening δ L) hã.symm (fun w hw z hz => ?_) n
-  refine apply_eq_of_notMem_thickening (fun hw' => hw ?_) hz
-  exact thickening_subset_cthickening_of_le hr L (thickening_subset_of_subset r hgL hw')
+  exact apply_eq_of_support_subset_of_notMem_thickening ((subset_tsupport g).trans hgL)
+    (fun hw' => hw (thickening_subset_cthickening_of_le hr L hw')) hz
 
 /-- The limit integral `∫ |∇g| √a` only depends on `a` on `tsupport g`. -/
 theorem lintegral_enorm_fderiv_congr {g : ℂ → ℝ} {a a' : ℂ → ℝ} (h : EqOn a a' (tsupport g))

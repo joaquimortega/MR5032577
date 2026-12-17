@@ -585,7 +585,7 @@ theorem tendsto_gaussEnergy_smooth_aux {a : ℂ → ℝ} (ha : Measurable a) {a�
       dA (tsupport g) + ENNReal.ofReal (√(2 * π) / π *
         Real.exp (-(n * a₀ * (M * Real.log n / √n) ^ 2 / 2))) *
       ∫⁻ z, ‖fderiv ℝ g z‖ₑ * ENNReal.ofReal √(a z))
-    (tendsto_error_term ha₀ hM (dA_lt_top hgc.isCompact).ne hIfin.ne) ?_ ?_
+    (tendsto_error_term ha₀ hM hgc.isCompact.measure_lt_top.ne hIfin.ne) ?_ ?_
   · filter_upwards [eventually_ge_atTop 1] with n hn
     refine (gaussEnergy_ge hg1 hB ha ha₀ hbd' (radius_nonneg hM.le n) hn).trans (le_of_eq ?_)
     ring

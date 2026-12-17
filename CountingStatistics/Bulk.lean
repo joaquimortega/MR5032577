@@ -53,7 +53,7 @@ theorem exists_numberVariance_le_of_lt {Q : ℂ → ℝ} (hQ : Continuous Q) {p 
     _ = ENNReal.ofReal (max (B n) 0) * dA A := setLIntegral_const _ _
     _ ≤ ENNReal.ofReal (max (B n) 0) * dA L := by gcongr
     _ = ENNReal.ofReal (max (B n) 0 * (dA L).toReal) := by
-        rw [ENNReal.ofReal_mul (le_max_right _ _), ENNReal.ofReal_toReal (dA_lt_top hL).ne]
+        rw [ENNReal.ofReal_mul (le_max_right _ _), ENNReal.ofReal_toReal hL.measure_lt_top.ne]
     _ ≤ _ := by
         refine ENNReal.ofReal_le_ofReal ?_
         exact Finset.single_le_sum (f := fun n => max (B n) 0 * (dA L).toReal)

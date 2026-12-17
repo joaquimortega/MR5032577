@@ -267,9 +267,7 @@ theorem gram_congr_ae {Q : ℂ → ℝ} {n : ℕ} {p : ℕ → ℂ[X]} {h₁ h�
   ext j k
   simp only [gram, Matrix.of_apply]
   refine integral_congr_ae ?_
-  have h' : h₁ =ᵐ[dA] h₂ := by
-    unfold dA
-    exact Measure.ae_smul_measure h _
+  have h' : h₁ =ᵐ[dA] h₂ := ae_dA ▸ h
   filter_upwards [h'] with z hz
   rw [hz]
 

@@ -164,11 +164,9 @@ theorem integral_norm_sq_eval_mul_weight_pos (Q : ℂ → ℝ) (n : ℕ) {P : �
       {z | IsRoot P z}ᶜ := by
     ext z
     simp [Function.mem_support, weight, Real.exp_ne_zero, IsRoot.def]
-  have hnull : dA {z | IsRoot P z} = 0 := by
-    rw [dA, smul_apply, (Polynomial.finite_setOfPred_isRoot hP).measure_zero volume, smul_zero]
-  rw [hsupp, measure_congr (ae_eq_univ.2 (by rwa [compl_compl])), dA, smul_apply, smul_eq_mul]
-  exact ENNReal.mul_pos (ENNReal.inv_ne_zero.2 ENNReal.ofReal_ne_top)
-    ((measure_ball_pos volume (0 : ℂ) one_pos).trans_le (measure_mono (Set.subset_univ _))).ne'
+  have hnull : dA {z | IsRoot P z} = 0 := (Polynomial.finite_setOfPred_isRoot hP).measure_zero dA
+  rw [hsupp, measure_congr (ae_eq_univ.2 (by rwa [compl_compl]))]
+  exact isOpen_univ.measure_pos dA Set.univ_nonempty
 
 /-! ## The moment matrix is positive definite -/
 

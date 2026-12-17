@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.Defs
+import CountingStatistics.Asymptotics
 
 /-!
 # Lemma 4.2: a Riemann sum of a Gaussian
@@ -548,14 +548,6 @@ theorem lemma42 {γ : ℝ} (hγ : 0 < γ) :
   exact lemma42_bound hγ hn16 hlog ha
 
 /-! ## The printed forms of Lemma 4.2 are false -/
-
-/-- `log^k n / √n → 0`. -/
-theorem tendsto_log_pow_div_sqrt (k : ℕ) :
-    Tendsto (fun n : ℕ => Real.log n ^ k / √n) atTop (𝓝 0) := by
-  have h := (isLittleO_log_rpow_rpow_atTop (k : ℝ)
-    (by norm_num : (0 : ℝ) < 1 / 2)).tendsto_div_nhds_zero
-  refine (h.comp tendsto_natCast_atTop_atTop).congr' (Eventually.of_forall fun n => ?_)
-  simp [Real.rpow_natCast, Real.sqrt_eq_rpow]
 
 /-- For `a = b = -c`, `β = 0` the integrand is the real Gaussian `e^{-2(t-c)²}`. -/
 theorem gaussF_neg_neg_zero (c t : ℝ) :

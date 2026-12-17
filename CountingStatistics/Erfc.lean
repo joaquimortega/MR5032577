@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.Defs
+import TauCeti.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # The complementary error function
@@ -35,16 +36,6 @@ open scoped ENNReal NNReal Topology Real ComplexConjugate
 namespace CS
 
 /-! ## Gaussian integrals with a complex shift -/
-
-/-- Translation invariance of Lebesgue measure on half-lines:
-`∫_{t>a} f(c + t) dt = ∫_{u>c+a} f(u) du`. -/
-theorem integral_Ioi_comp_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : ℝ → E) (a c : ℝ) : ∫ t in Ioi a, f (c + t) = ∫ u in Ioi (c + a), f u := by
-  rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioi,
-    ← integral_add_left_eq_self ((Ioi (c + a)).indicator f) c]
-  congr 1
-  ext t
-  simp only [indicator, mem_Ioi, add_lt_add_iff_left]
 
 /-- `|e^{-(ζ+t)²}| = e^{(Im ζ)²} e^{-(Re ζ + t)²}` for real `t`. -/
 theorem norm_cexp_neg_add_sq (ζ : ℂ) (t : ℝ) :
@@ -80,8 +71,9 @@ theorem integral_cexp_neg_add_sq (ζ : ℂ) : ∫ t : ℝ, cexp (-(ζ + t) ^ 2) 
 usual real complementary error function (definition on p. 8). -/
 theorem erfc_ofReal (x : ℝ) :
     erfc x = (((2 / √π) * ∫ t in Ioi x, Real.exp (-t ^ 2) : ℝ) : ℂ) := by
-  have h := integral_Ioi_comp_add (fun u : ℝ => cexp (-(u : ℂ) ^ 2)) 0 x
-  simp only [add_zero, Complex.ofReal_add] at h
+  have h : ∫ t in Ioi (0 : ℝ), cexp (-((x : ℂ) + t) ^ 2) = ∫ t in Ioi x, cexp (-(t : ℂ) ^ 2) := by
+    rw [← zero_add x, ← TauCeti.integral_comp_add_right_Ioi, zero_add]
+    simp only [Complex.ofReal_add, add_comm]
   rw [erfc, h, Complex.ofReal_mul, ← integral_complex_ofReal]
   congr 2
   ext u
@@ -110,9 +102,8 @@ theorem integral_Ioi_exp_neg_sq (x : ℝ) :
 /-- `erfc x = (2/√π) ∫_0^∞ e^{-(x+t)²} dt` (real form of the definition). -/
 theorem re_erfc_eq_integral_add (x : ℝ) :
     (erfc x).re = 2 / √π * ∫ t in Ioi (0 : ℝ), Real.exp (-(x + t) ^ 2) := by
-  have h := integral_Ioi_comp_add (fun u => Real.exp (-u ^ 2)) 0 x
-  rw [add_zero] at h
-  rw [re_erfc_ofReal, ← h]
+  rw [re_erfc_ofReal, ← zero_add x, ← TauCeti.integral_comp_add_right_Ioi, zero_add]
+  simp only [add_comm]
 
 /-- `erfc 0 = 1`. -/
 theorem erfc_zero : erfc 0 = 1 := by
@@ -359,9 +350,7 @@ theorem integral_Ioi_exp_neg_mul_add_sq {c : ℝ} (hc : 0 < c) (a b : ℝ) :
   have h1 : ∀ x : ℝ, Real.exp (-c * (x + b) ^ 2) = Real.exp (-(√c * (x + b)) ^ 2) := by
     intro x; rw [mul_pow, Real.sq_sqrt hc.le]; ring_nf
   simp_rw [h1]
-  have h2 := integral_Ioi_comp_add (fun u => Real.exp (-(√c * u) ^ 2)) a b
-  simp only [add_comm b] at h2
-  rw [h2]
+  rw [TauCeti.integral_comp_add_right_Ioi (fun u => Real.exp (-(√c * u) ^ 2)) a b]
   have h3 := integral_comp_mul_left_Ioi (fun u => Real.exp (-u ^ 2)) (a + b) hs
   rw [h3, integral_Ioi_exp_neg_sq, smul_eq_mul]
   field_simp

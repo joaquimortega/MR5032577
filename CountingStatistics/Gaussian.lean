@@ -43,27 +43,14 @@ namespace CS
 
 /-! ## The area measure `dA`
 
-`CS.sFinite_dA` and `CS.lintegral_dA` are in `Kernel.lean` (module M01). -/
-
-instance isAddLeftInvariant_dA : dA.IsAddLeftInvariant := by unfold dA; infer_instance
-
-instance isAddRightInvariant_dA : dA.IsAddRightInvariant := by unfold dA; infer_instance
-
-/-- `∫_s f dA = π⁻¹ ∫_s f dx dy`. -/
-theorem setLIntegral_dA (f : ℂ → ℝ≥0∞) (s : Set ℂ) :
-    ∫⁻ z in s, f z ∂dA = (ENNReal.ofReal π)⁻¹ * ∫⁻ z in s, f z := by
-  rw [dA, Measure.restrict_smul, lintegral_smul_measure, smul_eq_mul]
+The Haar instance of `dA` and `CS.lintegral_dA`, `CS.setLIntegral_dA` are in `Kernel.lean`
+(module M01). -/
 
 /-- The `dA`-area of a disc of radius `r` is `r²`. -/
 theorem dA_ball (w : ℂ) (r : ℝ) : dA (ball w r) = ENNReal.ofReal r ^ 2 := by
   simp only [dA, smul_apply, smul_eq_mul, Complex.volume_ball]
   rw [← ENNReal.ofReal_coe_nnreal, NNReal.coe_real_pi, mul_comm, mul_assoc,
     ENNReal.mul_inv_cancel (by simp [Real.pi_pos]) ENNReal.ofReal_ne_top, mul_one]
-
-/-- Compact sets have finite `dA`-area. -/
-theorem dA_lt_top {K : Set ℂ} (hK : IsCompact K) : dA K < ∞ := by
-  simp only [dA, smul_apply, smul_eq_mul]
-  exact ENNReal.mul_lt_top (ENNReal.inv_lt_top.2 (by simp [Real.pi_pos])) hK.measure_lt_top
 
 /-- Translation `z = w + h` in a disc integral (translation invariance of `dA`). -/
 theorem setLIntegral_ball_eq (F : ℂ → ℝ≥0∞) (w : ℂ) (r : ℝ) :
@@ -473,14 +460,15 @@ theorem gaussEnergy3_eq (a : ℂ → ℝ) (n : ℕ) (r : ℝ) (f : ℂ → ℝ) 
     ENNReal.ofReal ((‖z - w‖ + n * ‖z - w‖ ^ 3 + 1 / n) * modelKernel a n w z)) w r]
   simp only [add_sub_cancel_left]
 
-/-- Outside the `r`-thickening of `tsupport f`, `f` vanishes on the disc of radius `r`. -/
-theorem apply_eq_of_notMem_thickening {f : ℂ → ℝ} {r : ℝ} {w : ℂ}
-    (hw : w ∉ thickening r (tsupport f)) {z : ℂ} (hz : z ∈ ball w r) : f z = f w := by
-  have hw' : w ∉ tsupport f := fun h => hw (self_subset_thickening (by
-    by_contra hr; push Not at hr; simp [ball_eq_empty.2 hr] at hz) _ h)
-  have hz' : z ∉ tsupport f := fun h => hw (mem_thickening_iff.2 ⟨z, h, by
-    rw [dist_comm]; exact hz⟩)
-  rw [image_eq_zero_of_notMem_tsupport hw', image_eq_zero_of_notMem_tsupport hz']
+/-- If `f` is supported in `S`, it is constant on `ball w r` for `w ∉ thickening r S`. -/
+theorem apply_eq_of_support_subset_of_notMem_thickening {f : ℂ → ℝ} {S : Set ℂ} {r : ℝ} {w : ℂ}
+    (hfS : Function.support f ⊆ S) (hw : w ∉ thickening r S) {z : ℂ} (hz : z ∈ ball w r) :
+    f z = f w := by
+  have hr : 0 < r := pos_of_mem_ball hz
+  have hz' : z ∉ S := fun h => hw (mem_thickening_iff.2 ⟨z, h, by rw [dist_comm]; exact hz⟩)
+  have hw' : w ∉ S := fun h => hw (self_subset_thickening hr S h)
+  rw [Function.notMem_support.1 (fun h => hz' (hfS h)),
+    Function.notMem_support.1 (fun h => hw' (hfS h))]
 
 /-- The Gaussian energy only depends on the values of `a` at the points `w` near which `f` is
 not constant. -/

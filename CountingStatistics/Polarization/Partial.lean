@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.GaussEnergy
+import TauCeti.Analysis.Calculus.FDeriv.Prod
 
 /-!
 # Partial derivatives of a holomorphic function of two variables
@@ -25,13 +26,6 @@ namespace CS
 
 variable {F : ℂ × ℂ → ℂ}
 
-/-- The derivative of `z' ↦ F(z', w)` is the Fréchet derivative of `F` in the direction `(1, 0)`.
--/
-theorem hasDerivAt_fst {z w : ℂ} (hF : DifferentiableAt ℂ F (z, w)) :
-    HasDerivAt (fun z' => F (z', w)) (fderiv ℂ F (z, w) (1, 0)) z :=
-  hF.hasFDerivAt.comp_hasDerivAt (f := fun z' : ℂ => (z', w)) z
-    ((hasDerivAt_id z).prodMk (hasDerivAt_const z w))
-
 /-- The mixed partial derivative `∂_w ∂_z F` as a second Fréchet derivative. -/
 theorem hasDerivAt_deriv_fst {z w : ℂ} (hF : AnalyticAt ℂ F (z, w)) :
     HasDerivAt (fun w' => deriv (fun z' => F (z', w')) z)
@@ -41,7 +35,7 @@ theorem hasDerivAt_deriv_fst {z w : ℂ} (hF : AnalyticAt ℂ F (z, w)) :
       hF.eventually_analyticAt
   have heq : (fun w' => deriv (fun z' => F (z', w')) z) =ᶠ[𝓝 w]
       fun w' => fderiv ℂ F (z, w') (1, 0) :=
-    hev.mono fun w' hw' => (hasDerivAt_fst hw'.differentiableAt).deriv
+    hev.mono fun w' hw' => (TauCeti.hasDerivAt_slice_left hw'.differentiableAt).deriv
   have hd : HasFDerivAt (fderiv ℂ F) (fderiv ℂ (fderiv ℂ F) (z, w)) (z, w) :=
     hF.fderiv.differentiableAt.hasFDerivAt
   have h2 := hd.clm_apply (hasFDerivAt_const ((1 : ℂ), (0 : ℂ)) (z, w))

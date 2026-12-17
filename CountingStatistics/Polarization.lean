@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.Polarization.Local
+import CountingStatistics.Asymptotics
 
 /-!
 # Consequences of the first-order approximation (14)–(15)
@@ -217,21 +218,13 @@ theorem amp_mul_exp_le {n : ℕ} (hn : 1 ≤ n) {a a₀ a₁ Λ C₁ ρ r e : �
         gcongr
     _ = _ := by ring
 
-/-- `(log n)^k / √n → 0`. -/
-theorem tendsto_log_pow_div_sqrt_natCast (k : ℕ) :
-    Tendsto (fun n : ℕ => Real.log n ^ k / √n) atTop (𝓝 0) := by
-  have h := ((isLittleO_log_rpow_rpow_atTop (k : ℝ) (by norm_num : (0 : ℝ) < 1 / 2)
-    ).tendsto_div_nhds_zero).comp tendsto_natCast_atTop_atTop
-  refine h.congr fun n => ?_
-  simp only [Function.comp_apply, Real.rpow_natCast, Real.sqrt_eq_rpow]
-
 /-- For `n` large, `|M| log n / √n ≤ τ` and `n (|M| log n / √n)³ ≤ τ`. -/
 theorem eventually_log_div_sqrt_le (M : ℝ) {τ : ℝ} (hτ : 0 < τ) :
     ∀ᶠ n : ℕ in atTop, |M| * Real.log n / √n ≤ τ ∧ n * (|M| * Real.log n / √n) ^ 3 ≤ τ := by
   have h1 : Tendsto (fun n : ℕ => |M| * (Real.log n ^ 1 / √n)) atTop (𝓝 0) := by
-    simpa using (tendsto_log_pow_div_sqrt_natCast 1).const_mul |M|
+    simpa using (tendsto_log_pow_div_sqrt 1).const_mul |M|
   have h3 : Tendsto (fun n : ℕ => |M| ^ 3 * (Real.log n ^ 3 / √n)) atTop (𝓝 0) := by
-    simpa using (tendsto_log_pow_div_sqrt_natCast 3).const_mul (|M| ^ 3)
+    simpa using (tendsto_log_pow_div_sqrt 3).const_mul (|M| ^ 3)
   filter_upwards [(tendsto_order.1 h1).2 τ hτ, (tendsto_order.1 h3).2 τ hτ,
     eventually_ge_atTop 1] with n hn1 hn3 hn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn

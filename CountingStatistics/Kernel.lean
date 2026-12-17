@@ -28,7 +28,12 @@ the pair energy of an indicator is twice the kernel side of (9)
 * `CS.pairEnergy_indicator_eq`: `∫∫ |𝟙_A(z) - 𝟙_A(w)| |K|² = 2 ∫_A ∫_{Aᶜ} |K|²`.
 * `CS.kernelVariance_le_lintegral_diag`: `∫_A ∫_{Aᶜ} |K|² ≤ ∫_A |K(z,z)| dA(z)`.
 
-The file also contains a small API for the area measure `dA = π⁻¹ • volume`.
+The file also contains a small API for the area measure `dA = π⁻¹ • volume`, used by all the
+later modules: it is an additive Haar measure (`CS.isAddHaarMeasure_dA`, from which Lean infers
+s-finiteness, σ-finiteness, translation invariance, positivity on open sets and the absence of
+atoms), integrals for `dA` are `π⁻¹` times those for `volume` (`CS.lintegral_dA`,
+`CS.setLIntegral_dA`, `CS.integral_dA`), and `dA`, `volume` have the same null sets
+(`CS.ae_dA`, `CS.integrable_dA_iff`).
 -/
 
 open MeasureTheory Metric Set Filter Polynomial Complex
@@ -38,14 +43,26 @@ namespace CS
 
 /-! ## The area measure `dA = π⁻¹ • volume` -/
 
-/-- `dA = π⁻¹ • volume` is s-finite (needed for Tonelli). -/
-instance sFinite_dA : SFinite dA := by
+/-- `dA = π⁻¹ dx dy` is an additive Haar measure on `ℂ`.  Lean infers from it that `dA` is
+s-finite and σ-finite (Tonelli, Fubini, `Measure.pi`), translation invariant, positive on nonempty
+open sets and finite on compact sets, and that it has no atoms. -/
+instance isAddHaarMeasure_dA : Measure.IsAddHaarMeasure dA := by
   unfold dA
-  infer_instance
+  exact Measure.IsAddHaarMeasure.smul _ (by simp) (by simp [Real.pi_pos])
 
 /-- `∫⁻ f dA = π⁻¹ ∫⁻ f dx dy`. -/
 lemma lintegral_dA (f : ℂ → ℝ≥0∞) : ∫⁻ z, f z ∂dA = (ENNReal.ofReal π)⁻¹ * ∫⁻ z, f z := by
   rw [dA, lintegral_smul_measure, smul_eq_mul]
+
+/-- `∫_s f dA = π⁻¹ ∫_s f dx dy`. -/
+theorem setLIntegral_dA (f : ℂ → ℝ≥0∞) (s : Set ℂ) :
+    ∫⁻ z in s, f z ∂dA = (ENNReal.ofReal π)⁻¹ * ∫⁻ z in s, f z := by
+  rw [dA, Measure.restrict_smul, lintegral_smul_measure, smul_eq_mul]
+
+/-- `dA` and `volume` have the same null sets. -/
+theorem ae_dA : ae dA = ae (volume : Measure ℂ) := by
+  unfold dA
+  exact Measure.ae_ennreal_smul_measure_eq (ENNReal.inv_ne_zero.2 ENNReal.ofReal_ne_top) volume
 
 /-- `∫ f dA = π⁻¹ ∫ f dx dy`. -/
 lemma integral_dA {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : ℂ → E) :

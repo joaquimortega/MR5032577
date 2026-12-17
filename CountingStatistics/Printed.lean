@@ -554,11 +554,6 @@ theorem lemma63_integral {r : ℝ} (hr : 0 < r) (hrπ : r ≤ π) :
 
 /-! ## Theorem 1.2: dilation invariance of the number variance -/
 
-/-- `dA = π⁻¹ dx dy` is an additive Haar measure on `ℂ`. -/
-instance isAddHaarMeasure_dA : Measure.IsAddHaarMeasure dA := by
-  unfold dA
-  exact Measure.IsAddHaarMeasure.smul _ (by simp) (by simp [Real.pi_pos])
-
 /-- The joint density (3) of `Q_R(z) = |z|²/R²` at `R z` is a constant multiple of the Ginibre
 joint density at `z`: each `|z_j - z_i|²` scales by `R²`, and `Q_R(R z_j) = |z_j|²`. -/
 theorem jointDensity_smul {R : ℝ} (hR : R ≠ 0) (n : ℕ) (z : Fin n → ℂ) :

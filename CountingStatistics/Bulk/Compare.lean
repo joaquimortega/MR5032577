@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.Bulk.Energy
 import CountingStatistics.Gaussian
+import TauCeti.MeasureTheory.Integral.Prod.Basic
 
 /-!
 # Mollification and the Gaussian energy (Lemma 5.9)
@@ -125,20 +126,6 @@ theorem modelKernel_shift_le {a : ℂ → ℝ} {a₀ a₁ m : ℝ} (ha₀ : 0 < 
     _ = _ := by ring
 
 
-/-- Tonelli for a triple integral (order `t` innermost to outermost). -/
-theorem lintegral_swap3 {μ ν ρ : Measure ℂ} [SFinite μ] [SFinite ν] [SFinite ρ]
-    {F : ℂ → ℂ → ℂ → ℝ≥0∞} (hF : Measurable fun p : ℂ × ℂ × ℂ => F p.1 p.2.1 p.2.2) :
-    ∫⁻ w, ∫⁻ h, ∫⁻ t, F w h t ∂ρ ∂ν ∂μ = ∫⁻ t, ∫⁻ w, ∫⁻ h, F w h t ∂ν ∂μ ∂ρ := by
-  have h1 : ∀ w, ∫⁻ h, ∫⁻ t, F w h t ∂ρ ∂ν = ∫⁻ t, ∫⁻ h, F w h t ∂ν ∂ρ := fun w => by
-    apply lintegral_lintegral_swap
-    exact (hF.comp (by fun_prop : Measurable fun q : ℂ × ℂ => (w, q.1, q.2))).aemeasurable
-  simp_rw [h1]
-  apply lintegral_lintegral_swap
-  have hh : Measurable fun q : (ℂ × ℂ) × ℂ => F q.1.1 q.2 q.1.2 :=
-    hF.comp (by fun_prop : Measurable fun q : (ℂ × ℂ) × ℂ => (q.1.1, q.2, q.1.2))
-  have h2 : Measurable fun q : ℂ × ℂ => ∫⁻ h, F q.1 h q.2 ∂ν := hh.lintegral_prod_right'
-  exact h2.aemeasurable
-
 /-- Translation `w = v + t` in the `(w, h)` form of the Gaussian energy. -/
 theorem lintegral_translate_gauss (a : ℂ → ℝ) (n : ℕ) (r : ℝ) (f : ℂ → ℝ) (t : ℂ) :
     ∫⁻ w, ∫⁻ h in ball (0 : ℂ) r,
@@ -179,7 +166,10 @@ theorem gaussEnergy_mollify_le_lintegral {a : ℂ → ℝ} (ha : Measurable a) {
         simp only [F]
         rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
         exact mul_le_mul_left hm _
-    _ = ∫⁻ t, ∫⁻ w, ∫⁻ h in ball (0 : ℂ) r, F w h t ∂dA ∂dA ∂volume := lintegral_swap3 hF
+    _ = ∫⁻ t, ∫⁻ w, ∫⁻ h in ball (0 : ℂ) r, F w h t ∂dA ∂dA ∂volume := by
+        clear_value F
+        exact TauCeti.lintegral_lintegral_lintegral_rotate (k := fun t p => F p.1 p.2 t)
+          (hF.comp (by fun_prop : Measurable fun p : ℂ × ℂ × ℂ => (p.2.1, p.2.2, p.1)))
     _ = _ := by
         refine lintegral_congr fun t => ?_
         have : ∀ w h, F w h t = ρ t * (‖f (w + h - t) - f (w - t)‖ₑ *

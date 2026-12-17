@@ -10,9 +10,8 @@ import CountingStatistics.BV
 /-!
 # Elementary properties of the pair energy and of the Gaussian energy
 
-The area measure `dA` versus `volume` (see also `lintegral_dA`, `integrable_dA_iff` in
-`Kernel.lean`; the reduction to measurable `f` is M04's `Reduction.exists_measurable_ae_eq`,
-`Reduction.pairEnergy_congr_ae`); the triangle inequality and
+The triangle inequality (the reduction to measurable `f` is M04's
+`Reduction.exists_measurable_ae_eq`, `Reduction.pairEnergy_congr_ae`) and
 the diagonal bound `F(h) ≤ 2 ∫ |h(z)| K(z,z) dA(z)` for the pair energy (reproducing property);
 finiteness of the Gaussian energy; comparison with the Gaussian energy of a constant coefficient
 (frozen exponent, for the case `[f] = ∞`), its translation structure, and the fact that
@@ -23,14 +22,6 @@ open MeasureTheory Metric Set Filter
 open scoped ENNReal NNReal Topology Real
 
 namespace CS
-
-/-! ### `dA` and `volume` -/
-
-theorem ae_dA : ae dA = ae (volume : Measure ℂ) := by
-  unfold dA
-  exact Measure.ae_ennreal_smul_measure_eq (ENNReal.inv_ne_zero.2 ENNReal.ofReal_ne_top) volume
-
-/-! ### Reduction to measurable functions -/
 
 /-! ### The pair energy -/
 
@@ -105,16 +96,6 @@ theorem pairEnergy_le_of_support_subset {K : ℕ → ℂ → ℂ → ℂ} (hK : 
     exact ENNReal.ofReal_le_ofReal (hB z (hhS hz))
 
 /-! ### The Gaussian energy -/
-
-/-- If `f` is supported in `S`, it is constant on `ball w r` for `w ∉ thickening r S`. -/
-theorem apply_eq_of_support_subset_of_notMem_thickening {f : ℂ → ℝ} {S : Set ℂ} {r : ℝ} {w : ℂ}
-    (hfS : Function.support f ⊆ S) (hw : w ∉ thickening r S) {z : ℂ} (hz : z ∈ ball w r) :
-    f z = f w := by
-  have hr : 0 < r := pos_of_mem_ball hz
-  have hz' : z ∉ S := fun h => hw (mem_thickening_iff.2 ⟨z, h, by rw [dist_comm]; exact hz⟩)
-  have hw' : w ∉ S := fun h => hw (self_subset_thickening hr S h)
-  rw [Function.notMem_support.1 (fun h => hz' (hfS h)),
-    Function.notMem_support.1 (fun h => hw' (hfS h))]
 
 /-- The Gaussian energy of an integrable function supported in `S` is finite if
 `0 < a₀ ≤ a ≤ a₁` on `thickening r S` (from M03's `gaussEnergy_le_lintegral` and

@@ -10,8 +10,6 @@ import CountingStatistics.Defs
 
 Pure algebra used in `CountingStatistics/Determinantal.lean`:
 
-* `CS.sum_sum_sign_mul_prod`: `∑_{σ,τ} sgn σ sgn τ ∏_i M_{σ i, τ i} = n! det M` (the
-  combinatorial core of Andreief's identity);
 * `CS.det_eval_eq_prod_leadingCoeff_mul`: `det [p_j(z_i)] = (∏_j lc(p_j)) ∏_{i<j} (z_j - z_i)`
   when `deg p_j = j` (Vandermonde);
 * the first two coefficients of `det (1 + X • M)`: `CS.coeff_zero_det_one_add_X_smul`,
@@ -27,29 +25,6 @@ open Polynomial Matrix Finset
 namespace CS
 
 variable {R : Type*} [CommRing R]
-
-/-! ## Andreief's identity: the permutation sum -/
-
-/-- The combinatorial core of Andreief's identity:
-`∑_{σ, τ} sgn σ sgn τ ∏_i M (σ i) (τ i) = n! · det M`. -/
-theorem sum_sum_sign_mul_prod {n : ℕ} (M : Matrix (Fin n) (Fin n) R) :
-    ∑ σ : Equiv.Perm (Fin n), ∑ τ : Equiv.Perm (Fin n),
-        ((Equiv.Perm.sign σ : ℤ) : R) * ((Equiv.Perm.sign τ : ℤ) : R) * ∏ i, M (σ i) (τ i) =
-      (n.factorial : R) * M.det := by
-  have key : ∀ σ : Equiv.Perm (Fin n), ∑ τ : Equiv.Perm (Fin n),
-      ((Equiv.Perm.sign σ : ℤ) : R) * ((Equiv.Perm.sign τ : ℤ) : R) * ∏ i, M (σ i) (τ i) =
-        M.det := by
-    intro σ
-    rw [← det_transpose, det_apply', ← Equiv.sum_comp (Equiv.mulRight σ)]
-    refine Finset.sum_congr rfl fun ρ _ => ?_
-    have hσ : ((Equiv.Perm.sign σ : ℤ) : R) * ((Equiv.Perm.sign σ : ℤ) : R) = 1 := by
-      rw [← Int.cast_mul, ← Units.val_mul, Int.units_mul_self, Units.val_one, Int.cast_one]
-    have hprod : ∏ i, M (σ i) ((ρ * σ) i) = ∏ i, Mᵀ (ρ i) i :=
-      Equiv.prod_comp σ (fun j => M j (ρ j))
-    rw [Equiv.coe_mulRight, hprod, Equiv.Perm.sign_mul, Units.val_mul, Int.cast_mul]
-    linear_combination (((Equiv.Perm.sign ρ : ℤ) : R) * ∏ i, Mᵀ (ρ i) i) * hσ
-  rw [Finset.sum_congr rfl fun σ _ => key σ, Finset.sum_const, Finset.card_univ,
-    Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
 
 /-! ## Vandermonde -/
 

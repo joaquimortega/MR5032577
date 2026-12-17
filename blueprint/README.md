@@ -106,6 +106,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Module | File(s) | Content | Depends on | Blueprint group |
 |---|---|---|---|---|
 | M00 | `Defs.lean`, `GaussEnergy.lean` | definitions (coordinator) | Mathlib | — |
+| M00a | `Asymptotics.lean` | `log^k n / √n → 0` (shared by M04a, M10, M12e; quality pass) | Mathlib | — |
 | M01 | `Kernel.lean` | `corrKernel` is a reproducing family; `kernelVariance ≤ ∫_A K(z,z) dA`; `pairEnergy (𝟙_A) = 2 kernelVariance` | M00 | G1 |
 | M01b | `Determinantal.lean` (+ `Determinantal/*.lean`) | (8), (9): Vandermonde, Andreief, law (3) as a determinantal process | M01 | G8 |
 | M02 | `BV.lean` (+ `BV/*.lean`) | weighted variation toolbox (§5.2) | M00 | G2 |

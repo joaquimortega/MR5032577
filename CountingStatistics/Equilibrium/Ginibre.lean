@@ -36,16 +36,6 @@ open scoped ENNReal NNReal Real
 
 namespace CS
 
-/-- `dA` has no atoms (the instance is not found by `inferInstance`, since `dA` is a `def`). -/
-instance : NullSingletonClass dA := by
-  unfold dA
-  infer_instance
-
-/-- `dA` charges every nonempty open set. -/
-instance : dA.IsOpenPosMeasure := by
-  unfold dA
-  exact Measure.isOpenPosMeasure_smul _ (by simp)
-
 /-- `dA(𝔻̄) = 1`. -/
 theorem dA_closedBall_zero_one : dA (closedBall (0 : ℂ) 1) = 1 := by
   rw [dA, smul_apply, Complex.volume_closedBall, smul_eq_mul, ENNReal.ofReal_one, one_pow,

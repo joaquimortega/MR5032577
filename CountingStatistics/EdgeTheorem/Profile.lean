@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.Defs
 import CountingStatistics.EdgeIntegrals
+import CountingStatistics.Asymptotics
 
 /-!
 # The one-dimensional analysis of Section 6 (Theorem 1.2, corrected)
@@ -722,16 +723,6 @@ theorem lintegral_edgeDecay_sq_le {g₀ G D : ℝ} (hg₀ : 0 < g₀) :
         field_simp
 
 /-! ## Asymptotics of `log^k n / √n` -/
-
-/-- `(log n)^k / √n → 0`. -/
-theorem tendsto_log_pow_div_sqrt (k : ℕ) :
-    Tendsto (fun n : ℕ => Real.log n ^ k / √n) atTop (𝓝 0) := by
-  have h := (isLittleO_log_rpow_rpow_atTop (k : ℝ)
-    (by norm_num : (0 : ℝ) < 1 / 2)).tendsto_div_nhds_zero
-  have h2 : Tendsto (fun n : ℕ => Real.log n ^ (k : ℝ) / (n : ℝ) ^ (1 / 2 : ℝ)) atTop (𝓝 0) :=
-    h.comp tendsto_natCast_atTop_atTop
-  refine h2.congr fun n => ?_
-  rw [Real.rpow_natCast, Real.sqrt_eq_rpow]
 
 theorem tendsto_sqrt_log_div : Tendsto (fun n : ℕ => √(Real.log n / n)) atTop (𝓝 0) := by
   have h := tendsto_log_pow_div_sqrt 1

@@ -224,12 +224,13 @@ theorem norm_mixedDiff_sub_le {z₀ w₀ : ℂ} {ρ Λ : ℝ} (hΛ : 0 ≤ Λ)
     rw [mem_closedBall_zero_iff] at hh'
     have d1 : HasDerivAt (fun z' => F (z', w₀ + k)) (deriv (fun z' => F (z', w₀ + k)) (z₀ + h'))
         (z₀ + h') :=
-      (hasDerivAt_fst (hF _ (hmem h' hh' k le_rfl)).differentiableAt).differentiableAt.hasDerivAt
+      (TauCeti.hasDerivAt_slice_left
+        (hF _ (hmem h' hh' k le_rfl)).differentiableAt).differentiableAt.hasDerivAt
     have hmem0 : (z₀ + h', w₀) ∈ closedBall (z₀, w₀) ρ := by
       simpa using hmem h' hh' 0 (by simp)
     have d2 : HasDerivAt (fun z' => F (z', w₀)) (deriv (fun z' => F (z', w₀)) (z₀ + h'))
         (z₀ + h') :=
-      (hasDerivAt_fst (hF _ hmem0).differentiableAt).differentiableAt.hasDerivAt
+      (TauCeti.hasDerivAt_slice_left (hF _ hmem0).differentiableAt).differentiableAt.hasDerivAt
     have d3 : HasDerivAt (fun h' : ℂ => h' * k * m) (k * m) h' := by
       simpa using ((hasDerivAt_id h').mul_const k).mul_const m
     exact ((((HasDerivAt.comp_const_add z₀ h' d1).sub

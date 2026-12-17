@@ -41,24 +41,6 @@ namespace Reduction
 
 /-! ### Generalities -/
 
-/-- `dA = π⁻¹ • volume` is s-finite (used for Tonelli; a local instance in this file). -/
-theorem sFinite_dA : SFinite dA := by
-  unfold dA
-  infer_instance
-
-attribute [local instance] sFinite_dA
-
-/-- `dA(B(w, r)) = r²` (for `r < 0` both sides are `0`). -/
-theorem dA_ball (w : ℂ) (r : ℝ) : dA (ball w r) = ENNReal.ofReal r ^ 2 := by
-  simp only [dA, smul_apply, Complex.volume_ball, smul_eq_mul]
-  rw [← ENNReal.ofReal_coe_nnreal, NNReal.coe_real_pi, mul_comm, mul_assoc,
-    ENNReal.mul_inv_cancel (by simp [Real.pi_pos]) ENNReal.ofReal_ne_top, mul_one]
-
-/-- Lebesgue integrals with respect to `dA` are `π⁻¹` times those with respect to `volume`. -/
-theorem lintegral_dA (g : ℂ → ℝ≥0∞) :
-    ∫⁻ z, g z ∂dA = (ENNReal.ofReal π)⁻¹ * ∫⁻ z, g z := by
-  simp only [dA, lintegral_smul_measure, smul_eq_mul]
-
 /-- `π⁻¹ ≤ 1` in `ℝ≥0∞`. -/
 theorem inv_ofReal_pi_le_one : (ENNReal.ofReal π)⁻¹ ≤ 1 :=
   ENNReal.inv_le_one.2 (ENNReal.one_le_ofReal.2 (by linarith [Real.pi_gt_three]))
@@ -70,19 +52,9 @@ theorem continuous_qLap {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q) : Continuous (
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane]
   fun_prop
 
-/-- `r_n = M log n / √n → 0`. -/
-theorem tendsto_radius (M : ℝ) :
-    Tendsto (fun n : ℕ => M * Real.log n / √n) atTop (𝓝 0) := by
-  have h := (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).tendsto_div_nhds_zero
-  have h2 := (h.comp tendsto_natCast_atTop_atTop).const_mul M
-  simp only [mul_zero] at h2
-  refine h2.congr' (Eventually.of_forall fun n => ?_)
-  simp [Function.comp, Real.sqrt_eq_rpow, mul_div_assoc]
-
 /-- The Gaussian integral `∫ e^{-b|z-w|²} dA(z) = 1/b` (`dA = dx dy / π`). -/
 theorem lintegral_exp_neg_mul_norm_sub_sq {b : ℝ} (hb : 0 < b) (w : ℂ) :
     ∫⁻ z, ENNReal.ofReal (Real.exp (-(b * ‖z - w‖ ^ 2))) ∂dA = ENNReal.ofReal (1 / b) := by
-  have : Measure.IsAddRightInvariant dA := by unfold dA; infer_instance
   rw [lintegral_sub_right_eq_self
     (fun h : ℂ => ENNReal.ofReal (Real.exp (-(b * ‖h‖ ^ 2)))) w]
   exact lintegral_exp_dA hb
@@ -185,9 +157,8 @@ theorem exists_lintegral_exp_neg_sub_obstacle_le {Q Qc : ℂ → ℝ} {U : Set �
   have hint : Integrable φ dA := by
     have h3 : (Module.finrank ℝ ℂ : ℝ) < 3 := by
       rw [Complex.finrank_real_complex]; norm_num
-    have := ((integrable_one_add_norm (E := ℂ) (μ := volume) (r := 3) h3).const_mul B)
-    unfold dA
-    exact this.smul_measure (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 Real.pi_pos).ne')
+    exact integrable_dA_iff.2
+      ((integrable_one_add_norm (E := ℂ) (μ := volume) (r := 3) h3).const_mul B)
   refine ⟨∫ z, φ z ∂dA, integral_nonneg hφ0, n₀, fun n hn => ?_⟩
   rw [ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hφ0)]
   exact lintegral_mono fun z => ENNReal.ofReal_le_ofReal (by rw [hφ']; exact hn₀ n hn z)
@@ -284,20 +255,6 @@ theorem mem_cthickening_of_ne {f : ℂ → ℝ} {L : Set ℂ} (hfL : Function.su
   · exact self_subset_cthickening L (hfL hw)
 
 /-! ### Measurability and Tonelli -/
-
-/-- `w ↦ ∫_{B(w,r)} F(w, z) dA(z)` is measurable for jointly measurable `F`. -/
-theorem measurable_setLIntegral_ball {F : ℂ → ℂ → ℝ≥0∞}
-    (hF : Measurable (Function.uncurry F)) (r : ℝ) :
-    Measurable fun w => ∫⁻ z in ball w r, F w z ∂dA := by
-  have hS : MeasurableSet {p : ℂ × ℂ | dist p.2 p.1 < r} :=
-    measurableSet_lt (measurable_snd.dist measurable_fst) measurable_const
-  have : (fun w => ∫⁻ z in ball w r, F w z ∂dA) = fun w => ∫⁻ z,
-      {p : ℂ × ℂ | dist p.2 p.1 < r}.indicator (Function.uncurry F) (w, z) ∂dA := by
-    funext w
-    rw [← lintegral_indicator measurableSet_ball]
-    congr 1
-  rw [this]
-  exact (hF.indicator hS).lintegral_prod_right'
 
 /-- `w ↦ ∫_{B(w,r)ᶜ} F(w, z) dA(z)` is measurable for jointly measurable `F`. -/
 theorem measurable_setLIntegral_compl_ball {F : ℂ → ℂ → ℝ≥0∞}
@@ -678,9 +635,7 @@ theorem exists_measurable_ae_eq {f : ℂ → ℝ} (hf : AEStronglyMeasurable f v
 /-- The pair energy only depends on the a.e.-class of `f`. -/
 theorem pairEnergy_congr_ae (K : ℂ → ℂ → ℂ) {f g : ℂ → ℝ} (h : f =ᵐ[volume] g) :
     pairEnergy K f = pairEnergy K g := by
-  have h' : ∀ᵐ x ∂dA, f x = g x := by
-    unfold dA
-    exact (Measure.smul_absolutelyContinuous).ae_le h
+  have h' : ∀ᵐ x ∂dA, f x = g x := ae_dA ▸ h
   unfold pairEnergy
   refine lintegral_congr_ae (h'.mono fun z hz => lintegral_congr_ae (h'.mono fun w hw => ?_))
   simp only [hz, hw]
@@ -690,9 +645,7 @@ theorem lintegral_ball_congr_ae (k : ℂ → ℂ → ℝ≥0∞) (r : ℝ) {f g 
     (h : f =ᵐ[volume] g) :
     ∫⁻ w, ∫⁻ z in ball w r, ‖f z - f w‖ₑ * k w z ∂dA ∂dA =
       ∫⁻ w, ∫⁻ z in ball w r, ‖g z - g w‖ₑ * k w z ∂dA ∂dA := by
-  have h' : ∀ᵐ x ∂dA, f x = g x := by
-    unfold dA
-    exact (Measure.smul_absolutelyContinuous).ae_le h
+  have h' : ∀ᵐ x ∂dA, f x = g x := ae_dA ▸ h
   refine lintegral_congr_ae (h'.mono fun w hw => lintegral_congr_ae
     (ae_restrict_of_ae (h'.mono fun z hz => ?_)))
   simp only [hz, hw]

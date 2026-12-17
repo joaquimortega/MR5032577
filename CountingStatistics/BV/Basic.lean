@@ -141,13 +141,6 @@ theorem weightedVariation_const_mul {c : ℝ} (hc : 0 ≤ c) (ω f : ℂ → ℝ
 
 /-! ### Localisation of the weight (B6) -/
 
-/-- A smooth cutoff: `χ = 1` near the compact set `K`, `0 ≤ χ ≤ 1`, `tsupport χ ⊆ W`. -/
-theorem exists_smooth_cutoff {K W : Set ℂ} (hK : IsCompact K) (hW : IsOpen W) (hKW : K ⊆ W) :
-    ∃ χ : ℂ → ℝ, ContDiff ℝ (⊤ : ℕ∞) χ ∧ HasCompactSupport χ ∧ tsupport χ ⊆ W ∧
-      (∀ z, 0 ≤ χ z ∧ χ z ≤ 1) ∧ ∀ z ∈ K, χ =ᶠ[𝓝 z] fun _ => 1 := by
-  obtain ⟨χ, hχ, hr, h1, hc, hs⟩ := hK.exists_contDiff_cutoff_eventuallyEq_one hW hKW
-  exact ⟨χ, hχ, hc, hs, fun z => hr (mem_range_self z), h1⟩
-
 /-- Localisation (B6): only the values of the weight on a neighbourhood `W` of a compact set `K`
 containing the support of `f` matter.  If `ω₁ ≤ ω₂` on `W` and `ω₂ ≥ 0` everywhere, then
 `[f]^{ω₁} ≤ [f]^{ω₂}`. -/
@@ -155,7 +148,8 @@ theorem weightedVariation_le_of_le_on {K W : Set ℂ} (hK : IsCompact K) (hW : I
     (hKW : K ⊆ W) {f : ℂ → ℝ} (hf : Function.support f ⊆ K) {ω₁ ω₂ : ℂ → ℝ}
     (h₂ : ∀ z, 0 ≤ ω₂ z) (h : ∀ z ∈ W, ω₁ z ≤ ω₂ z) :
     weightedVariation ω₁ f ≤ weightedVariation ω₂ f := by
-  obtain ⟨χ, hχ, -, hχW, hχr, hχ1⟩ := exists_smooth_cutoff hK hW hKW
+  obtain ⟨χ, hχ, hχr, hχ1, -, hχW⟩ := hK.exists_contDiff_cutoff_eventuallyEq_one hW hKW
+  replace hχr : ∀ z, χ z ∈ Icc 0 1 := fun z => hχr (mem_range_self z)
   refine weightedVariation_le_of_forall fun ψ hψ => ?_
   have hψ' : IsTestField ω₂ (fun z => χ z • ψ z) := by
     refine ⟨hχ.smul hψ.1, hψ.2.1.smul_left (f := χ), fun z => ?_⟩

@@ -75,16 +75,6 @@ theorem exists_uniform_closedBall {W : Set (ℂ × ℂ)} (hW : IsOpen W) {L : Se
   refine ⟨δ, hδ, cthickening δ (antiDiag '' L), hD.cthickening, hδW, fun w hw q hq => ?_⟩
   exact mem_cthickening_of_dist_le q (w, conj w) δ _ ⟨w, hw, rfl⟩ (mem_closedBall.1 hq)
 
-/-- A continuous function that is positive on a compact set has a positive lower bound there. -/
-theorem exists_pos_forall_le_of_isCompact {f : ℂ → ℝ} {L : Set ℂ} (hL : IsCompact L)
-    (hf : ContinuousOn f L) (hpos : ∀ w ∈ L, 0 < f w) : ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ w ∈ L, a₀ ≤ f w := by
-  rcases L.eq_empty_or_nonempty with hLe | hLne
-  · refine ⟨1, one_pos, fun w hw => ?_⟩
-    rw [hLe] at hw
-    exact absurd hw (notMem_empty w)
-  · obtain ⟨w₀, hw₀, hmin⟩ := hL.exists_isMinOn hLne hf
-    exact ⟨f w₀, hpos w₀ hw₀, fun w hw => isMinOn_iff.1 hmin w hw⟩
-
 /-- Mean value inequality for `B₀` on a closed polydisc on which `F` is analytic. -/
 theorem norm_polB0_sub_le {F : ℂ × ℂ → ℂ} {V : Set (ℂ × ℂ)} (hV : IsOpen V)
     (hF : AnalyticOnNhd ℂ F V) {p : ℂ × ℂ} {δ Λ : ℝ} (hsub : closedBall p δ ⊆ V)
@@ -129,7 +119,7 @@ theorem exists_polarizationBounds {Q : ℂ → ℝ} {L : Set ℂ} (hL : IsCompac
   have hcont : ContinuousOn (fun w => (polB0 Q₂ w (conj w)).re) L :=
     continuous_re.comp_continuousOn
       (hP₀.continuousOn.comp (f := antiDiag) antiDiag.continuous.continuousOn hmemV)
-  obtain ⟨a₀, ha₀, ha₀L⟩ := exists_pos_forall_le_of_isCompact hL hcont fun w hw => by
+  obtain ⟨a₀, ha₀, ha₀L⟩ := hL.exists_forall_le' hcont fun w hw => by
     rw [hB0 w hw, ofReal_re]
     exact hpos w hw
   -- the Lipschitz bound of `B₀` on the polydiscs
