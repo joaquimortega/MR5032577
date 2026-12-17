@@ -64,6 +64,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-42 | 11 | C | "predroplet = S_Q ∪ 𝒩, σ_Q(𝒩) = 0" only says S_Q ⊆ {Q̌ = Q} | — |
 | N-43 | 3, 11 | C | S_Q := supp σ_Q not stated; minimisation class; normalisation | `droplet`, `equilibriumMeasure` |
 | N-44 | 14 | T | "convex body" → "convex set" | — |
+| N-45 | 2 | C | "Manifold of normal matrices" is singular at repeated eigenvalues; dM = ℋ^{n²+n} | `normalMatrixVolume` |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -685,6 +686,17 @@ Ginibre `σ = 𝟙_D dA`, `I_Q(σ) = 3/4`, `Q̌ + 2U_Q = 1`. (M16 author; rv11.)
 ## N-44 (T). "Convex body" (p. 14)
 
 Should be "convex set". (M15 author; rv10.)
+
+## N-45 (C). "The manifold of normal matrices" (p. 2, (1))
+
+"`dM` is the Riemannian volume form on the manifold of normal matrices, induced by the standard
+metric in `ℂ^{n²}`": for `n ≥ 2` the set of normal matrices is not an embedded `C¹` submanifold of
+`ℂ^{n²}` (it is a cone, and at a matrix with repeated eigenvalues the tangent cone spans
+`n² + Σ m_j² > n² + n` real dimensions). The normal matrices with distinct eigenvalues form an
+embedded submanifold of real dimension `n² + n` whose complement in the normal matrices is null for
+the `(n² + n)`-dimensional Hausdorff measure, so `dM` is that Hausdorff measure restricted to the
+normal matrices; "volume form" should read "volume measure". (M17 author; rv12.)
+**Formalization.** `normalMatrixVolume`, `normalMatrixVolume_eq_restrict_separable` (M17).
 
 ## Implementation log
 
