@@ -1021,3 +1021,30 @@ theorem theorem12_ginibre_uniform {R : ℝ} (hR : 0 < R) {K : Set ℝ} (hK : IsC
   cases (§0; the local estimate `abs_log_poissonWeight_add_le` on all `k` with `|k - x| ≤ x/2`,
   `x ∈ [0.05, 10⁵]`: `|ε|/η ≤ 0.5`); do not change constants.
 - Build each file with `scripts/lbuild CountingStatistics.GinibreEdge.Poisson` etc.
+
+## Implementation notes
+
+All 47 `sorry`s are proved; no `sorry`, axiom or `set_option` remains. Deviations from the doc:
+
+- **F1.** `edgeBound_edgeWidth_le` now has the constant `1000` (proof: private
+  `edgeBound_le_aux`, with crude bounds `2L+1 ≤ 3L`, `1/(2√π) ≤ 1`, `L ≤ 2u√x`, `L ≤ 4xu/5`, giving
+  about `335 u/√x`). `tendsto_edgeBound` needed no change in the constant (it only uses the lemma).
+- **F2.** New helper `abs_poissonWeight_sub_gaussCell_le` (Asymptotics.lean), used in
+  `abs_poissonCDF_sub_gaussTail_le`; the head (i)+(ii) of that proof is the private `head_le`.
+- **F3.** New helper `edgeScaling_bounds` (Asymptotics.lean), used in
+  `tendstoUniformlyOn_edgeSum`.
+- **F9.** `log_factorial_eq_stirling` is proved from Tau Ceti's Binet remainder
+  (`TauCeti.stirlingRemainder_ofReal`, `_re_pos`, `_re_lt`, `Real.Gamma_nat_eq_factorial`); the
+  import `TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Remainder` was added to `Poisson.lean`
+  and `log_stirlingSeq_le` was deleted (unused).
+- **F6.** New theorem `theorem12_ginibre_uniform_arcLength` (target written as in Theorem 1.2),
+  proved from `theorem12_ginibre_uniform` and `lintegral_sphere_sqrt_qLap_dilatedGinibre`.
+- **F7, F8.** Docstrings of `theorem12_ginibre` and `edgeDilation_dilatedGinibre`; the redundant
+  import `CountingStatistics.EdgeIntegrals` was removed from `GinibreEdge.lean`.
+- Other private helpers: `eta_mul_exp_le` (Poisson), `integral_Ioi_edgePsi_le_aux`,
+  `abs_integral_window_end_le`, `edgeBound_le_aux`, `head_le` (Asymptotics).
+- `eventually_edgeWidth` uses `(log x)^3/x → 0` once (not for `k = 1, 3`): for `x ≥ e` one has
+  `log x ≤ (log x)^3`.
+- `sq_div_two_le_one_sub_mul_log_add`: as in the doc (`monotoneOn_of_deriv_nonneg`).
+- Doc §0 numerical remark (F5): the hypotheses of the master estimate for `L(x)` hold for
+  `x ≥ 3.55·10⁶`, not `3.2·10⁶` (only used through `∀ᶠ`).

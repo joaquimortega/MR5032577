@@ -100,7 +100,7 @@ theorem mem_edgeTube_dilatedGinibre {R : ℝ} (hR : 0 < R) {n : ℕ} (hn : n ≠
 
 /-- **The microscopic dilations of the dilated Ginibre droplet** (12): for `n ≥ 1`,
 `A_n(δ) = D(0, R(1 + δ/√(2n)))` for `δ > 0` and `D̄(0, R(1 + δ/√(2n)))` for `δ ≤ 0` (for
-`δ ≤ -√(2n)` the closed disc of negative radius is empty, and for `δ = -√(2n)` it is `{0}`). -/
+`δ < -√(2n)` the closed disc of negative radius is empty, and for `δ = -√(2n)` it is `{0}`). -/
 theorem edgeDilation_dilatedGinibre {R : ℝ} (hR : 0 < R) {n : ℕ} (hn : n ≠ 0) (δ : ℝ) :
     edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ =
       if 0 < δ then ball 0 (R * (1 + δ / √(2 * n)))
@@ -184,19 +184,57 @@ theorem preimage_smul_closedBall {R : ℝ} (hR : 0 < R) (ρ : ℝ) :
 (rotation by `e^{iπ/(j-k)}` multiplies the integral by `-1`; no integrability needed). -/
 theorem integral_pow_mul_conj_pow_mul_radial_of_ne {j k : ℕ} (hjk : j ≠ k) (g : ℝ → ℂ) :
     ∫ z : ℂ, z ^ j * conj z ^ k * g ‖z‖ = 0 := by
-  sorry
+  have hjk' : (j : ℂ) - k ≠ 0 := sub_ne_zero.2 (by exact_mod_cast hjk)
+  set θ : ℝ := π / ((j : ℝ) - k) with hθ
+  set a : ℂ := cexp (θ * I) with ha_def
+  have ha : ‖a‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
+  have hconj : conj a = cexp (-(θ * I)) := by
+    rw [ha_def, ← Complex.exp_conj]
+    simp [Complex.conj_ofReal]
+  have hc : a ^ j * conj a ^ k = -1 := by
+    rw [hconj, ha_def, ← Complex.exp_natCast_mul, ← Complex.exp_natCast_mul, ← Complex.exp_add]
+    have e : (j : ℂ) * (θ * I) + k * (-(θ * I)) = π * I := by
+      rw [hθ]
+      push_cast
+      field_simp
+      ring
+    rw [e, Complex.exp_pi_mul_I]
+  have hf : ∀ z : ℂ, (a * z) ^ j * conj (a * z) ^ k * g ‖a * z‖ =
+      (a ^ j * conj a ^ k) * (z ^ j * conj z ^ k * g ‖z‖) := by
+    intro z
+    rw [norm_mul, ha, one_mul, map_mul]
+    ring
+  have key := integral_comp_mul_left_of_norm_eq_one
+    (fun z : ℂ => z ^ j * conj z ^ k * g ‖z‖) ha
+  simp only [hf, integral_const_mul, hc] at key
+  linear_combination (-1 / 2 : ℂ) * key
 
 /-- **Radial integrals** on `ℂ`: `∫ g(|z|) dx dy = 2π ∫_0^∞ y g(y) dy`. -/
 theorem integral_radial (g : ℝ → ℝ) :
     ∫ z : ℂ, g ‖z‖ = 2 * π * ∫ y in Ioi (0 : ℝ), y * g y := by
-  sorry
+  rw [integral_fun_norm_addHaar volume g, Complex.finrank_real_complex]
+  have : volume.real (ball (0 : ℂ) 1) = π := by simp [Measure.real, Complex.volume_ball]
+  simp [this, nsmul_eq_mul]
+  ring
 
 /-- **The incomplete Gamma integral**:
 `(2 n^{j+1}/j!) ∫_0^r y^{2j+1} e^{-n y²} dy = 1 - G_j(n r²)`. -/
 theorem integral_gamma_eq_one_sub_poissonCDF (n j : ℕ) (r : ℝ) :
     ∫ y in (0 : ℝ)..r, 2 * (n : ℝ) ^ (j + 1) / j.factorial * (y ^ (2 * j + 1) *
       Real.exp (-(n * y ^ 2))) = 1 - poissonCDF (n * r ^ 2) j := by
-  sorry
+  have hF : ∀ y : ℝ, HasDerivAt (fun y => -poissonCDF (n * y ^ 2) j)
+      (2 * (n : ℝ) ^ (j + 1) / j.factorial * (y ^ (2 * j + 1) * Real.exp (-(n * y ^ 2)))) y := by
+    intro y
+    have h := ((hasDerivAt_poissonCDF j (n * y ^ 2)).comp y
+      ((hasDerivAt_pow 2 y).const_mul (n : ℝ))).neg
+    refine h.congr_deriv ?_
+    simp only [poissonWeight, mul_pow, ← pow_mul]
+    push_cast
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => hF y)
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  simp [poissonCDF_zero_left]
+  ring
 
 /-- The radial integral of the diagonal Gram entries:
 `∫_{|z| ≤ r} |z|^{2j} e^{-n|z|²} dx dy = 2π ∫_0^r y^{2j+1} e^{-n y²} dy` for `r ≥ 0`. -/
@@ -204,12 +242,36 @@ theorem integral_norm_pow_mul_exp_closedBall (n j : ℕ) {r : ℝ} (hr : 0 ≤ r
     ∫ z : ℂ, ‖z‖ ^ (2 * j) * Real.exp (-(n * ‖z‖ ^ 2)) *
         (closedBall (0 : ℂ) r).indicator (fun _ => (1 : ℝ)) z =
       2 * π * ∫ y in (0 : ℝ)..r, y ^ (2 * j + 1) * Real.exp (-(n * y ^ 2)) := by
-  sorry
+  set g : ℝ → ℝ := fun y => y ^ (2 * j) * Real.exp (-(n * y ^ 2)) *
+    (Iic r).indicator (fun _ => (1 : ℝ)) y with hg
+  have hg' : (fun z : ℂ => ‖z‖ ^ (2 * j) * Real.exp (-(n * ‖z‖ ^ 2)) *
+      (closedBall (0 : ℂ) r).indicator (fun _ => (1 : ℝ)) z) = fun z => g ‖z‖ := by
+    funext z
+    simp only [hg, Set.indicator, mem_closedBall, dist_zero_right, mem_Iic]
+  rw [hg', integral_radial]
+  congr 1
+  have hy : ∀ y : ℝ, y * g y =
+      (Iic r).indicator (fun y => y ^ (2 * j + 1) * Real.exp (-(n * y ^ 2))) y := by
+    intro y
+    by_cases h : y ≤ r
+    · simp only [hg, Set.indicator, mem_Iic, h, ite_true, mul_one]
+      ring
+    · simp [hg, Set.indicator, h]
+  simp_rw [hy]
+  rw [setIntegral_indicator measurableSet_Iic, Set.Ioi_inter_Iic,
+    intervalIntegral.integral_of_le hr]
 
 /-- The Gram matrix only depends on the test function up to a Lebesgue null set. -/
 theorem gram_congr_ae {Q : ℂ → ℝ} {n : ℕ} {p : ℕ → ℂ[X]} {h₁ h₂ : ℂ → ℂ}
     (h : h₁ =ᵐ[volume] h₂) : gram Q n p h₁ = gram Q n p h₂ := by
-  sorry
+  ext j k
+  simp only [gram, Matrix.of_apply]
+  refine integral_congr_ae ?_
+  have h' : h₁ =ᵐ[dA] h₂ := by
+    unfold dA
+    exact Measure.ae_smul_measure h _
+  filter_upwards [h'] with z hz
+  rw [hz]
 
 /-- **The Gram matrix of a closed centred disc** for the Ginibre ensemble is diagonal:
 `G_{jk} = δ_{jk} (1 - G_j(n r²))`. -/
@@ -217,7 +279,46 @@ theorem gram_ginibre_closedBall (n : ℕ) {r : ℝ} (hr : 0 ≤ r) :
     gram ginibreQ n (ginibrePoly n)
         (fun z => (((closedBall (0 : ℂ) r).indicator (fun _ => (1 : ℝ)) z : ℝ) : ℂ)) =
       Matrix.diagonal fun j : Fin n => ((1 - poissonCDF (n * r ^ 2) j : ℝ) : ℂ) := by
-  sorry
+  set g : ℝ → ℂ := fun y =>
+    ((Real.exp (-(n * y ^ 2)) * (Iic r).indicator (fun _ => (1 : ℝ)) y : ℝ) : ℂ) with hg
+  have hpt : ∀ z : ℂ, (Real.exp (-((n : ℝ) * ‖z‖ ^ 2)) : ℂ) *
+      (((closedBall (0 : ℂ) r).indicator (fun _ => (1 : ℝ)) z : ℝ) : ℂ) = g ‖z‖ := by
+    intro z
+    simp only [hg, Set.indicator, mem_closedBall, dist_zero_right, mem_Iic]
+    split_ifs <;> simp
+  have hpt2 : ∀ (j k : ℕ) (z : ℂ), (ginibrePoly n j).eval z * conj ((ginibrePoly n k).eval z) *
+      (weight ginibreQ n z : ℂ) *
+        (((closedBall (0 : ℂ) r).indicator (fun _ => (1 : ℝ)) z : ℝ) : ℂ) =
+      ((√((n : ℝ) ^ (j + 1) / j.factorial) * √((n : ℝ) ^ (k + 1) / k.factorial) : ℝ) : ℂ) *
+        (z ^ j * conj z ^ k * g ‖z‖) := by
+    intro j k z
+    rw [ginibre_integrand_eq, ← hpt]
+    ring
+  ext j k
+  simp only [gram, Matrix.of_apply]
+  simp_rw [hpt2]
+  rw [integral_dA, integral_const_mul]
+  by_cases hjk : j = k
+  · subst hjk
+    have h1 : ∀ z : ℂ, z ^ (j : ℕ) * conj z ^ (j : ℕ) * g ‖z‖ =
+        ((‖z‖ ^ (2 * (j : ℕ)) * Real.exp (-(n * ‖z‖ ^ 2)) *
+          (closedBall (0 : ℂ) r).indicator (fun _ => (1 : ℝ)) z : ℝ) : ℂ) := by
+      intro z
+      rw [← hpt, ← mul_pow, Complex.mul_conj', pow_mul]
+      push_cast
+      ring
+    simp_rw [h1]
+    rw [integral_complex_ofReal, integral_norm_pow_mul_exp_closedBall n j hr,
+      Matrix.diagonal_apply_eq, ← integral_gamma_eq_one_sub_poissonCDF n j r,
+      intervalIntegral.integral_const_mul,
+      Real.mul_self_sqrt (by positivity), Complex.real_smul]
+    push_cast
+    have : (((j : ℕ).factorial : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)
+    have : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
+    field_simp
+  · rw [integral_pow_mul_conj_pow_mul_radial_of_ne (Fin.val_ne_of_ne hjk) g,
+      Matrix.diagonal_apply_ne _ hjk]
+    simp
 
 /-- The Gram matrix of any set between the open and the closed centred disc of radius `r`
 (the circle is a null set). -/
@@ -225,7 +326,18 @@ theorem gram_ginibre_disc (n : ℕ) {r : ℝ} (hr : 0 ≤ r) {D : Set ℂ} (h1 :
     (h2 : D ⊆ closedBall 0 r) :
     gram ginibreQ n (ginibrePoly n) (fun z => ((D.indicator (fun _ => (1 : ℝ)) z : ℝ) : ℂ)) =
       Matrix.diagonal fun j : Fin n => ((1 - poissonCDF (n * r ^ 2) j : ℝ) : ℂ) := by
-  sorry
+  have hae : D =ᵐ[volume] closedBall (0 : ℂ) r := by
+    rw [ae_eq_set]
+    constructor
+    · rw [Set.sdiff_eq_empty.2 h2, measure_empty]
+    · refine measure_mono_null (fun z hz => ?_) (Measure.addHaar_sphere volume (0 : ℂ) r)
+      have hz' : z ∈ closedBall (0 : ℂ) r \ ball 0 r := ⟨hz.1, fun h => hz.2 (h1 h)⟩
+      rwa [closedBall_sdiff_ball] at hz'
+  rw [← gram_ginibre_closedBall n hr]
+  refine gram_congr_ae ?_
+  have := (indicator_ae_eq_of_ae_eq_set (f := fun _ : ℂ => (1 : ℝ)) hae)
+  filter_upwards [this] with z hz
+  rw [hz]
 
 /-- **The number variance of a centred disc** for the Ginibre ensemble:
 `Var N_D = Σ_{j<n} G_j(n r²) (1 - G_j(n r²))` for measurable `D(0, r) ⊆ D ⊆ D̄(0, r)`. -/

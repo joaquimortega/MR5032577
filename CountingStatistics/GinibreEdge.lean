@@ -3,7 +3,6 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.EdgeIntegrals
 import CountingStatistics.Printed
 import CountingStatistics.GinibreEdge.Variance
 import CountingStatistics.GinibreEdge.Asymptotics
@@ -31,7 +30,9 @@ measure).
 
 * `CS.theorem12_ginibre` (pinned): Theorem 1.2 (corrected) for `Q_R`.
 * `CS.theorem12_ginibre_uniform`: the same, uniformly for `δ` in compact sets (as claimed on
-  p. 7).
+  p. 7), with the target written as `f(δ)/√π`.
+* `CS.theorem12_ginibre_uniform_arcLength`: the same, with the target written as
+  `f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`, as in Theorem 1.2.
 
 See `blueprint/M13_GinibreEdge.md`.
 -/
@@ -52,7 +53,11 @@ theorem lintegral_sphere_sqrt_qLap_dilatedGinibre {R : ℝ} (hR : 0 < R) :
   field_simp
 
 /-- **Theorem 1.2, corrected** (p. 7; NOTEBOOK N-08), for the dilated Ginibre ensemble
-`Q_R(z) = |z|²/R²`: `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. -/
+`Q_R(z) = |z|²/R²`: `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`.
+
+Here the droplet is `S_Q = D̄(0, R)` (the equilibrium measure is `ΔQ_R dA = R⁻² dA`, of mass 1
+on it), `∂S_Q = sphere 0 R = frontier (closedBall 0 R)`, and `ν(z) = z/R` is the outward normal.
+The right side equals `f(δ)/√π` (`CS.lintegral_sphere_sqrt_qLap_dilatedGinibre`). -/
 theorem theorem12_ginibre {R : ℝ} (hR : 0 < R) (δ : ℝ) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
         numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
@@ -89,5 +94,26 @@ theorem theorem12_ginibre_uniform {R : ℝ} (hR : 0 < R) {K : Set ℝ} (hK : IsC
   simp only
   rw [numberVariance_edgeDilation_dilatedGinibre hR hn.1 hδ'.le,
     ENNReal.toReal_ofReal (edgeSum_nonneg (by positivity) n)]
+
+/-- **Theorem 1.2, corrected, uniformly for `δ` in compact sets**, with the right side written as
+in Theorem 1.2: `f(δ)/(2π√π) ∫_{|z|=R} √ΔQ dℋ¹` (equal to `f(δ)/√π` by
+`CS.lintegral_sphere_sqrt_qLap_dilatedGinibre`). -/
+theorem theorem12_ginibre_uniform_arcLength {R : ℝ} (hR : 0 < R) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) => (numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
+        (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ)).toReal /
+          √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z)
+          ∂μH[1]).toReal) atTop K := by
+  have e : (fun δ : ℝ => edgeProfile δ / (2 * π * √π) *
+      (∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z)
+        ∂μH[1]).toReal) = fun δ => edgeProfile δ / √π := by
+    funext δ
+    rw [lintegral_sphere_sqrt_qLap_dilatedGinibre hR,
+      ENNReal.toReal_ofReal (by positivity : (0 : ℝ) ≤ 2 * π)]
+    field_simp
+  rw [e]
+  exact theorem12_ginibre_uniform hR hK
 
 end CS
