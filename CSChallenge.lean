@@ -35,9 +35,10 @@ checked by `lake comparator`), so it must stay free of project imports.
   system of orthonormal polynomials (eq. (5)); the identities (8)–(9) are theorems.
 * The estimates (14)–(15) and (17) of Section 2, quoted by the paper from the literature, are
   hypotheses (`CS.KernelEstimates`); everything else used in Section 5 is derived from them.
-* Junk values (none reaches a main statement, see `reviews/rv6_defs_statements.md`): if the weight
-  `ω` is negative at some point there is no test field and `weightedVariation ω f = 0`; if the
-  normalising constant `Z_n = ∫ jointDensity` is infinite, `eigenvalueLaw Q n = 0` and
+* Junk values (none reaches a main statement; see `reviews/rv6_defs_statements.md`, and for
+  `orthoPolys`, `obstacle`, `equilibriumMeasure`, `droplet` `reviews/rv13_M14_Final.md` §1.3): if
+  the weight `ω` is negative at some point there is no test field and `weightedVariation ω f = 0`;
+  if the normalising constant `Z_n = ∫ jointDensity` is infinite, `eigenvalueLaw Q n = 0` and
   `numberVariance Q n A = 0` (`Z_n ∈ (0, ∞)` for `Q` continuous with the growth (2), and whenever
   an orthonormal system exists: `lintegral_jointDensity_pos_lt_top`, `OrthoPolys.lean`).
 -/
@@ -577,7 +578,10 @@ theorem theorem11_hausdorff_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
 
-/-- ★ Corollary 5.8 (p. 27; NOTEBOOK N-15), in the paper's terms. -/
+/-- ★ Corollary 5.8 (p. 27), corrected (NOTEBOOK N-15), in the paper's terms: for a compact
+`L ⊂ S̊_Q` there is `C` with `Var N_A ≤ √n [𝟙_A]^{√ΔQ}_BV/(2π√π) + C([𝟙_A]^{√ΔQ}_BV + 1)` for every
+`n` and every Borel `A ⊆ L`. The hypotheses on `Q` are those of Theorem 1.1, weaker than the
+printed ones (real analytic on a neighbourhood of `S_Q`, `ΔQ > 0` on `S_Q`). -/
 theorem cor58_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))

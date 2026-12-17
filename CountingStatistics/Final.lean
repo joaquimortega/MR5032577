@@ -21,9 +21,10 @@ Theorem 1.1, Proposition 5.1 and Corollary 5.8 with every object of the paper de
 * the bulk `S̊_Q`, the interior of the droplet `S_Q = supp σ_Q` of the equilibrium measure
   (`CS.droplet`, `Equilibrium.lean`).
 
-The hypotheses on `Q` are those of Theorem 1.1 (p. 5): `Q` of class `C²` with the growth (2), real
-analytic on `S̊_Q` and `ΔQ > 0` there; the only hypothesis on the kernels is that the estimates
-(14)–(15) and (17), quoted by the paper from [Berman] and [AHM], hold on `S̊_Q`
+The hypotheses on `Q` are those of Theorem 1.1 (p. 5) and of p. 2, with `ΔQ > 0` required only on
+the bulk: `Q` of class `C²` with the growth (2), real analytic on `S̊_Q`, and `ΔQ > 0` on `S̊_Q`
+(the paper assumes it on `S_Q`, a stronger hypothesis); the only hypothesis on the kernels is that
+the estimates (14)–(15) and (17), quoted by the paper from [Berman] and [AHM], hold on `S̊_Q`
 (`CS.KernelEstimates`). The statements are corollaries of `Canonical.lean`, with `Qc := Q̌`
 (`CS.bulkPotential_obstacle`) and `U := S̊_Q`.
 
@@ -36,8 +37,8 @@ open scoped ENNReal NNReal Topology Real ComplexConjugate
 
 namespace CS
 
-/-- The hypotheses of Theorem 1.1 on `Q` (p. 5), with the true obstacle function and the true bulk,
-give `CS.BulkPotential`. -/
+/-- The hypotheses of Theorem 1.1 on `Q` (p. 5; `ΔQ > 0` only on the bulk), with the true obstacle
+function and the true bulk, give `CS.BulkPotential`. -/
 theorem bulkPotential_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
@@ -91,7 +92,10 @@ theorem theorem11_hausdorff_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
         ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1])) :=
   theorem11_hausdorff_canonical (bulkPotential_droplet hQ hgrowth han hpos) hE hL hLU hA hAL
 
-/-- ★ Corollary 5.8 (p. 27; NOTEBOOK N-15), in the paper's terms. -/
+/-- ★ Corollary 5.8 (p. 27), corrected (NOTEBOOK N-15), in the paper's terms: for a compact
+`L ⊂ S̊_Q` there is `C` with `Var N_A ≤ √n [𝟙_A]^{√ΔQ}_BV/(2π√π) + C([𝟙_A]^{√ΔQ}_BV + 1)` for every
+`n` and every Borel `A ⊆ L`. The hypotheses on `Q` are those of Theorem 1.1, weaker than the
+printed ones (real analytic on a neighbourhood of `S_Q`, `ΔQ > 0` on `S_Q`). -/
 theorem cor58_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))

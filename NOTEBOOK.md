@@ -43,14 +43,14 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-21 | 14–18 | G | Bookkeeping of `𝒦̂_n` and `A₀` in Section 4 | — |
 | N-22 | 22–23 | G | Lemma 5.3: the uniform factor `1 + O(1/√n)` is not proved (not needed) | `exists_pairEnergy_gaussEnergy` |
 | N-23 | 31–33 | G | (30) not uniform for `ξ + η ≪ 0`; the localization is external, and [AHM2, Prop. 3.6] gives only its exterior half (rv9) | `EdgeLocalization` (hypothesis) |
-| N-24 | 3 | C | Orthonormality "for `j, k = 0, 1, …`": only `j, k < n` is needed (and finite) | `IsOrthonormalPolys` |
+| N-24 | 3 | C | Orthonormality "for `j, k = 0, 1, …`": `p_j` need not exist for large `j`; only `j, k < n` is needed | `IsOrthonormalPolys` |
 | N-25 | 2–4 | C | (8), (9) are proved here from (3) (Andreief) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
 | N-26 | 10–11 | C | (14) needs "`w ∈ K`"; the `min(d_K, |z-w|)` in (17) is essential | `KernelEstimates` |
 | N-27 | 4 | **E** | `lim N_A/n = ∫_A ΔQ dA` needs `A ∩ S_Q` | — |
 | N-28 | 31 | G | The derivation of (31): a sign error and a conditionally convergent step | `integral_exp_mul_norm_erfc_sq` |
 | N-29 | 6–7 | S | Theorem 1.2 for `Q_R` from an exact Poisson formula; uniform in `δ` | `theorem12_ginibre_uniform` |
 | N-30 | 6 | C | `A_n(δ)`: open vs closed disc; `|δ| > √(2n)` | `edgeDilation_dilatedGinibre` |
-| N-31 | 2–3 | C | Existence/uniqueness of `p_j` not stated; `0 < Z_n < ∞` needs continuity + (2) | `isOrthonormalPolys_orthoPolys` |
+| N-31 | 2–3 | C | Existence/uniqueness of `p_j` and `0 < Z_n < ∞` not stated; they follow from the standing assumptions (`C²`, (2)) | `isOrthonormalPolys_orthoPolys`, `eq_of_isOrthonormalPolys`, `lintegral_jointDensity_pos_lt_top` |
 | N-32 | 30 | T | Jacobian of tubular coordinates: `1 + κρ`, not `1 − κξ/…` | `det_tubeDeriv` |
 | N-33 | 6 | C | Global injectivity of `h_n` needs a chord-arc bound | `exists_isTubeRadius` |
 | N-34 | 31 | S | Lemma 6.1: additive error absorbed pointwise | `edgeKernelProfile_le_one` |
@@ -502,10 +502,11 @@ representation); with both tails the error in the "Hence" display is `≤ 8/(πT
 
 ## N-24 (C). Orthonormality (p. 3)
 
-"`∫ p_j p̄_k e^{-nQ} dA = δ_{jk}`, `j, k = 0, 1, …`": by (2) the moments `∫|z|^{2j} e^{-nQ}` are finite
-only for `j < n(1+η) - 1` (e.g. `Q = 2 log(1+|z|²)` satisfies (2) and has finite moments only for
-`j < 2n - 1`); only `j, k < n` are needed for (5). **Formalization:**
-`IsOrthonormalPolys` (Defs).
+"`∫ p_j p̄_k e^{-nQ} dA = δ_{jk}`, `j, k = 0, 1, …`": (2) guarantees finite moments
+`∫|z|^{2j} e^{-nQ} dA` only for `j < n(1+η) − 1`, and no more in general: `Q = 2 log(1+|z|²)`
+(real analytic, `ΔQ > 0`, (2) with `liminf = 2`) has finite moments only for `j < 2n − 1`, so
+`p_j` does not exist for `j ≥ 2n − 1`. Only `j, k < n` are needed for (5); the `p_j = p_{n,j}`
+depend on `n` (N-25). (rv13.) **Formalization:** `IsOrthonormalPolys` (Defs).
 
 ## N-25 (C). (8) and (9) (pp. 2–4)
 
@@ -578,18 +579,25 @@ droplet; only `n → ∞` with `δ` fixed matters. (M13 author.)
 ## N-31 (C). Existence and uniqueness of the orthonormal polynomials; `Z_n` (pp. 2–3)
 
 The paper does not state that the planar orthonormal polynomials `p_j` (`j < n`) exist or are
-unique. Existence holds exactly when the moment matrix `(∫ z^i z̄^k e^{-nQ} dA)_{i,k<n}` is
-positive definite; under continuity and (2) the moments `∫|z|^{2k} e^{-nQ} dA` are finite for
-`k + 1 < n(1+η)` (sharp for `Q = (1+η) log(1+|z|²)`), which covers `k ≤ n − 1`. Uniqueness for
-`j < n` (inverse Cholesky factors are unique) makes the kernel (5) well defined. On p. 2, "(2)
-assures us that `𝒵_n` exists" concerns the constant of (1); for `Z_n` in (3) the paper only says
-`Z_n > 0`. Formally `0 < Z_n < ∞` under continuity and (2); (2) alone is not enough for measurable
-`Q` (`Q = 2 log|z|²` gives `e^{-nQ} = |z|^{-4n}`, not integrable at `0`). (M14 author.)
+unique, nor that `Z_n < ∞`; all three follow from its standing assumptions (p. 2: "`Q` is `C²`
+on `ℂ`" and (2)). Existence holds exactly when the moment matrix
+`(∫ z^i z̄^k e^{-nQ} dA)_{i,k<n}` is positive definite. For continuous `Q` with (2) the moments
+`∫|z|^{2k} e^{-nQ} dA` are finite for `k + 1 < n(1+η)` (sharp for `Q = (1+η) log(1+|z|²)`),
+which covers `k ≤ n − 1`, and the moment matrix is positive definite because a nonzero polynomial
+vanishes only on a null set. Uniqueness for `j < n` (inverse Cholesky factors are unique) makes
+the kernel (5) well defined. For the normalisations, the paper says that (2) "assures us that
+`𝒵_n` exists" (the constant of (1)) and that `Z_n > 0` (the constant of (3)); `0 < Z_n < ∞`
+follows from the same assumptions (`Z_n = n! ∏_j κ_j^{-2}`, N-25). The formalization uses only
+continuity and (2), less than the paper's `C²`. Some regularity is needed: for a merely
+measurable `Q`, (2) alone would not suffice (`Q = 2 log|z|²` off `0` gives `e^{-nQ} = |z|^{-4n}`,
+not integrable at `0`), but the paper's `C²` assumption excludes this. (M14 author; rv13.)
 
 **Formalization.** `isOrthonormalPolys_orthoPolys`, `eq_of_isOrthonormalPolys`,
-`corrKernel_eq_of_isOrthonormalPolys`, `lintegral_jointDensity_pos_lt_top` (M14); the main theorems
-without `p`: `theorem11_canonical`, `theorem11_hausdorff_canonical`, `prop51_canonical`,
-`cor58_canonical`.
+`corrKernel_eq_of_isOrthonormalPolys`, `lintegral_jointDensity_pos_lt_top`,
+`isProbabilityMeasure_eigenvalueLaw_of_growth` (M14); the main theorems without `p`:
+`theorem11_canonical`, `theorem11_hausdorff_canonical`, `prop51_canonical`, `cor58_canonical`;
+in the paper's own terms (`orthoPolys`, `Q̌`, `S̊_Q`): `theorem11_droplet`,
+`theorem11_hausdorff_droplet`, `prop51_droplet`, `cor58_droplet`.
 
 ## N-32 (T). The Jacobian of the tubular coordinates (p. 30)
 
@@ -704,4 +712,25 @@ number of eigenvalues of `M` in `A` (`numberVariance_eq_evariance_eigenvalueCoun
 
 ## Implementation log
 
-(none yet)
+Statement changes made after the statements were frozen (each authorised by the coordinator after a
+review; `scripts/check_statements.py` lists them against the freeze tag):
+
+* I-01 (rv4 F3, F4; M02): `divergence_const_smul` without `hψ`; `norm_mollify_le` without `hf` and
+  `[CompleteSpace E]`; `weightedVariation_mollify_le_mul` without `hω` (unused hypotheses).
+* I-02 (rv5 F1, F2, F11; M06): `exists_pairEnergy_le_of_contDiff` without `HasCompactSupport g`,
+  `modelKernel_shift_le` without `hm`, `exists_eventually_gaussEnergy_le_pairEnergy` without
+  `Measurable f` (implied or unused).
+* I-03 (coordinator, M06): `exists_pairEnergy_le_of_contDiff`: the integral `∫⁻ z, ‖Dg‖√ΔQ` is
+  parenthesised; as frozen, the binder extended over the `+` term and the right side was `⊤`
+  (true but vacuous). Since then `scripts/check_binders.py` runs at every merge.
+* I-04 (rv8 F1, F2, F3, F9; M13): constant `220 → 1000` in `edgeBound_edgeWidth_le`; new helpers
+  `abs_poissonWeight_sub_gaussCell_le`, `edgeScaling_bounds`; `log_factorial_eq_stirling` from Tau
+  Ceti's Binet remainder, `log_stirlingSeq_le` removed.
+* I-05 (rv9 F2, F4; M12e, before the freeze): `EdgeLocalization` weakened to `∀ δ, ∃ M`;
+  `Measurable Q` instead of `Continuous Q` in the main theorems of Theorem 1.2.
+* I-06 (rv10 F2, rv11 F6, rv12 F3; M15, M16, M17): `setAverage_ball_test_eq` with a continuous test
+  function; `weightedEnergy_eq_top_of_logarithmicEnergy_eq_top` for lower semicontinuous `Q`;
+  `measurableSet_patchFrames` removed (unused).
+* I-07 (quality pass, both parts): helpers removed in favour of Mathlib/Tau Ceti lemmas or a single
+  project copy (30 declarations; reasons in `blueprint/QUALITY_PASS.md`). No pinned statement
+  changed.

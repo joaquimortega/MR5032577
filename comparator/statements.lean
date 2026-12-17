@@ -50,7 +50,10 @@ theorem theorem11_hausdorff_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
 
-/-- ★ Corollary 5.8 (p. 27; NOTEBOOK N-15), in the paper's terms. -/
+/-- ★ Corollary 5.8 (p. 27), corrected (NOTEBOOK N-15), in the paper's terms: for a compact
+`L ⊂ S̊_Q` there is `C` with `Var N_A ≤ √n [𝟙_A]^{√ΔQ}_BV/(2π√π) + C([𝟙_A]^{√ΔQ}_BV + 1)` for every
+`n` and every Borel `A ⊆ L`. The hypotheses on `Q` are those of Theorem 1.1, weaker than the
+printed ones (real analytic on a neighbourhood of `S_Q`, `ΔQ > 0` on `S_Q`). -/
 theorem cor58_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
