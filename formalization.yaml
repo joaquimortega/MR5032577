@@ -1,0 +1,683 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Universality for fluctuations of counting statistics of random normal matrices (Marzo–Molag–Ortega-Cerdà 2026)"
+  description: >-
+    A Lean 4 / Mathlib / Tau Ceti formalization of J. Marzo, L. Molag, J. Ortega-Cerdà,
+    "Universality for fluctuations of counting statistics of random normal matrices",
+    J. London Math. Soc. (2) 113 (2026), e70462 (MR5032577).
+
+    Setting. Q is a potential on ℂ, the random normal matrix model (1) is the probability measure
+    Z⁻¹ e^{-n Tr Q(M)} dM on n×n normal matrices, and its eigenvalues form a determinantal point
+    process with the law (3) and the correlation kernel 𝒦_n of the planar orthonormal polynomials of
+    e^{-nQ} dA; they accumulate on the droplet S_Q, the support of the equilibrium measure. The paper
+    studies the variance of the number N_A of eigenvalues in a set A.
+
+    Main results formalized:
+      - The matrix model (1) gives the eigenvalue law (3) (dM = the (n²+n)-dimensional Hausdorff
+        measure on the normal matrices), 0 < 𝒵_n < ∞, and the variance formulas (8), (9).
+      - The orthonormal polynomials (existence, uniqueness), the obstacle function Q̌ (the greatest
+        admissible subharmonic minorant), the equilibrium measure σ_Q and the droplet S_Q = supp σ_Q
+        (existence, uniqueness, compactness), all defined from Q.
+      - Theorem 1.1 (bulk): Var N_A/√n → (2π√π)⁻¹ ∫_{∂_*A} √ΔQ dℋ¹ for every Borel A ⋐ S̊_Q, also
+        in weighted-perimeter form, via Proposition 5.1 (with the corrected constant 1/(π√π)) and
+        Corollary 5.8, assuming the kernel estimates (14)–(15), (17) quoted from the literature;
+        unconditionally for the Ginibre ensemble, for which these estimates are proved.
+      - Theorem 1.2 (edge), corrected (arc length in place of harmonic measure): unconditionally for
+        the dilated Ginibre ensembles |z|²/R², uniformly for δ in compact sets; for general Q under
+        the corrected Lemmas 1.3, 1.4, the near-edge localization and the droplet geometry.
+      - The printed forms of Proposition 5.1, Lemmas 1.3, 1.4, 4.2, the closed form of p. 17 and
+        Theorem 1.2 are proved false.
+
+    The formalization was directed by an author of the paper (J. Ortega-Cerdà). Errors, gaps and
+    simplifications found in the source are recorded in NOTEBOOK.md (45 entries); a corrected
+    version of the paper is fixed/counting_statistics_fixed.pdf (162 changes).
+  authors:
+    - "Claude Opus 5.5 and Claude Sonnet 5.5 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Universality for fluctuations of counting statistics of random normal matrices"
+    authors:
+      - "Jordi Marzo"
+      - "Leslie Molag"
+      - "Joaquim Ortega-Cerdà"
+    id: "J. London Math. Soc. (2) 113 (2026), e70462; MR5032577"
+    type: "article"
+    location: "Theorems 1.1, 1.2, Lemmas 1.3, 1.4 (pp. 5–9); Sections 2–6 (pp. 10–33)"
+    relationship: "formalizes"
+    note: >-
+      The printed version (35 pages) is authoritative; the authors' TeX was used for quotations and
+      as the base of the corrected version. Proposition 5.1 has a wrong constant, Theorem 1.2 must
+      use arc length instead of harmonic measure, and Lemmas 1.3, 1.4, 4.2 and the closed form of
+      p. 17 are false as printed; all are proved false and proved in corrected form. Errors, gaps and
+      clarifications: NOTEBOOK.md (45 entries).
+    author_endorsement: "participated"
+  - title: "Bergman kernels for weighted polynomials and weighted equilibrium measures of ℂⁿ"
+    authors: ["Robert J. Berman"]
+    id: "Indiana Univ. Math. J. 58 (2009), no. 4, 1921–1946"
+    type: "article"
+    location: "Theorem 3.8"
+    relationship: "background"
+    note: "The first-order kernel approximation (14)–(15), assumed (KernelEstimates)."
+    author_endorsement: "n/a"
+  - title: "Berezin transform in polynomial Bergman spaces"
+    authors: ["Yacin Ameur", "Håkan Hedenmalm", "Nikolai Makarov"]
+    id: "Comm. Pure Appl. Math. 63 (2010), 1533–1584"
+    type: "article"
+    location: "Theorems 2.3, 2.12; Proposition 3.6"
+    relationship: "background"
+    note: >-
+      (14)–(15) and the off-diagonal decay (17), assumed (KernelEstimates); Proposition 3.6 gives
+      only the exterior half of the localization used in Section 6 (NOTEBOOK N-23).
+    author_endorsement: "n/a"
+  - title: "Planar orthogonal polynomials and boundary universality in the random normal matrix model"
+    authors: ["Håkan Hedenmalm", "Aron Wennman"]
+    id: "Acta Math. 227 (2021), no. 2"
+    type: "article"
+    location: "the orthogonal polynomial expansion (25)"
+    relationship: "background"
+    note: "Behind the corrected Lemmas 1.3, 1.4, assumed in the conditional Theorem 1.2 for general Q."
+    author_endorsement: "n/a"
+  - title: "Szegő type asymptotics for the reproducing kernel in spaces of full-plane weighted polynomials"
+    authors: ["Yacin Ameur", "Joakim Cronvall"]
+    id: "Comm. Math. Phys. 398 (2023), no. 3, 1291–1348"
+    type: "article"
+    location: "Szegő-type kernel asymptotics"
+    relationship: "background"
+    note: "Behind the corrected Lemma 1.4, assumed in the conditional Theorem 1.2 for general Q."
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: >-
+      Lake dependency (commit b1f62893): De Giorgi's and Federer's structure theorems (formula (24)),
+      the area formula, logarithmic potentials and energy, superharmonic functions and the envelope
+      theorem, Plancherel, the Binet–Stirling remainder, Andreief's identity, Haar measure on U(n),
+      the Schur and spectral coordinates; its Hermitian Weyl integration formula and its real-line
+      beta-gas equilibrium theory were templates for the normal-matrix model and the equilibrium
+      problem in ℂ.
+
+classification:
+  arxiv: ["math.PR", "math.CV", "math-ph"]
+  msc2020: ["60B20", "60G55", "31A05", "31A15", "30H20", "26B30"]
+
+status:
+  scope: >-
+    Everything stated in the paper except the inputs it quotes from the literature, which are
+    hypotheses of the corresponding theorems (stated in CountingStatistics/Defs.lean and checked
+    satisfiable for the Ginibre ensemble: proved for Theorem 1.1, numerically for Theorem 1.2).
+    Proved unconditionally: the matrix model (1) ⇒ the law (3); 0 < 𝒵_n < ∞; (8), (9); the
+    orthonormal polynomials; the obstacle function; the equilibrium measure and the droplet;
+    formula (24); Sections 4 and 6 (closed forms, Lemma 4.2 corrected, (31), Lemma 6.2, f(δ), the
+    constant); the counterexamples to the printed statements; Theorem 1.1 for Ginibre; the corrected
+    Theorem 1.2 for the dilated Ginibre ensembles (by an exact Poisson formula, NOTEBOOK N-29).
+    Proved under the kernel estimates (14)–(15), (17): Theorem 1.1, Proposition 5.1 (corrected),
+    Corollary 5.8. Proved under the corrected Lemmas 1.3, 1.4, the near-edge localization and the
+    droplet geometry: the corrected Theorem 1.2 for general Q, uniformly in δ (with Lemmas 6.1, 6.3
+    and the tubular coordinates). Not formalized: the kernel asymptotics themselves (Berman,
+    Ameur–Hedenmalm–Makarov, Hedenmalm–Wennman, Ameur–Cronvall), the regularity of the droplet,
+    the identity σ_Q = ΔQ 𝟙_{S_Q} dA and S_Q ⊆ {Q̌ = Q} for general Q, and the law of large numbers
+    of p. 4. About 26,000 lines in CountingStatistics/ (76 files, about 1,460 declarations); no sorry, no axiom, no
+    native_decide; warning-free build with the Mathlib standard linter set; #lint clean (0 errors in 1463
+    declarations); Tau Ceti quality pass (blueprint/QUALITY_PASS.md); 64 main theorems checked by
+    lake comparator.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "CS.prop51_droplet"
+      file: "CountingStatistics/Final.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.theorem11_droplet"
+      file: "CountingStatistics/Final.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.theorem11_hausdorff_droplet"
+      file: "CountingStatistics/Final.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.cor58_droplet"
+      file: "CountingStatistics/Final.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.ginibre_kernelEstimates_droplet"
+      file: "CountingStatistics/Final.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem11_droplet_ginibre"
+      file: "CountingStatistics/Final.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.normalMatrixVolume_eq_restrict_separable"
+      file: "CountingStatistics/MatrixModel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lintegral_charpoly_roots_matrixModel"
+      file: "CountingStatistics/MatrixModel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.isProbabilityMeasure_matrixModel"
+      file: "CountingStatistics/MatrixModel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.numberVariance_eq_evariance_eigenvalueCount"
+      file: "CountingStatistics/MatrixModel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.isReproducingFamily_corrKernel"
+      file: "CountingStatistics/Kernel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.variance_linearStatistic"
+      file: "CountingStatistics/Determinantal.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.numberVariance_eq_kernelVariance"
+      file: "CountingStatistics/Determinantal.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.weightedVariation_indicator_eq_lintegral"
+      file: "CountingStatistics/Perimeter.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.prop51"
+      file: "CountingStatistics/Bulk.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.prop51_printed_false"
+      file: "CountingStatistics/Bulk.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.theorem11"
+      file: "CountingStatistics/Bulk.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.theorem11_hausdorff"
+      file: "CountingStatistics/Bulk.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.cor58"
+      file: "CountingStatistics/Bulk.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.isGreatest_obstacle"
+      file: "CountingStatistics/Obstacle/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.isGreatest_obstacle_twoSided"
+      file: "CountingStatistics/Obstacle/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.bulkPotential_obstacle"
+      file: "CountingStatistics/Obstacle/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.eq_equilibriumMeasure_of_isMinOn"
+      file: "CountingStatistics/Equilibrium/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.eq_equilibriumMeasure_of_isMinOn_compactSupport"
+      file: "CountingStatistics/Equilibrium/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.isCompact_droplet"
+      file: "CountingStatistics/Equilibrium/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.droplet_ginibreQ"
+      file: "CountingStatistics/Equilibrium/Ginibre.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.isOrthonormalPolys_orthoPolys"
+      file: "CountingStatistics/OrthoPolys.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.eq_of_isOrthonormalPolys"
+      file: "CountingStatistics/OrthoPolys.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.isProbabilityMeasure_eigenvalueLaw_of_growth"
+      file: "CountingStatistics/OrthoPolys.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.prop51_canonical"
+      file: "CountingStatistics/Canonical.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.theorem11_canonical"
+      file: "CountingStatistics/Canonical.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.theorem11_hausdorff_canonical"
+      file: "CountingStatistics/Canonical.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.cor58_canonical"
+      file: "CountingStatistics/Canonical.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "(14)–(15): the first-order approximation of the Bergman kernel near the diagonal in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "R. J. Berman, Indiana Univ. Math. J. 58 (2009), Theorem 3.8; Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.3"
+        - statement: "(17): the off-diagonal decay of the Bergman kernel in the bulk (a hypothesis of the theorem, not an axiom)"
+          source: "Y. Ameur, H. Hedenmalm, N. Makarov, Comm. Pure Appl. Math. 63 (2010) [AmHeMa2], Theorem 2.12"
+    - declaration: "CS.qLap_ginibreQ"
+      file: "CountingStatistics/Ginibre/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.ginibre_isOrthonormalPolys"
+      file: "CountingStatistics/Ginibre/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.ginibre_bulkPotential"
+      file: "CountingStatistics/Ginibre/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.ginibre_kernelEstimates"
+      file: "CountingStatistics/Ginibre/Estimates.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem11_ginibre"
+      file: "CountingStatistics/GinibreBulk.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.prop51_printed_false_ginibre"
+      file: "CountingStatistics/GinibreBulk.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.obstacle_ginibreQ"
+      file: "CountingStatistics/Obstacle/Ginibre.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.integral_exp_quadratic_eq_erfc"
+      file: "CountingStatistics/Erfc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.integral_exp_quadratic_eq_erfc_printed_false"
+      file: "CountingStatistics/Erfc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma42"
+      file: "CountingStatistics/RiemannSum.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma42_printed_endpoint_false"
+      file: "CountingStatistics/RiemannSum.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma42_printed_false"
+      file: "CountingStatistics/RiemannSum.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma13_printed_false"
+      file: "CountingStatistics/Printed.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma14_printed_false"
+      file: "CountingStatistics/Printed.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma14_integral"
+      file: "CountingStatistics/Erfc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma14_integral_not_isBigO"
+      file: "CountingStatistics/Erfc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.integral_exp_mul_norm_erfc_sq"
+      file: "CountingStatistics/EdgeIntegrals.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma62"
+      file: "CountingStatistics/EdgeIntegrals.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.edgeProfile_zero"
+      file: "CountingStatistics/EdgeIntegrals.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.tendsto_edgeProfile_atBot"
+      file: "CountingStatistics/EdgeIntegrals.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.tendsto_edgeProfile_atTop"
+      file: "CountingStatistics/EdgeIntegrals.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.edge_constant"
+      file: "CountingStatistics/EdgeIntegrals.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.lemma63_integral"
+      file: "CountingStatistics/Printed.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem12_printed_false"
+      file: "CountingStatistics/Printed.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem12_ginibre"
+      file: "CountingStatistics/GinibreEdge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem12_ginibre_uniform"
+      file: "CountingStatistics/GinibreEdge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem12_ginibre_uniform_arcLength"
+      file: "CountingStatistics/GinibreEdge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem12_corrected"
+      file: "CountingStatistics/EdgeTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "the corrected Lemma 1.3 (asymptotics of the kernel at the edge; Hedenmalm–Wennman expansion) (a hypothesis of the theorem, not an axiom)"
+          source: "H. Hedenmalm, A. Wennman, Acta Math. 227 (2021); Y. Ameur, J. Cronvall, Comm. Math. Phys. 398 (2023); the paper, Lemma 1.3, as corrected in NOTEBOOK N-05, N-17"
+        - statement: "the corrected Lemma 1.4 (off-diagonal bound at the edge, base-point or Szegő form) (a hypothesis of the theorem, not an axiom)"
+          source: "H. Hedenmalm, A. Wennman, Acta Math. 227 (2021); Y. Ameur, J. Cronvall, Comm. Math. Phys. 398 (2023); the paper, Lemma 1.4, as corrected in NOTEBOOK N-07"
+        - statement: "the near-edge localization of the variance (pp. 32–33) (a hypothesis of the theorem, not an axiom)"
+          source: "the paper, pp. 32–33 (attributed to [AmHeMa2, Prop. 3.6], which gives the exterior half, and to Y. Ameur, J. Geom. Anal. 23 (2013)); NOTEBOOK N-23"
+        - statement: "the droplet is a C² Jordan domain with a conformal boundary angle (smooth boundary, Sakai) (a hypothesis of the theorem, not an axiom)"
+          source: "standard; assumed in Theorem 1.2"
+    - declaration: "CS.theorem12_corrected_uniform"
+      file: "CountingStatistics/EdgeTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "the corrected Lemma 1.3 (asymptotics of the kernel at the edge; Hedenmalm–Wennman expansion) (a hypothesis of the theorem, not an axiom)"
+          source: "H. Hedenmalm, A. Wennman, Acta Math. 227 (2021); Y. Ameur, J. Cronvall, Comm. Math. Phys. 398 (2023); the paper, Lemma 1.3, as corrected in NOTEBOOK N-05, N-17"
+        - statement: "the corrected Lemma 1.4 (off-diagonal bound at the edge, base-point or Szegő form) (a hypothesis of the theorem, not an axiom)"
+          source: "H. Hedenmalm, A. Wennman, Acta Math. 227 (2021); Y. Ameur, J. Cronvall, Comm. Math. Phys. 398 (2023); the paper, Lemma 1.4, as corrected in NOTEBOOK N-07"
+        - statement: "the near-edge localization of the variance (pp. 32–33) (a hypothesis of the theorem, not an axiom)"
+          source: "the paper, pp. 32–33 (attributed to [AmHeMa2, Prop. 3.6], which gives the exterior half, and to Y. Ameur, J. Geom. Anal. 23 (2013)); NOTEBOOK N-23"
+        - statement: "the droplet is a C² Jordan domain with a conformal boundary angle (smooth boundary, Sakai) (a hypothesis of the theorem, not an axiom)"
+          source: "standard; assumed in Theorem 1.2"
+    - declaration: "CS.theorem12_corrected_tendstoUniformlyOn"
+      file: "CountingStatistics/EdgeTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "the corrected Lemma 1.3 (asymptotics of the kernel at the edge; Hedenmalm–Wennman expansion) (a hypothesis of the theorem, not an axiom)"
+          source: "H. Hedenmalm, A. Wennman, Acta Math. 227 (2021); Y. Ameur, J. Cronvall, Comm. Math. Phys. 398 (2023); the paper, Lemma 1.3, as corrected in NOTEBOOK N-05, N-17"
+        - statement: "the corrected Lemma 1.4 (off-diagonal bound at the edge, base-point or Szegő form) (a hypothesis of the theorem, not an axiom)"
+          source: "H. Hedenmalm, A. Wennman, Acta Math. 227 (2021); Y. Ameur, J. Cronvall, Comm. Math. Phys. 398 (2023); the paper, Lemma 1.4, as corrected in NOTEBOOK N-07"
+        - statement: "the near-edge localization of the variance (pp. 32–33) (a hypothesis of the theorem, not an axiom)"
+          source: "the paper, pp. 32–33 (attributed to [AmHeMa2, Prop. 3.6], which gives the exterior half, and to Y. Ameur, J. Geom. Anal. 23 (2013)); NOTEBOOK N-23"
+        - statement: "the droplet is a C² Jordan domain with a conformal boundary angle (smooth boundary, Sakai) (a hypothesis of the theorem, not an axiom)"
+          source: "standard; assumed in Theorem 1.2"
+    - declaration: "CS.theorem12_corrected_szego"
+      file: "CountingStatistics/EdgeTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "the corrected Lemma 1.3 (asymptotics of the kernel at the edge; Hedenmalm–Wennman expansion) (a hypothesis of the theorem, not an axiom)"
+          source: "H. Hedenmalm, A. Wennman, Acta Math. 227 (2021); Y. Ameur, J. Cronvall, Comm. Math. Phys. 398 (2023); the paper, Lemma 1.3, as corrected in NOTEBOOK N-05, N-17"
+        - statement: "the corrected Lemma 1.4 (off-diagonal bound at the edge, base-point or Szegő form) (a hypothesis of the theorem, not an axiom)"
+          source: "H. Hedenmalm, A. Wennman, Acta Math. 227 (2021); Y. Ameur, J. Cronvall, Comm. Math. Phys. 398 (2023); the paper, Lemma 1.4, as corrected in NOTEBOOK N-07"
+        - statement: "the near-edge localization of the variance (pp. 32–33) (a hypothesis of the theorem, not an axiom)"
+          source: "the paper, pp. 32–33 (attributed to [AmHeMa2, Prop. 3.6], which gives the exterior half, and to Y. Ameur, J. Geom. Anal. 23 (2013)); NOTEBOOK N-23"
+        - statement: "the droplet is a C² Jordan domain with a conformal boundary angle (smooth boundary, Sakai) (a hypothesis of the theorem, not an axiom)"
+          source: "standard; assumed in Theorem 1.2"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One coordinator session (Claude Opus 5.5) planning, merging and checking; background
+        subagents for the blueprint of each module (Opus), independent adversarial reviews of each
+        blueprint and of the corrected paper (Opus, 13 reviews rv0–rv12), the corrected TeX, and
+        the quality passes. Each agent worked in its own git worktree; builds through a
+        memory-capped wrapper with four shared slots; statement freezes checked by script
+        (scripts/check_statements.py) and integral-binder precedence traps by
+        scripts/check_binders.py at every merge.
+      cost:
+        wall_time: "about 2 days (16–17 December 2026)"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only; Lean builds on one Linux workstation"
+      prompting_notes: >-
+        Binding guides for blueprint authors, implementers and reviewers (blueprint/GUIDE_*.md);
+        pinned main statements (blueprint/README.md §4) frozen before implementation; every change
+        of a frozen statement authorised by the coordinator after a review.
+    - method: "agent"
+      models: ["claude-sonnet-5-5"]
+      framework: "Claude Code"
+      tool_setup: "Implementers: proofs of the sorries of each reviewed scaffold, from the blueprint documents."
+      cost:
+        wall_time: "included above"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only"
+  spend_usd: "subscription-based usage"
+  notes: >-
+    The author of the paper set the scope and the design decisions: the kernel estimates (14)–(15),
+    (17) as hypotheses with (8), (9) derived from the law (3); external libraries allowed (Tau
+    Ceti); both an unconditional Ginibre and a conditional general form of the corrected Theorem
+    1.2; formalizing the orthonormal polynomials, the obstacle function, the droplet and the matrix
+    model (1) instead of assuming them. He also reported the additive error of Lemma 4.2/1.3
+    (NOTEBOOK N-17).
+
+fidelity:
+  divergences: >-
+    Corrections (NOTEBOOK): Proposition 5.1 with the constant 1/(π√π) (N-01); the weighted BV
+    seminorm defined as the supremum of ∫ f div ψ over C_c^∞ fields with |ψ| ≤ ω (N-02);
+    Proposition 5.1 for f ∈ L¹ with compact support in the bulk (N-03); Theorem 1.2 with arc length
+    (N-08); Lemmas 1.3, 1.4, 4.2 in corrected form (N-05, N-07, N-09, N-17); Corollary 5.8 with the
+    O(1) made explicit as C([𝟙_A] + 1) and A in a compact subset of the bulk (N-15). Conventions:
+    dA = π⁻¹ dxdy, Δ = ∂∂̄ (CS.qLap = Laplacian/4). Hypotheses: the kernel estimates are stated
+    with the polarization of Q and constants uniform on compact subsets of the bulk
+    (CS.KernelEstimates); Theorem 1.1 assumes ΔQ > 0 on S̊_Q (the paper: on S_Q); the hypotheses of
+    the general Theorem 1.2 are stated in base-point form (Lemma 1.4, N-38) with a ≠ 1 guard, and
+    the localization per δ. Generalizations: Theorem 1.1 holds for every Borel A ⋐ S̊_Q, of finite
+    perimeter or not (Federer); the equilibrium problem for lower semicontinuous Q; Theorem 1.2 is
+    uniform in δ.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude Opus 5.5 referee agents (reviews/rv0–rv12)"
+    - "Joaquim Ortega-Cerdà (author of the source; design decisions)"
+  notes: >-
+    Each blueprint (statements, proof plans) was reviewed by a fresh agent before implementation:
+    truth of every statement (Lean conventions, junk values, numerical tests), faithfulness to the
+    printed paper, satisfiability of the hypotheses (Ginibre), completeness of the proofs. The
+    definitions and main statements were reviewed together (rv6), the corrected paper separately
+    (rv7). The main statements are checked by lake comparator against the self-contained
+    CSChallenge.lean.
+
+alignment:
+  namespace: "CS"
+  note: >-
+    The statement-level definitions are in CountingStatistics/Defs.lean; the pinned statements, with
+    their correspondence to the paper, are in blueprint/README.md §1 and §4; the main statements in
+    comparator/statements.lean and CSChallenge.lean.
+
+acknowledgements: >-
+  Mathlib; Tau Ceti (TauCetiProject); leanprover/comparator; the formalization.yaml schema of the
+  mathlib-initiative.
