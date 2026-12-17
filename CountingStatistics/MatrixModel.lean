@@ -31,7 +31,8 @@ where `dM` is the Riemannian volume of the manifold of normal matrices for the m
   the induced metric is `μHE[n² + n]` restricted to it (Tau Ceti,
   `TauCeti.map_riemannianVolume_eq_restrict_euclideanHausdorffMeasure_of_inner_mfderiv`); the
   normal matrices with a repeated eigenvalue are `μHE[n² + n]`-null.  See
-  `blueprint/M17_MatrixModel.md` §2 for this faithfulness argument.
+  `blueprint/M17_MatrixModel.md` §1.3, §4.6, §4.7 for this faithfulness argument; in
+  coordinates `dM = normDet(DΦ) dλ da` (`CS.setLIntegral_patch_eq_area`).
 * `Tr Q(M) = CS.traceQ Q M`: the sum of `Q` over the roots of the characteristic polynomial,
   counted with multiplicity.
 * `𝒫_n = CS.matrixModel Q n = 𝒵_n⁻¹ • dM.withDensity e^{-n Tr Q}`, `𝒵_n = CS.matrixModelZ Q n`.
@@ -74,7 +75,7 @@ noncomputable section
 (non-separable characteristic polynomial) are `μHE[n² + n]`-null, so `dM` is the
 `(n² + n)`-dimensional Hausdorff measure of the manifold of normal matrices with distinct
 eigenvalues, i.e. its Riemannian volume for the metric induced by `ℂ^{n²}`
-(`blueprint/M17_MatrixModel.md` §2, step (iv)). -/
+(`blueprint/M17_MatrixModel.md` §1.3, step (iv)). -/
 theorem normalMatrixVolume_eq_restrict_separable (n : ℕ) :
     normalMatrixVolume n = (μHE[n ^ 2 + n] : Measure (MatrixSpace n)).restrict
       {M | M ∈ normalMatrices n ∧ (toMatrix M).charpoly.Separable} := by

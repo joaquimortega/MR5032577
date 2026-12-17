@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import CountingStatistics.Defs
+import CountingStatistics.MatrixModel.Defs
 import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Basic
 import TauCeti.Topology.Algebra.UnitaryGroup
 import TauCeti.Analysis.Matrix.Frobenius
@@ -14,8 +14,8 @@ import TauCeti.Analysis.Matrix.Frobenius
 J. Marzo, L. Molag, J. Ortega-Cerdà, *Universality for fluctuations of counting statistics of
 random normal matrices*, J. London Math. Soc. (2) **113** (2026), e70462, p. 2, display (1).
 
-The definitions of the matrix model (moved verbatim from `CountingStatistics/MatrixModel.lean`,
-which keeps the pinned statements), and unitary conjugation `CS.conjMap` on `ℂ^{n×n}`.
+The definitions of the matrix model are in `CountingStatistics/MatrixModel/Defs.lean`.  Here:
+the maps between matrices and points of `ℂ^{n×n}`, and unitary conjugation `CS.conjMap`.
 Blueprint: `blueprint/M17_MatrixModel.md` §3, §6 (helpers 1, 2, 16).
 -/
 
@@ -25,51 +25,6 @@ open scoped ENNReal NNReal Matrix
 namespace CS
 
 noncomputable section
-
-/-! ## The matrix model -/
-
-/-- The space `ℂ^{n×n}` of complex `n × n` matrices, as the Euclidean space `ℂ^{n²}`: its norm
-is the Frobenius norm `(∑ |M_ij|²)^{1/2}` and its real inner product `Re ∑ X_ij conj(Y_ij)` is
-the standard metric of `ℂ^{n²}` (paper, p. 2). -/
-abbrev MatrixSpace (n : ℕ) : Type := EuclideanSpace ℂ (Fin n × Fin n)
-
-/-- The matrix `[M_ij]` of a point `M` of `ℂ^{n×n}`. -/
-def toMatrix {n : ℕ} (M : MatrixSpace n) : Matrix (Fin n) (Fin n) ℂ :=
-  Matrix.of fun i j => M (i, j)
-
-/-- The normal matrices `M Mᴴ = Mᴴ M` (paper, p. 2). -/
-def normalMatrices (n : ℕ) : Set (MatrixSpace n) :=
-  {M | toMatrix M * (toMatrix M)ᴴ = (toMatrix M)ᴴ * toMatrix M}
-
-/-- `Tr Q(M)`: the sum of `Q` over the eigenvalues of `M` (the roots of its characteristic
-polynomial, counted with multiplicity), paper p. 2. For a normal matrix
-`M = U diag(λ) Uᴴ` this is `∑_i Q(λ_i)`. -/
-def traceQ (Q : ℂ → ℝ) {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
-  (M.charpoly.roots.map Q).sum
-
-/-- The volume `dM` of (1) on the normal matrices: the `(n² + n)`-dimensional Euclidean
-Hausdorff measure of `ℂ^{n²}`, restricted to the normal matrices.  On the normal matrices with
-distinct eigenvalues, an embedded submanifold of real dimension `n² + n`, this is the Riemannian
-volume of the metric induced by `ℂ^{n²}`; the normal matrices with a repeated eigenvalue are
-null (`blueprint/M17_MatrixModel.md` §2). -/
-def normalMatrixVolume (n : ℕ) : Measure (MatrixSpace n) :=
-  (μHE[n ^ 2 + n] : Measure (MatrixSpace n)).restrict (normalMatrices n)
-
-/-- The normalising constant `𝒵_n = ∫ e^{-n Tr Q(M)} dM` of (1). -/
-def matrixModelZ (Q : ℂ → ℝ) (n : ℕ) : ℝ≥0∞ :=
-  ∫⁻ M, ENNReal.ofReal (Real.exp (-(n * traceQ Q (toMatrix M)))) ∂normalMatrixVolume n
-
-/-- The random normal matrix model (1): `d𝒫_n(M) = 𝒵_n⁻¹ e^{-n Tr Q(M)} dM` on the normal
-matrices.  (If `𝒵_n = ∞` this is the zero measure; under the growth condition (2),
-`0 < 𝒵_n < ∞`, `CS.isProbabilityMeasure_matrixModel`.) -/
-def matrixModel (Q : ℂ → ℝ) (n : ℕ) : Measure (MatrixSpace n) :=
-  (matrixModelZ Q n)⁻¹ • (normalMatrixVolume n).withDensity fun M =>
-    ENNReal.ofReal (Real.exp (-(n * traceQ Q (toMatrix M))))
-
-open Classical in
-/-- The number `N_A(M)` of eigenvalues of `M` in `A`, counted with multiplicity. -/
-def eigenvalueCount (A : Set ℂ) {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) : ℕ :=
-  (M.charpoly.roots.filter (· ∈ A)).card
 
 /-! ## Matrices and points of `ℂ^{n×n}` -/
 

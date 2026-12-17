@@ -113,6 +113,15 @@ theorem toMatrix_normalChart {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ) (x 
           Matrix (Fin n) (Fin n) ℂ) := by
   simp [normalChart, normalChartMatrix, Unitary.conjStarAlgAut_apply, Matrix.mul_assoc]
 
+/-- `ofMatrix` as a continuous `ℝ`-linear map (the linear map behind `contDiff_ofMatrix`). -/
+def ofMatrixCLM {n : ℕ} : Matrix (Fin n) (Fin n) ℂ →L[ℝ] MatrixSpace n where
+  toFun := ofMatrix
+  map_add' := ofMatrix_add
+  map_smul' := ofMatrix_smul
+  cont := continuous_ofMatrix
+
+@[simp] theorem coe_ofMatrixCLM {n : ℕ} : ⇑(ofMatrixCLM (n := n)) = ofMatrix := rfl
+
 section Smooth
 
 open scoped Matrix.Norms.L2Operator
@@ -121,9 +130,7 @@ attribute [local instance] Matrix.l2OpNormedAlgebraReal
 
 /-- `ofMatrix` is smooth (for the `ℓ²` operator norm on matrices; any norm would do). -/
 theorem contDiff_ofMatrix {n : ℕ} {k : WithTop ℕ∞} : ContDiff ℝ k (ofMatrix (n := n)) := by
-  let L : Matrix (Fin n) (Fin n) ℂ →ₗ[ℝ] MatrixSpace n :=
-    { toFun := ofMatrix, map_add' := ofMatrix_add, map_smul' := ofMatrix_smul }
-  exact L.toContinuousLinearMap.contDiff
+  exact (ofMatrixCLM (n := n)).contDiff
 
 /-- The chart is smooth. -/
 theorem contDiff_normalChart {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ) {k : WithTop ℕ∞} :
@@ -231,7 +238,30 @@ theorem isDiag_conj_diagonal_of_rowMonomial {n : ℕ} (W : Matrix.unitaryGroup (
     (hW : RowMonomial (W : Matrix (Fin n) (Fin n) ℂ)) (d : Fin n → ℂ) :
     ((W : Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal d *
       star (W : Matrix (Fin n) (Fin n) ℂ)).IsDiag := by
-  sorry
+  intro k l hkl
+  have hu : (W : Matrix (Fin n) (Fin n) ℂ) * star (W : Matrix (Fin n) (Fin n) ℂ) = 1 :=
+    Matrix.mem_unitaryGroup_iff.1 W.property
+  have horth : ∑ i, (W : Matrix (Fin n) (Fin n) ℂ) k i *
+      star ((W : Matrix (Fin n) (Fin n) ℂ) l i) = 0 := by
+    have := congrFun (congrFun hu k) l
+    rw [Matrix.one_apply_ne hkl, Matrix.mul_apply] at this
+    simpa [Matrix.star_apply] using this
+  have hentry : ((W : Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal d *
+      star (W : Matrix (Fin n) (Fin n) ℂ)) k l =
+      ∑ i, (W : Matrix (Fin n) (Fin n) ℂ) k i * d i *
+        star ((W : Matrix (Fin n) (Fin n) ℂ) l i) := by
+    rw [Matrix.mul_apply]
+    simp only [Matrix.mul_diagonal, Matrix.star_apply]
+  rw [hentry]
+  by_cases hk : ∃ i₀, (W : Matrix (Fin n) (Fin n) ℂ) k i₀ ≠ 0
+  · obtain ⟨i₀, hi₀⟩ := hk
+    have hz : ∀ i, i ≠ i₀ → (W : Matrix (Fin n) (Fin n) ℂ) k i = 0 := fun i hi =>
+      by_contra fun h => hi (hW k i i₀ h hi₀)
+    rw [Finset.sum_eq_single i₀ (fun i _ hi => by simp [hz i hi]) (by simp)]
+    rw [Finset.sum_eq_single i₀ (fun i _ hi => by simp [hz i hi]) (by simp)] at horth
+    rw [mul_right_comm, horth, zero_mul]
+  · push Not at hk
+    exact Finset.sum_eq_zero fun i _ => by simp [hk i]
 
 /-- **A4 (⇒).** If `W diag(d) Wᴴ` is diagonal and `d` is injective, `W` is row-monomial. -/
 theorem rowMonomial_of_isDiag_conj_diagonal {n : ℕ} (W : Matrix.unitaryGroup (Fin n) ℂ)
@@ -239,7 +269,25 @@ theorem rowMonomial_of_isDiag_conj_diagonal {n : ℕ} (W : Matrix.unitaryGroup (
     (h : ((W : Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal d *
       star (W : Matrix (Fin n) (Fin n) ℂ)).IsDiag) :
     RowMonomial (W : Matrix (Fin n) (Fin n) ℂ) := by
-  sorry
+  intro k i i' hi hi'
+  set X := (W : Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal d * star (W : Matrix (Fin n) (Fin n) ℂ)
+    with hX
+  have hsu : star (W : Matrix (Fin n) (Fin n) ℂ) * (W : Matrix (Fin n) (Fin n) ℂ) = 1 :=
+    Matrix.UnitaryGroup.star_mul_self W
+  have hXW : (W : Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal d =
+      X * (W : Matrix (Fin n) (Fin n) ℂ) := by
+    rw [hX, Matrix.mul_assoc, hsu, Matrix.mul_one]
+  have hXd : X = Matrix.diagonal X.diag := (Matrix.IsDiag.diagonal_diag h).symm
+  have key : ∀ j, (W : Matrix (Fin n) (Fin n) ℂ) k j ≠ 0 → d j = X k k := by
+    intro j hj
+    have := congrFun (congrFun hXW k) j
+    rw [Matrix.mul_diagonal, hXd, Matrix.diagonal_mul] at this
+    simp only [Matrix.diag_apply] at this
+    have h2 : (W : Matrix (Fin n) (Fin n) ℂ) k j * d j =
+        (W : Matrix (Fin n) (Fin n) ℂ) k j * X k k := by
+      rw [this, mul_comm]
+    exact mul_left_cancel₀ hj h2
+  exact hd ((key i hi).trans (key i' hi').symm)
 
 /-- A row-monomial matrix with nonzero diagonal entries is diagonal. -/
 theorem isDiag_of_rowMonomial {n : ℕ} {W : Matrix (Fin n) (Fin n) ℂ} (hW : RowMonomial W)
@@ -294,14 +342,71 @@ theorem exists_spectralMatrix_angularBall_le {n : ℕ} {d₀ : Fin n → ℝ} (h
       InjOn (TauCeti.spectralMatrix (𝕜 := ℂ) 1) ({d₀} ×ˢ ball 0 r) ∧
       TauCeti.selfAdjointDiagonal (𝕜 := ℂ) d₀ ∈
         interior (TauCeti.spectralMatrix 1 '' {d | StrictAnti d} ×ˢ ball 0 r) := by
-  sorry
+  obtain ⟨E, hE, hsource⟩ := TauCeti.exists_spectralMatrix_openPartialHomeomorph_at_diagonal
+    d₀ hd₀.injective (1 : Matrix.unitaryGroup (Fin n) ℂ)
+  have hnhds : E.source ∩ ({d | StrictAnti d} ×ˢ (univ : Set (TauCeti.FinStrictUpper n → ℂ))) ∈
+      nhds (d₀, 0) :=
+    Filter.inter_mem (E.open_source.mem_nhds hsource)
+      ((TauCeti.isOpen_setOf_strictAnti.prod isOpen_univ).mem_nhds ⟨hd₀, mem_univ _⟩)
+  obtain ⟨s, hs, t, ht, hst⟩ := mem_nhds_prod_iff.mp hnhds
+  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.mp ht
+  obtain ⟨u, hus, huo, hdu⟩ := _root_.mem_nhds_iff.mp hs
+  have hrt' : ball (0 : TauCeti.FinStrictUpper n → ℂ) (min r ε) ⊆ t :=
+    (ball_subset_ball (min_le_left r ε)).trans hrt
+  have hpos : 0 < min r ε := lt_min hr hε
+  have hsub : u ×ˢ ball (0 : TauCeti.FinStrictUpper n → ℂ) (min r ε) ⊆ E.source :=
+    subset_trans (prod_mono hus hrt') (hst.trans inter_subset_left)
+  have huC : u ⊆ {d | StrictAnti d} := by
+    intro d hd
+    have hmem : (d, (0 : TauCeti.FinStrictUpper n → ℂ)) ∈ s ×ˢ t := ⟨hus hd, mem_of_mem_nhds ht⟩
+    exact (hst hmem).2.1
+  refine ⟨min r ε, hpos, min_le_right _ _, ?_, ?_⟩
+  · rw [← hE]
+    exact E.injOn.mono ((prod_mono (singleton_subset_iff.2 hdu) subset_rfl).trans hsub)
+  · have hcenter : TauCeti.spectralMatrix (𝕜 := ℂ) (1 : Matrix.unitaryGroup (Fin n) ℂ) (d₀, 0) =
+        TauCeti.selfAdjointDiagonal d₀ := by
+      simp only [TauCeti.spectralMatrix_zero, Matrix.UnitaryGroup.selfAdjointConj_one,
+        LinearIsometryEquiv.coe_refl, id_eq]
+    rw [← hcenter, ← hE]
+    refine mem_interior_iff_mem_nhds.mpr (Filter.mem_of_superset
+      ((E.isOpen_image_of_subset_source (huo.prod isOpen_ball) hsub).mem_nhds
+        (mem_image_of_mem _ ⟨hdu, mem_ball_self hpos⟩)) ?_)
+    exact image_mono (prod_mono huC subset_rfl)
+
+section L2
+
+open scoped Matrix.Norms.L2Operator
+
+attribute [local instance] Matrix.l2OpNormedAlgebraReal
 
 /-- For small angles, `E(b)ᴴ E(a)` has nonzero diagonal entries. -/
 theorem exists_ball_diag_ne_zero (n : ℕ) :
     ∃ ε > 0, ∀ a ∈ ball (0 : TauCeti.FinStrictUpper n → ℂ) ε, ∀ b ∈ ball 0 ε, ∀ k,
       ((star (TauCeti.expStrictUpper b) * TauCeti.expStrictUpper a :
         Matrix.unitaryGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) k k ≠ 0 := by
-  sorry
+  have hcE : Continuous fun a : TauCeti.FinStrictUpper n → ℂ =>
+      (TauCeti.expStrictUpper a : Matrix (Fin n) (Fin n) ℂ) :=
+    (TauCeti.contDiff_expStrictUpper (k := 0)).continuous
+  have hc : ∀ k, Continuous fun p : (TauCeti.FinStrictUpper n → ℂ) ×
+      (TauCeti.FinStrictUpper n → ℂ) =>
+      ((star (TauCeti.expStrictUpper p.2) * TauCeti.expStrictUpper p.1 :
+        Matrix.unitaryGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) k k := fun k => by
+    have : Continuous fun p : (TauCeti.FinStrictUpper n → ℂ) × (TauCeti.FinStrictUpper n → ℂ) =>
+        ((star (TauCeti.expStrictUpper p.2) * TauCeti.expStrictUpper p.1 :
+          Matrix.unitaryGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) :=
+      ((hcE.comp continuous_snd).matrix_conjTranspose).matrix_mul (hcE.comp continuous_fst)
+    exact (continuous_apply k).comp ((continuous_apply k).comp this)
+  have hev : ∀ᶠ p in nhds ((0, 0) : (TauCeti.FinStrictUpper n → ℂ) ×
+      (TauCeti.FinStrictUpper n → ℂ)), ∀ k,
+      ((star (TauCeti.expStrictUpper p.2) * TauCeti.expStrictUpper p.1 :
+        Matrix.unitaryGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) k k ≠ 0 :=
+    Filter.eventually_all.2 fun k => (hc k).continuousAt.eventually_ne (by simp)
+  obtain ⟨ε, hε, h⟩ := Metric.eventually_nhds_iff_ball.1 hev
+  refine ⟨ε, hε, fun a ha b hb k => h (a, b) ?_ k⟩
+  rw [mem_ball, Prod.dist_eq]
+  exact max_lt (by simpa using ha) (by simpa using hb)
+
+end L2
 
 /-- For small angles, the angular differential is invertible. -/
 theorem exists_ball_angular_det_ne_zero (n : ℕ) :
@@ -324,7 +429,15 @@ theorem injOn_refDiag_of_injOn {n : ℕ} {r : ℝ}
           (Matrix.diagonal fun i => (refDiag n i : ℂ)) =
         Unitary.conjStarAlgAut ℝ (Matrix (Fin n) (Fin n) ℂ) (TauCeti.expStrictUpper b)
           (Matrix.diagonal fun i => (refDiag n i : ℂ)) → a = b := by
-  sorry
+  intro a ha b hb hab
+  have h' : TauCeti.spectralMatrix (𝕜 := ℂ) 1 (refDiag n, a) =
+      TauCeti.spectralMatrix 1 (refDiag n, b) := by
+    apply Subtype.ext
+    rw [TauCeti.coe_spectralMatrix, TauCeti.coe_spectralMatrix, one_mul, one_mul]
+    exact hab
+  have h1 : (refDiag n, a) ∈ ({refDiag n} ×ˢ ball 0 r : Set _) := ⟨mem_singleton _, ha⟩
+  have h2 : (refDiag n, b) ∈ ({refDiag n} ×ˢ ball 0 r : Set _) := ⟨mem_singleton _, hb⟩
+  exact congrArg Prod.snd (h h1 h2 h')
 
 /-- **Lemma B, (B1)**: if `diag(d₀)` is interior to the Hermitian patch over `ball(0, r)`, a
 neighbourhood of `1` lies in `E(ball(0, r)) · T`. -/
@@ -335,7 +448,38 @@ theorem nhds_one_of_mem_interior {n : ℕ} {r : ℝ}
       ∀ U ∈ O, ∃ a ∈ ball (0 : TauCeti.FinStrictUpper n → ℂ) r,
         ((star (TauCeti.expStrictUpper a) * U : Matrix.unitaryGroup (Fin n) ℂ) :
           Matrix (Fin n) (Fin n) ℂ).IsDiag := by
-  sorry
+  let c : Matrix.unitaryGroup (Fin n) ℂ →
+      selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ) := fun U =>
+    Matrix.UnitaryGroup.selfAdjointConj U (TauCeti.selfAdjointDiagonal (refDiag n))
+  have hc : Continuous c :=
+    (Matrix.UnitaryGroup.continuous_selfAdjointConj (ι := Fin n) (𝕜 := ℂ)).comp
+      (f := fun U : Matrix.unitaryGroup (Fin n) ℂ => (TauCeti.selfAdjointDiagonal (refDiag n), U))
+      (continuous_const.prodMk continuous_id)
+  refine ⟨c ⁻¹' interior (TauCeti.spectralMatrix (𝕜 := ℂ) 1 ''
+    {d | StrictAnti d} ×ˢ ball 0 r), isOpen_interior.preimage hc, ?_, ?_⟩
+  · have h1 : c 1 = TauCeti.selfAdjointDiagonal (refDiag n) := by
+      simp [c]
+    change c 1 ∈ interior (TauCeti.spectralMatrix (𝕜 := ℂ) 1 ''
+      ({d | StrictAnti d} ×ˢ ball 0 r))
+    rw [h1]
+    exact h
+  · intro U hU
+    have hU' : c U ∈ TauCeti.spectralMatrix (𝕜 := ℂ) 1 ''
+        ({d | StrictAnti d} ×ˢ ball 0 r) :=
+      interior_subset (s := TauCeti.spectralMatrix (𝕜 := ℂ) 1 ''
+        ({d | StrictAnti d} ×ˢ ball 0 r)) hU
+    obtain ⟨⟨d, a⟩, ⟨hd, ha⟩, hda⟩ := hU'
+    have hd0 : d = refDiag n := by
+      have hh := congrArg selfAdjoint.orderedEigenvalues hda
+      rw [TauCeti.orderedEigenvalues_spectralMatrix 1 (d, a) hd.antitone] at hh
+      refine hh.trans ?_
+      exact (selfAdjoint.orderedEigenvalues_selfAdjointConj _ _).trans
+        (selfAdjoint.orderedEigenvalues_selfAdjointDiagonal (strictAnti_refDiag n).antitone)
+    subst hd0
+    refine ⟨a, ha, ?_⟩
+    rw [TauCeti.spectralMatrix_eq_selfAdjointConj, one_mul] at hda
+    exact (Matrix.UnitaryGroup.selfAdjointConj_diagonal_eq_iff (strictAnti_refDiag n).injective
+      U (TauCeti.expStrictUpper a)).1 hda.symm
 
 /-- **Lemma B**: a good radius exists. -/
 theorem exists_isGoodRadius (n : ℕ) : ∃ r, IsGoodRadius n r := by
@@ -375,10 +519,62 @@ theorem isOpen_patchSet (n : ℕ) (r : ℝ) : IsOpen (patchSet n r) := by
 theorem measurableSet_patchSet (n : ℕ) (r : ℝ) : MeasurableSet (patchSet n r) :=
   (isOpen_patchSet n r).measurableSet
 
+/-- Conjugation of `diag d` by `A` equal to that of `diag μ` by `B` gives
+`(Bᴴ A) diag(d) (Bᴴ A)ᴴ = diag μ`. -/
+theorem star_mul_conj_eq {n : ℕ} (A B : Matrix.unitaryGroup (Fin n) ℂ) (d μ : Fin n → ℂ)
+    (h : (A : Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal d * star (A : Matrix (Fin n) (Fin n) ℂ)
+      = (B : Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal μ * star (B : Matrix (Fin n) (Fin n) ℂ)) :
+    ((star B * A : Matrix.unitaryGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) *
+        Matrix.diagonal d * star ((star B * A : Matrix.unitaryGroup (Fin n) ℂ) :
+          Matrix (Fin n) (Fin n) ℂ) = Matrix.diagonal μ := by
+  have hsu : star (B : Matrix (Fin n) (Fin n) ℂ) * (B : Matrix (Fin n) (Fin n) ℂ) = 1 :=
+    Matrix.UnitaryGroup.star_mul_self B
+  have e : ((star B * A : Matrix.unitaryGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) =
+      star (B : Matrix (Fin n) (Fin n) ℂ) * A := rfl
+  rw [e, star_mul, star_star]
+  calc star (B : Matrix (Fin n) (Fin n) ℂ) * (A : Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal d *
+        (star (A : Matrix (Fin n) (Fin n) ℂ) * (B : Matrix (Fin n) (Fin n) ℂ))
+      = star (B : Matrix (Fin n) (Fin n) ℂ) * ((A : Matrix (Fin n) (Fin n) ℂ) *
+          Matrix.diagonal d * star (A : Matrix (Fin n) (Fin n) ℂ)) *
+          (B : Matrix (Fin n) (Fin n) ℂ) := by simp only [Matrix.mul_assoc]
+    _ = Matrix.diagonal μ := by
+        rw [h]
+        simp only [Matrix.mul_assoc]
+        rw [hsu, Matrix.mul_one, ← Matrix.mul_assoc, hsu, Matrix.one_mul]
+
 /-- **C1.** The chart `Φ_1` is injective on the patch. -/
 theorem injOn_normalChart_one {n : ℕ} {r : ℝ} (hr : IsGoodRadius n r) :
     InjOn (normalChart 1) (patchSet n r) := by
-  sorry
+  intro x hx y hy hxy
+  have hmat := congrArg toMatrix hxy
+  simp only [toMatrix_normalChart, one_mul] at hmat
+  set Ea := TauCeti.expStrictUpper (paramAngle x) with hEa
+  set Eb := TauCeti.expStrictUpper (paramAngle y) with hEb
+  have hW := star_mul_conj_eq Ea Eb (paramEig x) (paramEig y) hmat
+  have hrow := rowMonomial_of_isDiag_conj_diagonal (star Eb * Ea) hx.1
+    (by rw [hW]; exact Matrix.isDiag_diagonal _)
+  have hdiag := isDiag_of_rowMonomial hrow (hr.diag_ne_zero _ hx.2 _ hy.2)
+  have hμ : Matrix.diagonal (paramEig y) = Matrix.diagonal (paramEig x) :=
+    hW.symm.trans (conj_diagonal_of_isDiag _ hdiag _)
+  have hd : paramEig x = paramEig y := (Matrix.diagonal_injective hμ).symm
+  have hEab : Ea = Eb * (star Eb * Ea) := by
+    rw [← mul_assoc, Unitary.mul_star_self, one_mul]
+  have hang : paramAngle x = paramAngle y := by
+    refine hr.injOn_refDiag _ hx.2 _ hy.2 ?_
+    simp only [Unitary.conjStarAlgAut_apply]
+    have hc := conj_diagonal_of_isDiag (star Eb * Ea) hdiag fun i => (refDiag n i : ℂ)
+    rw [← hEa, ← hEb, hEab]
+    calc ((Eb * (star Eb * Ea) : Matrix.unitaryGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) *
+          Matrix.diagonal (fun i => (refDiag n i : ℂ)) *
+          star ((Eb * (star Eb * Ea) : Matrix.unitaryGroup (Fin n) ℂ) :
+            Matrix (Fin n) (Fin n) ℂ)
+        = (Eb : Matrix (Fin n) (Fin n) ℂ) * (((star Eb * Ea : Matrix.unitaryGroup (Fin n) ℂ) :
+            Matrix (Fin n) (Fin n) ℂ) * Matrix.diagonal (fun i => (refDiag n i : ℂ)) *
+            star ((star Eb * Ea : Matrix.unitaryGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ)) *
+            star (Eb : Matrix (Fin n) (Fin n) ℂ) := by
+          simp only [Submonoid.coe_mul, star_mul, Matrix.mul_assoc]
+      _ = _ := by rw [hc]
+  rw [← mkParam_paramEig_paramAngle x, ← mkParam_paramEig_paramAngle y, hd, hang]
 
 /-- **C1** in any frame. -/
 theorem injOn_normalChart {n : ℕ} {r : ℝ} (hr : IsGoodRadius n r)
@@ -399,13 +595,44 @@ def IsFramesCover (n : ℕ) (r : ℝ) (F : Finset (Matrix.unitaryGroup (Fin n) �
 /-- **G1.** Compactness of `U(n)` gives a finite frame cover. -/
 theorem exists_isFramesCover {n : ℕ} {r : ℝ} (hr : IsGoodRadius n r) :
     ∃ F, IsFramesCover n r F := by
-  sorry
+  obtain ⟨O, hO, h1, hOp⟩ := hr.nhds_one
+  have hcover : (univ : Set (Matrix.unitaryGroup (Fin n) ℂ)) ⊆
+      ⋃ W : Matrix.unitaryGroup (Fin n) ℂ, (W * ·) '' O :=
+    fun V _ => mem_iUnion.2 ⟨V, ⟨1, h1, mul_one V⟩⟩
+  obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover _
+    (fun W => isOpenMap_mul_left W O hO) hcover
+  refine ⟨F, fun V => ?_⟩
+  obtain ⟨W, hW, U, hU, rfl⟩ := mem_iUnion₂.1 (hF (mem_univ V))
+  obtain ⟨a, ha, hd⟩ := hOp U hU
+  refine ⟨W, hW, a, ha, ?_⟩
+  have e : star W * (W * U) = U := by rw [← mul_assoc, Unitary.star_mul_self, one_mul]
+  rw [e]
+  exact hd
 
 /-- **G2.** Every normal matrix is `Φ_W(λ, a)` with `W` in the cover and `a ∈ ball(0, r)`. -/
 theorem exists_normalChart_eq {n : ℕ} {r : ℝ} {F : Finset (Matrix.unitaryGroup (Fin n) ℂ)}
     (hF : IsFramesCover n r F) {M : MatrixSpace n} (hM : M ∈ normalMatrices n) :
     ∃ W ∈ F, ∃ x : ParamSpace n, paramAngle x ∈ ball 0 r ∧ normalChart W x = M := by
-  sorry
+  obtain ⟨V, d, hV⟩ := exists_toMatrix_eq_conj_diagonal hM
+  obtain ⟨W, hW, a, ha, ht⟩ := hF V
+  refine ⟨W, hW, mkParam d a, by simpa using ha, ?_⟩
+  apply toMatrix_injective
+  rw [toMatrix_normalChart, hV]
+  simp only [paramEig_mkParam, paramAngle_mkParam]
+  have h1 : ∀ P Q : Matrix.unitaryGroup (Fin n) ℂ, P * (star P * Q) = Q := fun P Q => by
+    rw [← mul_assoc, Unitary.mul_star_self, one_mul]
+  obtain ⟨t, htd, hV'⟩ : ∃ t : Matrix.unitaryGroup (Fin n) ℂ,
+      (t : Matrix (Fin n) (Fin n) ℂ).IsDiag ∧ V = (W * TauCeti.expStrictUpper a) * t :=
+    ⟨star (TauCeti.expStrictUpper a) * (star W * V), ht, by rw [mul_assoc, h1, h1]⟩
+  subst hV'
+  have hc := conj_diagonal_of_isDiag t htd d
+  have hc' : ∀ X : Matrix (Fin n) (Fin n) ℂ, (t : Matrix (Fin n) (Fin n) ℂ) *
+      (Matrix.diagonal d * (star (t : Matrix (Fin n) (Fin n) ℂ) * X)) = Matrix.diagonal d * X :=
+    fun X => by
+      rw [← Matrix.mul_assoc (Matrix.diagonal d), ← Matrix.mul_assoc (t : Matrix (Fin n) (Fin n) ℂ),
+        ← Matrix.mul_assoc (t : Matrix (Fin n) (Fin n) ℂ), hc]
+  simp only [Submonoid.coe_mul, star_mul, Matrix.mul_assoc]
+  rw [hc']
 
 /-- **G2** for matrices with distinct eigenvalues: the parameter lies in the patch. -/
 theorem exists_normalChart_eq_of_separable {n : ℕ} {r : ℝ}

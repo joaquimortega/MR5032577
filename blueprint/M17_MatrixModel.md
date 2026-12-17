@@ -2111,3 +2111,44 @@ theorem lintegral_comp_enumeration_matrixModel {Q : ℂ → ℝ} (hQ : Measurabl
 - **R2 (done).** The Tau Ceti modules listed under *Depends on* are built.
 - **R3 (settled).** `Continuous Q` + growth for `matrixModelZ_lt_top`,
   `isProbabilityMeasure_matrixModel` (as `BulkPotential` provides).
+
+## 9. Implementation notes
+
+All 54 `sorry`s are proved (53 plus the deleted helper). The pinned statements of `MatrixModel.lean`
+are unchanged; `#print axioms CS.lintegral_charpoly_roots_matrixModel` gives
+`[propext, Classical.choice, Quot.sound]`.
+
+- **F1** (`aemeasurable_charpoly_roots`, `sigmaFinite_normalMatrixVolume`): the index set is the
+  Finset of frames `F`; used `Measurable.biSup (F : Set _) F.countable_toSet` and
+  `Set.Countable.biUnion F.countable_toSet`, as in rv12.
+- **F2**: the σ-finiteness proof bounds `μHE` of the chart images with
+  `euclideanHausdorffMeasure_normalChart_image_closedBall_lt_top`.
+- **F3**: `measurableSet_patchFrames` deleted (no proof used it).
+- **F4**: the 8 statement-level definitions are in `MatrixModel/Defs.lean`, importing only
+  `CountingStatistics.Defs`. A scratch test pasted its body (plus `open scoped Matrix`) before
+  `end CS` of `Defs.lean` and compiled.
+- **F5**: docstrings corrected. **F6**: `ofMatrixCLM` (with `coe_ofMatrixCLM`) added to `Chart.lean`
+  and used in `contDiff_ofMatrix` and `hasFDerivAt_relative`.
+- `Chart.lean`: `exists_ball_diag_ne_zero` and `hasFDerivAt_relative` sit in a `section` with the
+  `L2Operator` local instances. New helper `star_mul_conj_eq` (`(Bᴴ A) diag d (Bᴴ A)ᴴ = diag μ`),
+  also used in `Weyl.lean` (C3).
+- Instance trap (`injOn_refDiag_of_injOn`): applying Tau Ceti's `coe_spectralMatrix` through
+  `h ⟨_, _⟩ ⟨_, _⟩ h'` with anonymous constructors and no expected type times out; state the two
+  memberships first (`have h1 : (refDiag n, a) ∈ _ := ⟨mem_singleton _, ha⟩`).
+- `Jacobian.lean`: `hasFDerivAt_relative` follows Tau Ceti's private
+  `hasFDerivAt_spectralCoordinates_relative`. New helpers: `toMatrix_gapLinear`, `paramEig_symm`,
+  `paramAngle_symm`, `paramEig_gapGram`, `paramAngle_gapGram`, `paramEig_angularShear`,
+  `paramAngle_angularShear`, `re_star_mul_add_re_star_mul`, `sum_finStrictUpper_eq_sum_Ioi`
+  (the additive twin of `prod_finStrictUpper_eq_prod_Ioi`, proved separately, no `to_additive`).
+  `TFAE.out 1 5` is used as in Tau Ceti (1-based).
+- `Cover.lean`: new helpers `volume_ker_eq_zero`, `euclideanHausdorffMeasure_paramSpace`.
+- `Weyl.lean`: `lintegral_patchSet_eq` needs no null-set step: the Vandermonde weight vanishes
+  where the eigenvalues repeat (`prod_norm_sub_sq_eq_zero`), so the integral over the patch equals
+  that over the whole angular slab (`setLIntegral_patchSet_eq_angle`); transport by
+  `setLIntegral_preimage_paramAngle`. `IsAddHaarMeasure (volume.prod volume)` is not found by
+  `inferInstance` and is supplied by `Measure.prod.instIsAddHaarMeasure`.
+- `Normalization.lean`: new helper `exists_bound_mul_weight` (global bound of the one-variable
+  weight).
+- Tooling: `scripts/lbuild` waits on slot 1 only once all slots were busy; if another process
+  holds slot 1 for a long time, kill and relaunch it.
+- No mistake found in the paper or the blueprint statements; NB-3 (see rv12) can be entered.
