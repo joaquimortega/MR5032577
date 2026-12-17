@@ -9,8 +9,8 @@ import CountingStatistics.Defs
 # Statement-level definitions for the corrected Theorem 1.2 (to be moved into `Defs.lean`)
 
 **This file uses only Mathlib and `CountingStatistics.Defs` (`qLap`, `erfc`, `edgeDilation`,
-`dA`), so that its content can be moved verbatim into `Defs.lean` once the statements of
-`blueprint/M12_EdgeTheorem.md` §0 are approved.** It lives in its own file (and not at the top
+`dA`), and opens exactly what `Defs.lean` opens, so that its content can be pasted verbatim at
+the end of `Defs.lean` (inside `namespace CS`).** It lives in its own file (and not at the top
 of `EdgeTheorem.lean`) only because the helper files `EdgeTheorem/*.lean` need these definitions.
 
 The hypotheses of the corrected Theorem 1.2 (Section 6 of the paper, NOTEBOOK N-08):
@@ -27,13 +27,17 @@ The hypotheses of the corrected Theorem 1.2 (Section 6 of the paper, NOTEBOOK N-
   "second fact" of the proof of Lemma 6.3: on the range `|φ(z₀) conj φ(w₀) - 1| ≥ A √(log n / n)`
   the Szegő kernel `|𝒮(z, w)|` is replaced by `1/|φ(z₀) conj φ(w₀) - 1|` (equivalent up to
   constants there, `blueprint/M12_EdgeTheorem.md` §0.4).
-* `EdgeLocalization Q S ν K` — (iii): the near-edge localization that the paper takes from
-  [AHM, Prop. 3.6] and [Ameur] (p. 32): the part of the variance integral of `A_n(δ)` where `z`
-  or `w` is at distance `≥ M √(log n / n)` from `∂S` is `o(√n)`.
+* `EdgeSzegoBound Q S ν φ K` — the corrected Lemma 1.4 literally, with the Szegő kernel
+  `szegoNorm φ z w = |𝒮(z, w)|` at the points off the boundary (away from `φ(z) conj φ(w) = 1`).
+* `EdgeLocalization Q S ν K` — (iii): the localization claim of p. 32–33, which the paper uses
+  without proof (attributed there to [AHM2, Prop. 3.6] and [Ameur]; Prop. 3.6 gives only the
+  exterior decay `𝒦_n(w,w) ≤ Cn e^{-n(Q - Q̌)(w)}`, NOTEBOOK N-23): for every `δ` there is `M`
+  such that the part of the variance integral of `A_n(δ)` where `z` or `w` is at distance
+  `≥ M √(log n / n)` from `∂S` is `o(√n)`.
 -/
 
-open MeasureTheory Metric Set Filter Complex
-open scoped ENNReal NNReal Topology Real ComplexConjugate
+open MeasureTheory Metric Set Filter Polynomial
+open scoped ENNReal NNReal Topology Laplacian ComplexConjugate ComplexOrder Real
 
 namespace CS
 
@@ -60,7 +64,7 @@ structure IsEdgeParam (S : Set ℂ) (ν : ℂ → ℂ) (γ : ℝ → ℂ) (L : �
   contDiff : ContDiff ℝ 2 γ
   norm_deriv : ∀ s, ‖deriv γ s‖ = 1
   range_eq : range γ = frontier S
-  normal_eq : ∀ s, ν (γ s) = -I * deriv γ s
+  normal_eq : ∀ s, ν (γ s) = -Complex.I * deriv γ s
   side : ∃ r : ℝ, 0 < r ∧ ∀ s ρ : ℝ, |ρ| < r → (γ s + (ρ : ℂ) * ν (γ s) ∈ S ↔ ρ ≤ 0)
 
 /-- (iv) The geometric hypotheses of the corrected Theorem 1.2 (p. 7): `S` is closed, `∂S` is
@@ -73,13 +77,15 @@ structure EdgeGeometry (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (γ : 
 
 /-- The boundary values of the exterior conformal map `φ : S_Qᶜ → D̄ᶜ` of p. 6, as used in
 Section 6: `φ` is complex differentiable at the points of `∂S`, and `φ(γ s) = e^{iτ(s)}` for a
-`C¹` angle function `τ` with `τ' > 0` (then `τ' = |φ' ∘ γ|`, `angle_deriv_eq`) and
-`τ(s + L) = τ(s) + 2π` (`φ` maps `∂S` bijectively onto the unit circle). -/
+`C¹` angle function `τ` with `τ' > 0` (then `τ' = |φ' ∘ γ|`, `IsBoundaryAngle.norm_deriv_eq`) and
+`τ(s + L) = τ(s) + 2π` (`φ` maps `∂S` bijectively onto the unit circle). This does not tie `φ`
+to the conformal map (only its boundary values enter); it is the hypothesis (i) that pins `φ`
+down (`blueprint/M12_EdgeTheorem.md` §0.4). -/
 structure IsBoundaryAngle (φ : ℂ → ℂ) (γ : ℝ → ℂ) (L : ℝ) (τ : ℝ → ℝ) : Prop where
   contDiff : ContDiff ℝ 1 τ
   deriv_pos : ∀ s, 0 < deriv τ s
   add_period : ∀ s, τ (s + L) = τ s + 2 * π
-  map_eq : ∀ s, φ (γ s) = cexp (τ s * I)
+  map_eq : ∀ s, φ (γ s) = Complex.exp (τ s * Complex.I)
   differentiableAt : ∀ s, DifferentiableAt ℂ φ (γ s)
 
 /-- (i) **The corrected Lemma 1.3** (p. 8, (13); NOTEBOOK N-05, N-17), for real `ξ, η`: with
@@ -114,18 +120,38 @@ def EdgeOffDiagonalBound (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (
             edgeDecay (‖deriv φ z₀‖ / (2 * √(qLap Q z₀))) (‖deriv φ w₀‖ / (2 * √(qLap Q w₀))) ξ η
 
 /-- The part of the variance integral `∫_{A_n(δ)} ∫_{A_n(δ)ᶜ} |K_n(z, w)|² dA dA` (9) where `z`
-or `w` is at distance `≥ M √(log n / n)` from `∂S` (p. 32). -/
+or `w` is at distance `≥ M √(log n / n)` from `∂S` (p. 32–33). -/
 noncomputable def edgeFarPart (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) (M : ℝ)
     (n : ℕ) (δ : ℝ) : ℝ≥0∞ :=
   ∫⁻ z in edgeDilation Q S ν n δ, ∫⁻ w in (edgeDilation Q S ν n δ)ᶜ,
     (if M * √(Real.log n / n) ≤ infDist z (frontier S) ∨
         M * √(Real.log n / n) ≤ infDist w (frontier S) then ‖K n z w‖ₑ ^ 2 else 0) ∂dA ∂dA
 
-/-- (iii) **Near-edge localization** (p. 32, from [AHM, Prop. 3.6] and [Ameur]; NOTEBOOK N-23): for
-some `M > 0` and every `δ`, the part of the variance integral of `A_n(δ)` where `z` or `w` is at
-distance `≥ M √(log n / n)` from `∂S` is `o(√n)`. -/
+/-- (iii) **Near-edge localization**: the localization claim of p. 32–33, which the paper uses
+without proof (attributed there to [AHM2, Prop. 3.6] and [Ameur]; Prop. 3.6 gives only the
+exterior decay `𝒦_n(w,w) ≤ Cn e^{-n(Q - Q̌)(w)}`, NOTEBOOK N-23): for every `δ` there is `M > 0`
+such that the part of the variance integral of `A_n(δ)` where `z` or `w` is at distance
+`≥ M √(log n / n)` from `∂S` is `o(√n)`. -/
 def EdgeLocalization (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
-  ∃ M : ℝ, 0 < M ∧ ∀ δ : ℝ,
+  ∀ δ : ℝ, ∃ M : ℝ, 0 < M ∧
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * edgeFarPart Q S ν K M n δ) atTop (𝓝 0)
+
+/-- The modulus of the Szegő kernel of `∂S` (p. 9):
+`|𝒮(z, w)| = |φ'(z)|^{1/2} |φ'(w)|^{1/2} / (2π |φ(z) conj φ(w) - 1|)`. -/
+noncomputable def szegoNorm (φ : ℂ → ℂ) (z w : ℂ) : ℝ :=
+  √‖deriv φ z‖ * √‖deriv φ w‖ / (2 * π * ‖φ z * conj (φ w) - 1‖)
+
+/-- **The corrected Lemma 1.4** (p. 9; NOTEBOOK N-07), literally, for real `ξ, η`:
+`n^{-1/2} |𝒦_n(z, w)| ≤ C |𝒮(z, w)| (e^{-q(0)} + ∫_0^∞ t e^{-q(t)} dt)`, uniformly for
+`z₀, w₀ ∈ ∂S` and `ξ, η = O(√(log n))`, at the points where `φ(z) conj φ(w) ≠ 1` (Lean's
+`x / 0 = 0` would otherwise force `𝒦_n = 0` there). -/
+def EdgeSzegoBound (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
+  ∀ B : ℝ, ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ ∈ frontier S, ∀ w₀ ∈ frontier S, ∀ ξ η : ℝ,
+    |ξ| ≤ B * √(Real.log n) → |η| ≤ B * √(Real.log n) →
+      φ (edgePoint Q ν n z₀ ξ) * conj (φ (edgePoint Q ν n w₀ η)) ≠ 1 →
+        ‖K n (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η)‖ / √n ≤
+          C * szegoNorm φ (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η) *
+            edgeDecay (‖deriv φ z₀‖ / (2 * √(qLap Q z₀))) (‖deriv φ w₀‖ / (2 * √(qLap Q w₀)))
+              ξ η
 
 end CS

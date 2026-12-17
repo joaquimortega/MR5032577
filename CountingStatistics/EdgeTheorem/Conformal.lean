@@ -17,6 +17,7 @@ literally (for real `ξ, η`, and away from the singular set `φ(z) conj φ(w) =
 `|φ(z) conj φ(w) - 1| ≳ |φ(z₀) conj φ(w₀) - 1|` when the latter is `≥ A √(log n / n)`, turns it
 into the base-point form `EdgeOffDiagonalBound` used by `theorem12_corrected`
 (`edgeOffDiagonalBound_of_szego`); it needs `φ` holomorphic on a neighbourhood of `∂S`.
+(`szegoNorm` and `EdgeSzegoBound` are statement-level definitions, in `EdgeTheorem/Defs.lean`.)
 -/
 
 open MeasureTheory Metric Set Filter Complex Function
@@ -26,23 +27,6 @@ namespace CS
 
 variable {Q : ℂ → ℝ} {S : Set ℂ} {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} {φ : ℂ → ℂ} {τ : ℝ → ℝ}
   {K : ℕ → ℂ → ℂ → ℂ}
-
-/-- The modulus of the Szegő kernel of `∂S` (p. 9):
-`|𝒮(z, w)| = |φ'(z)|^{1/2} |φ'(w)|^{1/2} / (2π |φ(z) conj φ(w) - 1|)`. -/
-noncomputable def szegoNorm (φ : ℂ → ℂ) (z w : ℂ) : ℝ :=
-  √‖deriv φ z‖ * √‖deriv φ w‖ / (2 * π * ‖φ z * conj (φ w) - 1‖)
-
-/-- **The corrected Lemma 1.4** (p. 9; NOTEBOOK N-07), literally, for real `ξ, η`:
-`n^{-1/2} |𝒦_n(z, w)| ≤ C |𝒮(z, w)| (e^{-q(0)} + ∫_0^∞ t e^{-q(t)} dt)`, uniformly for
-`z₀, w₀ ∈ ∂S` and `ξ, η = O(√(log n))`, at the points where `φ(z) conj φ(w) ≠ 1`. -/
-def EdgeSzegoBound (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
-  ∀ B : ℝ, ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ ∈ frontier S, ∀ w₀ ∈ frontier S, ∀ ξ η : ℝ,
-    |ξ| ≤ B * √(Real.log n) → |η| ≤ B * √(Real.log n) →
-      φ (edgePoint Q ν n z₀ ξ) * conj (φ (edgePoint Q ν n w₀ η)) ≠ 1 →
-        ‖K n (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η)‖ / √n ≤
-          C * szegoNorm φ (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η) *
-            edgeDecay (‖deriv φ z₀‖ / (2 * √(qLap Q z₀))) (‖deriv φ w₀‖ / (2 * √(qLap Q w₀)))
-              ξ η
 
 /-- `φ'(γ s) ν(γ s) = τ'(s) φ(γ s)`: the outward normal is mapped to the outward radial
 direction (used in the second fact, p. 33). -/

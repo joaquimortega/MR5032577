@@ -10,7 +10,7 @@ N-10, N-17, N-18, N-23.
 **Depends on.**
 * M00 `Defs.lean`: `qLap`, `erfc`, `edgeProfile`, `edgeTube`, `edgeDilation`, `dA`,
   `kernelVariance`, `numberVariance`, `corrKernel`, `IsOrthonormalPolys`.
-* M01 `Kernel.lean`: `continuous_corrKernel`, `lintegral_dA`.
+* M01 `Kernel.lean`: `lintegral_dA` (`measurable_corrKernel` is proved here, F4 of rv9).
 * M01b `Determinantal.lean`: `numberVariance_eq_kernelVariance` ((9)).
 * M08 `Erfc.lean`: `norm_erfc_le`, `re_erfc_le_two`, `re_erfc_nonneg`, `continuous_erfc`,
   `erfc_conj`, `re_erfc_mul_erfc_neg_nonneg`, `integrable_re_erfc_mul_erfc_neg`.
@@ -25,16 +25,24 @@ N-10, N-17, N-18, N-23.
   `BoundedVariationOn.ae_metricDerivative_eq_enorm_deriv`.
 
 **Provides.** ★ `theorem12_corrected`, ★ `theorem12_corrected_uniform`,
-★ `theorem12_corrected_szego`; the statement-level definitions of `EdgeTheorem/Defs.lean`
-(`edgePoint`, `edgeDecay`, `IsEdgeParam`, `EdgeGeometry`, `IsBoundaryAngle`,
-`EdgeKernelAsymptotics`, `EdgeOffDiagonalBound`, `edgeFarPart`, `EdgeLocalization`) and of
-`EdgeTheorem/Conformal.lean` (`szegoNorm`, `EdgeSzegoBound`); `edgeGeometry_disc`,
-`isBoundaryAngle_disc` (non-vacuity of (iv)).
+★ `theorem12_corrected_szego`, ★ `theorem12_corrected_tendstoUniformlyOn`; the statement-level
+definitions of `EdgeTheorem/Defs.lean` (`edgePoint`, `edgeDecay`, `IsEdgeParam`, `EdgeGeometry`,
+`IsBoundaryAngle`, `EdgeKernelAsymptotics`, `EdgeOffDiagonalBound`, `edgeFarPart`,
+`EdgeLocalization`, `szegoNorm`, `EdgeSzegoBound`; the file compiles when pasted at the end of
+`Defs.lean`); `measurable_corrKernel`; `edgeGeometry_disc`, `isBoundaryAngle_disc` (non-vacuity
+of (iv)).
+
+**Review rv9** (`reviews/rv9_EdgeTheorem.md`): design approved with changes; applied here:
+F1 (attribution of (iii)), F2 (`∀ δ, ∃ M` in (iii)), F3 (status of `φ`), F4 (`Measurable Q`),
+F5 (`TendstoUniformlyOn` corollary), F8 (constants grow with `B`), F9 (`Complex.exp`,
+`Complex.I` in the definitions).
 
 **Status.** Scaffold builds (`scripts/lbuild CountingStatistics.EdgeTheorem`, only `sorry`
 warnings). Already proved in the scaffold (modulo the `sorry`'d lemmas they invoke):
 `theorem12_corrected`, `theorem12_corrected_uniform`,
-`theorem12_corrected_szego` (from the core theorem and the bridges), `edgeLimit_div_sqrt_two`,
+`theorem12_corrected_szego`, `theorem12_corrected_tendstoUniformlyOn` (from the core theorem and
+the bridges), `measurable_corrKernel`, `edgeFarPart_antitone`, `edgeProfile_nonneg`,
+`continuous_edgeProfile`, `EdgeGeometry.lintegral_frontier_lt_top`, `edgeLimit_div_sqrt_two`,
 `IsEdgeParam.lipschitzWith`, `norm_sub_le`, `norm_normal`, `isCompact_frontier`,
 `hasUnitSpeedOn`, `lintegral_frontier` (Tau Ceti), `EdgeGeometry.periodic_qLap`,
 `IsBoundaryAngle.continuous_deriv`, `length_pos`, `IsEdgeParam.differentiable`, `tubeMap_mk`,
@@ -56,7 +64,7 @@ Module number: README §3 uses "M12" for `Main.lean`; this module is called **M1
 | `Var N_A = ∫_A ∫_{Aᶜ} |𝒦_n|² dA dA` (9) | p. 4 | proved (M01b) |
 | Lemma 1.3, corrected (N-05, N-17) | p. 8 | **hypothesis (i)** `EdgeKernelAsymptotics`, literally (real `ξ, η`) |
 | Lemma 1.4, corrected (N-07) | p. 9 | **hypothesis (ii)** `EdgeOffDiagonalBound` (base-point form); the literal form `EdgeSzegoBound` implies it (`edgeOffDiagonalBound_of_szego`, the "second fact" of p. 33, proved) |
-| Near-edge localization [AHM, Prop. 3.6], [Ameur] | p. 32–33 | **hypothesis (iii)** `EdgeLocalization`, literally (for every `δ`) |
+| Near-edge localization (used without proof by the paper; attributed to [AHM2, Prop. 3.6] and [Ameur], but Prop. 3.6 gives only the exterior half, N-23) | p. 32–33 | **hypothesis (iii)** `EdgeLocalization`, literally (for every `δ`, with `M` depending on `δ`) |
 | `S_Q` compact with smooth Jordan boundary, `ΔQ > 0` near `∂S_Q`, outward normal, description of `S_Q` near `∂S_Q` | p. 6–7 | **hypothesis (iv)** `EdgeGeometry` (`C²` boundary, arc length) |
 | The conformal map `φ` on `∂S_Q`: `|φ| = 1`, `|φ'| > 0`, orientation | p. 6 | **data** `IsBoundaryAngle φ γ L τ` (`φ(γ s) = e^{iτ(s)}`) |
 | `h_n` injective ("inverse function theorem", p. 6); tubular coordinates; Jacobian `(nΔQ)^{-1/2}(1 + κρ)` (p. 30) | p. 6, 30 | **proved** (`Tube.lean`) |
@@ -69,7 +77,7 @@ Module number: README §3 uses "M12" for `Main.lean`; this module is called **M1
 
 Nothing about real analyticity of `Q`, the predroplet condition or simple connectivity is used
 except through (i)–(iii) (they are the hypotheses under which the paper proves or quotes them).
-`Q` continuous is used only for the measurability of `𝒦_n`.
+`Q` measurable is used only for the measurability of `𝒦_n` (`measurable_corrKernel`).
 
 ### 0.2 Data and conventions
 
@@ -95,9 +103,11 @@ except through (i)–(iii) (they are the hypotheses under which the paper proves
 
 ### 0.3 The statement-level definitions (`EdgeTheorem/Defs.lean`, verbatim)
 
-These import only `CountingStatistics.Defs` (hence only Mathlib) and can be moved into
-`Defs.lean` unchanged. (They are in a separate file, not at the top of `EdgeTheorem.lean`, only
-because the helper files `EdgeTheorem/*.lean` use them.)
+These import only `CountingStatistics.Defs` (hence only Mathlib), open exactly what `Defs.lean`
+opens (`Complex.exp`, `Complex.I`, `Complex.log` are written qualified, rv9 F9), and compile when
+pasted at the end of `Defs.lean` inside `namespace CS` (checked with `lake env lean` on a copy of
+`Defs.lean` with the block appended). (They are in a separate file, not at the top of
+`EdgeTheorem.lean`, only because the helper files `EdgeTheorem/*.lean` use them.)
 
 ```lean
 noncomputable def edgePoint (Q : ℂ → ℝ) (ν : ℂ → ℂ) (n : ℕ) (z₀ : ℂ) (ξ : ℝ) : ℂ :=
@@ -114,7 +124,7 @@ structure IsEdgeParam (S : Set ℂ) (ν : ℂ → ℂ) (γ : ℝ → ℂ) (L : �
   contDiff : ContDiff ℝ 2 γ
   norm_deriv : ∀ s, ‖deriv γ s‖ = 1
   range_eq : range γ = frontier S
-  normal_eq : ∀ s, ν (γ s) = -I * deriv γ s
+  normal_eq : ∀ s, ν (γ s) = -Complex.I * deriv γ s
   side : ∃ r : ℝ, 0 < r ∧ ∀ s ρ : ℝ, |ρ| < r → (γ s + (ρ : ℂ) * ν (γ s) ∈ S ↔ ρ ≤ 0)
 
 structure EdgeGeometry (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (γ : ℝ → ℂ) (L : ℝ) : Prop
@@ -127,7 +137,7 @@ structure IsBoundaryAngle (φ : ℂ → ℂ) (γ : ℝ → ℂ) (L : ℝ) (τ : 
   contDiff : ContDiff ℝ 1 τ
   deriv_pos : ∀ s, 0 < deriv τ s
   add_period : ∀ s, τ (s + L) = τ s + 2 * π
-  map_eq : ∀ s, φ (γ s) = cexp (τ s * I)
+  map_eq : ∀ s, φ (γ s) = Complex.exp (τ s * Complex.I)
   differentiableAt : ∀ s, DifferentiableAt ℂ φ (γ s)
 
 def EdgeKernelAsymptotics (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
@@ -156,8 +166,20 @@ noncomputable def edgeFarPart (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ)
         M * √(Real.log n / n) ≤ infDist w (frontier S) then ‖K n z w‖ₑ ^ 2 else 0) ∂dA ∂dA
 
 def EdgeLocalization (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
-  ∃ M : ℝ, 0 < M ∧ ∀ δ : ℝ,
+  ∀ δ : ℝ, ∃ M : ℝ, 0 < M ∧
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * edgeFarPart Q S ν K M n δ) atTop (𝓝 0)
+
+noncomputable def szegoNorm (φ : ℂ → ℂ) (z w : ℂ) : ℝ :=
+  √‖deriv φ z‖ * √‖deriv φ w‖ / (2 * π * ‖φ z * conj (φ w) - 1‖)
+
+def EdgeSzegoBound (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
+  ∀ B : ℝ, ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ ∈ frontier S, ∀ w₀ ∈ frontier S, ∀ ξ η : ℝ,
+    |ξ| ≤ B * √(Real.log n) → |η| ≤ B * √(Real.log n) →
+      φ (edgePoint Q ν n z₀ ξ) * conj (φ (edgePoint Q ν n w₀ η)) ≠ 1 →
+        ‖K n (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η)‖ / √n ≤
+          C * szegoNorm φ (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η) *
+            edgeDecay (‖deriv φ z₀‖ / (2 * √(qLap Q z₀))) (‖deriv φ w₀‖ / (2 * √(qLap Q w₀)))
+              ξ η
 ```
 
 (with the docstrings of the file). Fields and their consumers:
@@ -209,17 +231,46 @@ gives, up to constants:
   `EdgeSzegoBound` has the guard `≠ 1`, and `EdgeOffDiagonalBound` avoids it by the threshold.
 * `γ(z₀)` is the paper's `|φ'(z₀)|/(2√ΔQ(z₀))` literally (`edgeDecay` with `g = ‖deriv φ‖/(2√ΔQ)`).
 
-**(iii) `EdgeLocalization` is the localization claim of p. 32–33 literally**: "the contribution
-to the integral defining the variance is negligible for any set of points `(z, w)` where at least
-one of `z, w` has distance of order `ε_n/√n` to the edge", i.e. for some `M` and every `δ`,
+**(iii) `EdgeLocalization` is the localization claim of p. 32–33**, which the paper uses
+**without proof** (attributed there to [AHM2, Prop. 3.6] and [Ameur]; Prop. 3.6 gives only the
+exterior decay `𝒦_n(w,w) ≤ Cn e^{-n(Q - Q̌)(w)}`, rv9 F1, NOTEBOOK N-23): "the contribution to the
+integral defining the variance is negligible for any set of points `(z, w)` where at least one of
+`z, w` has distance of order `ε_n/√n` to the edge", i.e. for every `δ` there is `M > 0` with
 `n^{-1/2} ∫_{A_n(δ)} ∫_{A_n(δ)ᶜ} 𝟙[dist(z,∂S) ≥ M√(log n/n) or dist(w,∂S) ≥ M√(log n/n)] |𝒦_n|²
-→ 0`. It is stated pointwise in `δ`; the uniformity in `δ` on compact sets is *derived*: for
-`|δ| ≤ D` the far part of `A_n(δ)` is at most the far parts of `A_n(-D)` and `A_n(D)`
-(`edgeFarPart_le`), so the hypothesis is only used at the two values `±D` (NOTEBOOK candidate 4).
-It involves the Euclidean distance (as in [AHM]); the proof relates it to the normalised
+→ 0`. Since `edgeFarPart` decreases in `M` (`edgeFarPart_antitone`), `∀ δ, ∃ M` (adopted, rv9 F2)
+is equivalent to the paper's `∃ M, ∀ δ` for our purposes and is the weaker hypothesis.
+
+*What Prop. 3.6 gives and what is missing.* [AHM2, Prop. 3.6] is the one-point bound
+`𝒦_n(w,w) ≤ Cn e^{-n(Q - Q̌)(w)}` (and its Cauchy–Schwarz consequence for `|𝒦_n(z,w)|²`); since
+`Q = Q̌` on the droplet it says nothing inside `S`. With `Q - Q̌ ≥ c d(w,S)²` near a smooth
+boundary and `∫_z |𝒦_n(z,w)|² dA(z) = 𝒦_n(w,w)`, it controls the **exterior half** (pairs with `w`
+outside at distance `≥ M√(log n/n)`). The **interior half** (`z ∈ A_n(δ)` at depth
+`d(z) ≥ M√(log n/n)` paired with `w ∈ A_n(δ)ᶜ` near the edge) needs a near-edge off-diagonal
+estimate. Two sufficient routes (rv9 F1): either decay in `|z - w|` near `∂S`,
+`|𝒦_n(z,w)| ≤ Cn e^{-c√n|z-w|}` (even exponential decay suffices: the interior far part is then
+`O(√n polylog n · e^{-2cM√(log n)}) = o(√n)`), or Gaussian decay in the depth,
+`|𝒦_n(z,w)| ≤ Cn e^{-cn d(z)²}` (far part `O(n^{1-cM²})`, hence `M` large). A bound of the form of
+(17), `e^{-c√n min(d(z), |z-w|)}`, is **not** enough, even uniformly down to `d(z) ≍ √(log n/n)`:
+it does not decay along `∂S`, and the far part is then only `O(√n)`.
+
+It is stated pointwise in `δ`; the uniformity in `δ` on compact sets is *derived*: for `|δ| ≤ D`
+the far part of `A_n(δ)` is at most the far parts of `A_n(-D)` and `A_n(D)` (`edgeFarPart_le`),
+so the hypothesis is only used at the two values `±D`, with `M := max(M(-D), M(D))` (NOTEBOOK
+candidate 4). It involves the Euclidean distance; the proof relates it to the normalised
 coordinate `|ξ| < ε_n` of `I_n` by the nearest-point lemma (`mem_edgeTube_of_infDist_lt`):
 a point outside the near-edge region `S^{√2 ε_n}_{Q,n}`, `ε_n = M√(a₁ log n)`, is at distance
 `≥ M√(log n / n)` from `∂S`.
+
+**Status of `φ` (rv9 F3).** `IsBoundaryAngle` constrains `φ` only on `∂S` (values `e^{iτ}`,
+`|φ'| = τ'`); it does **not** identify `φ` with the exterior conformal map, and none should be
+added. The theorems hold for *every* `φ` satisfying (i) and (ii) (a stronger statement). It is (i)
+that pins `φ` down: (i) sees `φ` only through `(τ(s) - τ(s'))/τ'(s)`; if `τ'` is Lipschitz this is
+`(s - s')(1 + O(|s - s'|))`, so any two such `τ` give the same main term up to
+`O(log^{3/2} n/√n)` (the main term is Lipschitz in `θ` with a uniform constant); with only the
+`C¹` regularity of `IsBoundaryAngle` the difference is `√(log n)·ω_{τ'}(B√(log n/n))`
+(`ω_{τ'}` the modulus of continuity), not necessarily `O(log³n/√n)`. (ii) sees `φ` through
+`γ(z₀) = τ'/(2√ΔQ)` and `|e^{i(τ(s)-τ(s'))} - 1| ≍ |z₀ - w₀|`. For the true (analytic) `φ` all of
+this is moot.
 
 **(iv) `EdgeGeometry`**: the droplet is closed (compactness is not needed), its boundary is a
 `C²` Jordan curve parametrised by arc length (the paper assumes it smooth), `ν` is its outward unit
@@ -227,13 +278,17 @@ normal (fixed by `normal_eq` + `side`), `side` is the description of `S` near `�
 coordinates (for a compact `S` with `C²` Jordan boundary it follows from the Jordan curve
 theorem; we assume it, as allowed), and `ΔQ` is continuous and positive on `∂S`. Injectivity of
 the tubular coordinates on a thin tube, the Jacobian, the nearest-point projection, the
-description of `A_n(δ)` and the arc-length integral are **proved**.
+description of `A_n(δ)` and the arc-length integral are **proved**. `EdgeGeometry` admits
+unbounded `S` (e.g. `{|z| ≥ 1}` with `ν(z) = -z`, `γ(s) = e^{-is}`); this is not a soundness
+issue: for such `S` the conclusion would read `f(δ)` where the truth is `f(-δ)`
+(`Var N_{Aᶜ} = Var N_A`), and indeed (i) fails for it (its main term is not invariant under
+`(ξ, η) ↦ (-ξ, -η)`): the orientation is carried by (i) (rv9 F6).
 
 ### 0.5 Main statements (proposed pins)
 
 ```lean
 -- ★
-theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
     {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
     (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
@@ -244,7 +299,7 @@ theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} 
         ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
 
 -- ★ (uniformly for δ in compact sets, sequential form)
-theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
     {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
     (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
@@ -256,8 +311,21 @@ theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Continuous Q) {S : S
       atTop (𝓝 (ENNReal.ofReal (edgeProfile δ₀ / (2 * π * √π)) *
         ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
 
+-- ★ (uniformly for δ in compact sets, in the shape of `theorem12_ginibre_uniform`)
+theorem theorem12_corrected_tendstoUniformlyOn {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ}
+    {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) =>
+        (numberVariance Q n (edgeDilation Q S ν n δ)).toReal / √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]).toReal) atTop K
+
 -- ★ (Lemma 1.4 literally, with the Szegő kernel)
-theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
     {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
     (hφ : IsBoundaryAngle φ γ L τ) {V : Set ℂ} (hV : IsOpen V) (hSV : frontier S ⊆ V)
     (hφV : DifferentiableOn ℂ φ V) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
@@ -269,14 +337,18 @@ theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set
         ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
 ```
 
-The conclusion mentions neither `φ`, `τ` nor `γ`. The uniform version is the sequential
+The conclusion mentions neither `φ`, `τ` nor `γ`. The sequential version is the
 characterisation of uniform convergence on compact sets (the limit `δ ↦ f(δ)` is continuous):
-`f_n → f` uniformly on compacts iff `f_n(δ_n) → f(δ₀)` whenever `δ_n → δ₀`; we state it this way
-to stay in `ℝ≥0∞` (no uniform structure is needed). For Ginibre `Q_R = |z|²/R²`,
-`frontier (closedBall 0 R) = sphere 0 R`, so the conclusion of `theorem12_corrected` is literally
-the pinned `theorem12_ginibre` (consistency check). `theorem12_corrected_szego` additionally
-moves `szegoNorm` and `EdgeSzegoBound` (`Conformal.lean`, Mathlib + Defs only) to the
-statement-level definitions.
+`f_n → f` uniformly on compacts iff `f_n(δ_n) → f(δ₀)` whenever `δ_n → δ₀`; it stays in `ℝ≥0∞`.
+`theorem12_corrected_tendstoUniformlyOn` (rv9 F5) is the real-valued `TendstoUniformlyOn` form, in
+the shape of `theorem12_ginibre_uniform`; it is derived from the sequential form
+(`tendstoUniformlyOn_of_tendsto_comp`, `continuous_edgeProfile`, and the finiteness
+`EdgeGeometry.lintegral_frontier_lt_top`), so that the general theorem visibly specialises to
+both `theorem12_ginibre` and `theorem12_ginibre_uniform`. `Q` is only assumed measurable (rv9
+F4). For Ginibre `Q_R = |z|²/R²`, `frontier (closedBall 0 R) = sphere 0 R`, so the conclusion of
+`theorem12_corrected` is literally the pinned `theorem12_ginibre` (consistency check).
+`theorem12_corrected_szego` uses the statement-level `szegoNorm` and `EdgeSzegoBound` (now in
+`EdgeTheorem/Defs.lean`).
 
 ### 0.6 Satisfiability and non-vacuity (Ginibre `Q_R = |z|²/R²`)
 
@@ -292,19 +364,30 @@ statement-level definitions.
   uniform expansion `Q(n, n(1+u)) = ½ erfc(√(n/2) η(u)) + O(n^{-1/2} e^{-nη²/2})`
   (`η(u)² /2 = u - log(1+u)`, uniform for complex `u` near `0`) with
   `n z w̄ = n + √n(ξ + η) + i n ℓ + O(log n)`, `ℓ = arg(z₀ w̄₀) = O(√(log n/n))`, gives (i)
-  (this is the paper's own derivation specialised to `φ = id`, `A_j` explicit). Numerically: NOTEBOOK N-17 (the additive error is needed near the
-  zeros of `erfc`), rv0 §A3–A4 (exact Ginibre values agree with the corrected main term).
+  (this is the paper's own derivation specialised to `φ = id`, `A_j` explicit). Numerically:
+  NOTEBOOK N-17 (the additive error is needed near the zeros of `erfc`), rv0 §A3–A4, and rv9 §A.2
+  (exact kernel on the Lean region: error `≈ 0.25–0.5 · log n/√n` for `B = 1, 2`, `n ≤ 6400`);
+  rv9 §A.3 also confirms (i) for elliptic Ginibre (`τ = 0.5`, `|φ'| ≠ 1`) and that it
+  discriminates `L/|φ'|` from `L·|φ'|`.
 * **(ii)** For Ginibre the corrected Lemma 1.4 was checked numerically by the corrected-paper
   author (NOTEBOOK N-07: the constant stays near `5.5` for `n = 200, 800, 3200`, also deep inside
   the droplet); the base-point form follows by `edgeOffDiagonalBound_of_szego` (`φ(z) = z`,
   entire). Analytically it is the bound `|Q(n, x) - 𝟙[|x| < n]| ≲ e^{…}/(√n |1 - x/n|)` for
-  the incomplete Gamma function away from `x = n` (the Szegő-curve asymptotics of `e_n`).
+  the incomplete Gamma function away from `x = n` (the Szegő-curve asymptotics of `e_n`). rv9
+  §A.4–A.5: the ratios (base-point and literal Szegő form) stay bounded and decrease in `n`.
 * **(iii)** For Ginibre it follows from explicit bounds: `|𝒦_n(z,w)| ≤ n e^{-n(|z|-|w|)²/2}`
   (`|e_n(x)| ≤ e^{|x|}`), the reproducing property `∫|𝒦_n(z,w)|² dA(z) = 𝒦_n(w,w)`, the Poisson
   tail `𝒦_n(w,w) = n ℙ(Poi(n|w|²) < n) ≤ n e^{-c n (|w|-1)²}` for `|w| ≥ 1`, and, for `|z| ≤
   1 - M√(log n/n)` and `|w| ≥ 1 - D/√n`, `|𝒦_n(z,w)| ≤ n e^{-n|z-w|²/2} + n e^{-cn(1-|z|)²}`
   (bulk approximation `e_n(x) ≈ e^x` for `|x| ≤ n(1 - M√(log n/n))`); each part is
-  `O(n^{1 - cM²})` after integration, hence `o(√n)` for `M` large.
+  `O(n^{1 - cM²})` after integration, hence `o(√n)` for `M` large. rv9 §A.6 (exact radial formula
+  for the far part): `n^{-1/2} edgeFarPart → 0` for `M ≳ 1.5` and `δ ∈ {-3, 0, 3}`.
+* **Sizes of the constants (rv9 F8).** The constants `C` and `n₀` in (i) and (ii) grow with `B`:
+  for Ginibre, (ii) needs `n₀` growing with `B` (the cubic term `e^{O(B³ log^{3/2} n/√n)}` of
+  `n log|z|²` outside the droplet, rv9 §A.4), and (i) has large constants at points of high
+  curvature (elliptic Ginibre, vertex: error `0.2` at `n = 3200`, rv9 §A.3). Both are compatible
+  with the `∀ B, ∃ C n₀` form; (i) and (ii) cannot be made uniform in `B`, and the proof never
+  needs that (it uses one `B` depending on `M, D, m`).
 * **Non-vacuity of the whole hypothesis set**: for Ginibre all hypotheses hold (above), and the
   conclusion is then `theorem12_ginibre`, which `GinibreEdge.lean` proves unconditionally; so the
   hypotheses are consistent with the true value, and `theorem12_printed_false` shows that they
@@ -313,7 +396,8 @@ statement-level definitions.
 
 ### 0.7 Summary of the design choices
 
-1. Hypotheses (i), (iii) literal; (ii) in the base-point form allowed by the task ("or an
+1. Hypotheses (i), (iii) literal ((iii) with `∀ δ, ∃ M`, rv9 F2, and attributed correctly: the
+   paper uses it without proof, rv9 F1); (ii) in the base-point form allowed by the task ("or an
    equivalent bound"), with the literal form as a proved bridge (`EdgeSzegoBound`).
 2. `φ` as data with exactly the properties used (`IsBoundaryAngle`); the substitution of Lemma 6.1
    is done in the angle `τ` (exactly the paper's `t, s` of p. 30), which makes Lemma 6.1 match
@@ -334,8 +418,9 @@ Fix the data, `D ≥ sup |δ_n| + 1`, and the constants of §0.2. For `n ≥ n�
 2. **Split** (`edgeNear_le_kernelVariance`, `kernelVariance_le_edgeNear_add`):
    `edgeNear ≤ Var ≤ edgeNear + edgeFarPart(M, δ_n)` with the near-edge region
    `N_n = S^{√2 ε_n}_{Q,n}` (`|ξ| < ε_n`).
-3. **Localization**: `edgeFarPart(M, δ_n) ≤ edgeFarPart(M, -D) + edgeFarPart(M, D)`
-   (`edgeFarPart_le`), and (iii) at `±D` gives `n^{-1/2}·(…) → 0`.
+3. **Localization**: with `M := max(M(-D), M(D))` from (iii) at `±D`,
+   `edgeFarPart(M, δ_n) ≤ edgeFarPart(M, -D) + edgeFarPart(M, D)` (`edgeFarPart_le`), and each
+   term is `≤ edgeFarPart(M(±D), ±D)` (`edgeFarPart_antitone`), whose `n^{-1/2}`-multiple → 0.
 4. **Coordinates** (`edgeNear_bounds`): `(1 - κ_n)² X_n ≤ π² edgeNear ≤ (1 + κ_n)² X_n`,
    `X_n = edgeX(ε_n, δ_n/√2) = ∫_0^L ∫_{-ε_n}^{δ'} ∫_0^L ∫_{δ'}^{ε_n} Y_n`,
    `Y_n = (nΔQ(γ s))^{-1/2}(nΔQ(γ s'))^{-1/2}|𝒦_n(Φ_n(s,ξ), Φ_n(s',η))|²`. This uses the change of
@@ -1060,13 +1145,15 @@ Let `δ' n = δ n/√2 → δ₀/√2` (`hδ.div_const`), `D := (sup_n |δ n|)/�
 
 ### 10.5 `tendsto_kernelVariance_edgeDilation`
 Constants: `a₀, a₁` (`exists_qLap_bounds`), `Kc` (`exists_deriv2_bound`), `r`
-(`exists_isTubeRadius`), `M` (`hloc`), `E := M√a₁ > 0`, `ε_n = E√(log n)`,
-`κ_n = Kc ε_n/√(n a₀) → 0`, `D := sup|δ n| + 1`. Eventually (all `→ ∞`/`→ 0` arguments, `n ≥ 2`):
+(`exists_isTubeRadius`), `D := sup|δ n| + 1`, `M₋, M₊` from `hloc (-D)`, `hloc D`,
+`M := max M₋ M₊ > 0`, `E := M√a₁ > 0`, `ε_n = E√(log n)`, `κ_n = Kc ε_n/√(n a₀) → 0`. Eventually (all `→ ∞`/`→ 0` arguments, `n ≥ 2`):
 `ε_n/√(n a₀) ≤ r`, `κ_n ≤ 1`, `|δ n|/√2 < ε_n`, `|δ n|/√(2 n a₀) ≤ r`,
 `D/√(2 n a₀) ≤ M √(log n/n)`. With `V_n := kernelVariance (K n) (A_n(δ n))`,
 `N_n := edgeNear K n (A_n(δ n)) (edgeTube … (√2 ε_n))` (note `√2 (M √(a₁ log n)) = √2 ε_n`):
 * `N_n ≤ V_n ≤ N_n + edgeFarPart(M, δ n) ≤ N_n + edgeFarPart(M, -D) + edgeFarPart(M, D)`
-  (10.1–10.3); `(ofReal √n)⁻¹ edgeFarPart(M, ±D) → 0` (`hloc`).
+  (10.1–10.3); `edgeFarPart(M, ±D) ≤ edgeFarPart(M_±, ±D)` (`edgeFarPart_antitone`,
+  `le_max_left/right`), and `(ofReal √n)⁻¹ edgeFarPart(M_±, ±D) → 0` (`hloc`); squeeze with
+  `tendsto_of_tendsto_of_tendsto_of_le_of_le` (lower bound `0`).
 * `(ofReal π)² N_n ∈ [(1-κ_n)² X_n, (1+κ_n)² X_n]` (`edgeNear_bounds`), and
   `(ofReal √n)⁻¹ X_n → ofReal(edgeLimit(δ₀/√2)) I_a` (10.4); `ofReal((1 ± κ_n)²) → 1`; so
   `(ofReal √n)⁻¹ N_n → (ofReal π)⁻² ofReal(edgeLimit(δ₀/√2)) I_a` (`ENNReal.Tendsto.mul`,
@@ -1081,16 +1168,36 @@ Constants: `a₀, a₁` (`exists_qLap_bounds`), `Kc` (`exists_deriv2_bound`), `r
   `tendsto_edgeNear`; the constant).
 
 ### 10.6 Main theorems (proved in the scaffold)
-`theorem12_corrected_uniform`: `continuous_corrKernel` gives measurability;
+`measurable_corrKernel` (proved): from `Measurable Q` (`Real.measurable_exp`,
+`Complex.measurable_ofReal`, `Finset.measurable_sum`, continuity of polynomial evaluation).
+`edgeFarPart_antitone` (proved): `M ≤ M'` makes the condition `M'√(log n/n) ≤ infDist` stronger.
+`theorem12_corrected_uniform`: `measurable_corrKernel` gives measurability;
 `numberVariance_eq_kernelVariance (hp n) (measurableSet_edgeDilation hS n (δ n))` and 10.5.
 `theorem12_corrected`: constant sequence. `theorem12_corrected_szego`: `edgeOffDiagonalBound_of_szego`.
+
+### 10.7 `TendstoUniformlyOn` corollary (rv9 F5)
+* `edgeProfile_nonneg`, `continuous_edgeProfile` (proved; closed form `edgeProfile_eq`,
+  `continuous_re_erfc`, `continuous_re_erfc_mul_erfc_neg`, `continuous_erfc`).
+* `EdgeGeometry.lintegral_frontier_lt_top` (proved): `lintegral_frontier` and `√a ≤ √a₁` on
+  `Ico 0 L` of finite measure.
+* `tendstoUniformlyOn_of_tendsto_comp` (to prove; ~45 lines): `Metric.tendstoUniformlyOn_iff`;
+  by contradiction there are `ε > 0` and (`Filter.extraction_of_frequently_atTop`) a strictly
+  increasing `n_k` and `x_k ∈ K` with `dist (f x_k) (F n_k x_k) ≥ ε`; by compactness
+  (`IsCompact.tendsto_subseq`) `x_{ψ k} → x₀ ∈ K`. Define `δ n := x_{ψ k}` if `n = n_{ψ k}`
+  (unique `k` since `n ∘ ψ` is injective; `Function.extend` or `Classical.choose`), and `x₀`
+  otherwise; then `δ → x₀` (`tendsto_atTop` with the two cases), so `F n (δ n) → f x₀`, hence along
+  `n_{ψ k}`: `F (n_{ψ k}) x_{ψ k} → f x₀` (`StrictMono.tendsto_atTop` composed), while
+  `f x_{ψ k} → f x₀` (continuity): `dist → 0`, contradiction.
+* `theorem12_corrected_tendstoUniformlyOn` (proved from the above): `ENNReal.tendsto_toReal` at the
+  finite limit, `ENNReal.toReal_mul`, `ENNReal.toReal_inv`, `ENNReal.toReal_ofReal`.
 
 ---
 
 ## 11. Lean statements (verbatim from the scaffold; proofs elided as `…`)
 
-Each file opens `MeasureTheory Metric Set Filter Complex Function` (and `Polynomial` in
-`EdgeTheorem.lean`) with `open scoped ENNReal NNReal Topology Real ComplexConjugate`, and declares
+Each helper file opens `MeasureTheory Metric Set Filter Complex Function` (and `Polynomial` in
+`EdgeTheorem.lean`) with `open scoped ENNReal NNReal Topology Real ComplexConjugate`
+(`EdgeTheorem/Defs.lean` opens exactly what `Defs.lean` opens), and declares
 `variable {Q : ℂ → ℝ} {S : Set ℂ} {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} {φ : ℂ → ℂ} {τ : ℝ → ℝ}
 {K : ℕ → ℂ → ℂ → ℂ}` (the subset it uses). Estimated size of the implementation: Curve ~350
 lines, Tube ~450, Profile ~350, Near ~200, Lemma61 ~250, Lemma63 ~150, Conformal ~200, Disc ~120,
@@ -1123,7 +1230,7 @@ structure IsEdgeParam (S : Set ℂ) (ν : ℂ → ℂ) (γ : ℝ → ℂ) (L : �
   contDiff : ContDiff ℝ 2 γ
   norm_deriv : ∀ s, ‖deriv γ s‖ = 1
   range_eq : range γ = frontier S
-  normal_eq : ∀ s, ν (γ s) = -I * deriv γ s
+  normal_eq : ∀ s, ν (γ s) = -Complex.I * deriv γ s
   side : ∃ r : ℝ, 0 < r ∧ ∀ s ρ : ℝ, |ρ| < r → (γ s + (ρ : ℂ) * ν (γ s) ∈ S ↔ ρ ≤ 0)
 
 /-- (iv) The geometric hypotheses of the corrected Theorem 1.2 (p. 7): `S` is closed, `∂S` is
@@ -1136,13 +1243,15 @@ structure EdgeGeometry (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (γ : 
 
 /-- The boundary values of the exterior conformal map `φ : S_Qᶜ → D̄ᶜ` of p. 6, as used in
 Section 6: `φ` is complex differentiable at the points of `∂S`, and `φ(γ s) = e^{iτ(s)}` for a
-`C¹` angle function `τ` with `τ' > 0` (then `τ' = |φ' ∘ γ|`, `angle_deriv_eq`) and
-`τ(s + L) = τ(s) + 2π` (`φ` maps `∂S` bijectively onto the unit circle). -/
+`C¹` angle function `τ` with `τ' > 0` (then `τ' = |φ' ∘ γ|`, `IsBoundaryAngle.norm_deriv_eq`) and
+`τ(s + L) = τ(s) + 2π` (`φ` maps `∂S` bijectively onto the unit circle). This does not tie `φ`
+to the conformal map (only its boundary values enter); it is the hypothesis (i) that pins `φ`
+down (`blueprint/M12_EdgeTheorem.md` §0.4). -/
 structure IsBoundaryAngle (φ : ℂ → ℂ) (γ : ℝ → ℂ) (L : ℝ) (τ : ℝ → ℝ) : Prop where
   contDiff : ContDiff ℝ 1 τ
   deriv_pos : ∀ s, 0 < deriv τ s
   add_period : ∀ s, τ (s + L) = τ s + 2 * π
-  map_eq : ∀ s, φ (γ s) = cexp (τ s * I)
+  map_eq : ∀ s, φ (γ s) = Complex.exp (τ s * Complex.I)
   differentiableAt : ∀ s, DifferentiableAt ℂ φ (γ s)
 
 /-- (i) **The corrected Lemma 1.3** (p. 8, (13); NOTEBOOK N-05, N-17), for real `ξ, η`: with
@@ -1177,19 +1286,39 @@ def EdgeOffDiagonalBound (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (
             edgeDecay (‖deriv φ z₀‖ / (2 * √(qLap Q z₀))) (‖deriv φ w₀‖ / (2 * √(qLap Q w₀))) ξ η
 
 /-- The part of the variance integral `∫_{A_n(δ)} ∫_{A_n(δ)ᶜ} |K_n(z, w)|² dA dA` (9) where `z`
-or `w` is at distance `≥ M √(log n / n)` from `∂S` (p. 32). -/
+or `w` is at distance `≥ M √(log n / n)` from `∂S` (p. 32–33). -/
 noncomputable def edgeFarPart (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) (M : ℝ)
     (n : ℕ) (δ : ℝ) : ℝ≥0∞ :=
   ∫⁻ z in edgeDilation Q S ν n δ, ∫⁻ w in (edgeDilation Q S ν n δ)ᶜ,
     (if M * √(Real.log n / n) ≤ infDist z (frontier S) ∨
         M * √(Real.log n / n) ≤ infDist w (frontier S) then ‖K n z w‖ₑ ^ 2 else 0) ∂dA ∂dA
 
-/-- (iii) **Near-edge localization** (p. 32, from [AHM, Prop. 3.6] and [Ameur]; NOTEBOOK N-23): for
-some `M > 0` and every `δ`, the part of the variance integral of `A_n(δ)` where `z` or `w` is at
-distance `≥ M √(log n / n)` from `∂S` is `o(√n)`. -/
+/-- (iii) **Near-edge localization**: the localization claim of p. 32–33, which the paper uses
+without proof (attributed there to [AHM2, Prop. 3.6] and [Ameur]; Prop. 3.6 gives only the
+exterior decay `𝒦_n(w,w) ≤ Cn e^{-n(Q - Q̌)(w)}`, NOTEBOOK N-23): for every `δ` there is `M > 0`
+such that the part of the variance integral of `A_n(δ)` where `z` or `w` is at distance
+`≥ M √(log n / n)` from `∂S` is `o(√n)`. -/
 def EdgeLocalization (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
-  ∃ M : ℝ, 0 < M ∧ ∀ δ : ℝ,
+  ∀ δ : ℝ, ∃ M : ℝ, 0 < M ∧
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * edgeFarPart Q S ν K M n δ) atTop (𝓝 0)
+
+/-- The modulus of the Szegő kernel of `∂S` (p. 9):
+`|𝒮(z, w)| = |φ'(z)|^{1/2} |φ'(w)|^{1/2} / (2π |φ(z) conj φ(w) - 1|)`. -/
+noncomputable def szegoNorm (φ : ℂ → ℂ) (z w : ℂ) : ℝ :=
+  √‖deriv φ z‖ * √‖deriv φ w‖ / (2 * π * ‖φ z * conj (φ w) - 1‖)
+
+/-- **The corrected Lemma 1.4** (p. 9; NOTEBOOK N-07), literally, for real `ξ, η`:
+`n^{-1/2} |𝒦_n(z, w)| ≤ C |𝒮(z, w)| (e^{-q(0)} + ∫_0^∞ t e^{-q(t)} dt)`, uniformly for
+`z₀, w₀ ∈ ∂S` and `ξ, η = O(√(log n))`, at the points where `φ(z) conj φ(w) ≠ 1` (Lean's
+`x / 0 = 0` would otherwise force `𝒦_n = 0` there). -/
+def EdgeSzegoBound (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
+  ∀ B : ℝ, ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ ∈ frontier S, ∀ w₀ ∈ frontier S, ∀ ξ η : ℝ,
+    |ξ| ≤ B * √(Real.log n) → |η| ≤ B * √(Real.log n) →
+      φ (edgePoint Q ν n z₀ ξ) * conj (φ (edgePoint Q ν n w₀ η)) ≠ 1 →
+        ‖K n (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η)‖ / √n ≤
+          C * szegoNorm φ (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η) *
+            edgeDecay (‖deriv φ z₀‖ / (2 * √(qLap Q z₀))) (‖deriv φ w₀‖ / (2 * √(qLap Q w₀)))
+              ξ η
 
 
 -- CountingStatistics/EdgeTheorem/Curve.lean
@@ -1725,23 +1854,6 @@ theorem lemma63 (hS : EdgeGeometry Q S ν γ L) (hφ : IsBoundaryAngle φ γ L �
 
 -- CountingStatistics/EdgeTheorem/Conformal.lean
 
-/-- The modulus of the Szegő kernel of `∂S` (p. 9):
-`|𝒮(z, w)| = |φ'(z)|^{1/2} |φ'(w)|^{1/2} / (2π |φ(z) conj φ(w) - 1|)`. -/
-noncomputable def szegoNorm (φ : ℂ → ℂ) (z w : ℂ) : ℝ :=
-  √‖deriv φ z‖ * √‖deriv φ w‖ / (2 * π * ‖φ z * conj (φ w) - 1‖)
-
-/-- **The corrected Lemma 1.4** (p. 9; NOTEBOOK N-07), literally, for real `ξ, η`:
-`n^{-1/2} |𝒦_n(z, w)| ≤ C |𝒮(z, w)| (e^{-q(0)} + ∫_0^∞ t e^{-q(t)} dt)`, uniformly for
-`z₀, w₀ ∈ ∂S` and `ξ, η = O(√(log n))`, at the points where `φ(z) conj φ(w) ≠ 1`. -/
-def EdgeSzegoBound (Q : ℂ → ℝ) (S : Set ℂ) (ν φ : ℂ → ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop :=
-  ∀ B : ℝ, ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ z₀ ∈ frontier S, ∀ w₀ ∈ frontier S, ∀ ξ η : ℝ,
-    |ξ| ≤ B * √(Real.log n) → |η| ≤ B * √(Real.log n) →
-      φ (edgePoint Q ν n z₀ ξ) * conj (φ (edgePoint Q ν n w₀ η)) ≠ 1 →
-        ‖K n (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η)‖ / √n ≤
-          C * szegoNorm φ (edgePoint Q ν n z₀ ξ) (edgePoint Q ν n w₀ η) *
-            edgeDecay (‖deriv φ z₀‖ / (2 * √(qLap Q z₀))) (‖deriv φ w₀‖ / (2 * √(qLap Q w₀)))
-              ξ η
-
 /-- `φ'(γ s) ν(γ s) = τ'(s) φ(γ s)`: the outward normal is mapped to the outward radial
 direction (used in the second fact, p. 33). -/
 theorem IsBoundaryAngle.deriv_mul_normal (hφ : IsBoundaryAngle φ γ L τ)
@@ -1797,6 +1909,14 @@ theorem isBoundaryAngle_disc {R : ℝ} (hR : 0 < R) :
 
 -- CountingStatistics/EdgeTheorem.lean
 
+/-- The correlation kernel of a measurable potential is jointly measurable. -/
+theorem measurable_corrKernel {Q : ℂ → ℝ} (hQ : Measurable Q) (n : ℕ) (p : ℕ → ℂ[X]) :
+    Measurable fun x : ℂ × ℂ => corrKernel Q n p x.1 x.2 := …
+
+/-- `edgeFarPart` decreases when `M` increases (the far region shrinks). -/
+theorem edgeFarPart_antitone {M M' : ℝ} (h : M ≤ M') (n : ℕ) (δ : ℝ) :
+    edgeFarPart Q S ν K M' n δ ≤ edgeFarPart Q S ν K M n δ := …
+
 theorem edgeNear_le_kernelVariance (K : ℕ → ℂ → ℂ → ℂ) (n : ℕ) (A N : Set ℂ) :
     edgeNear K n A N ≤ kernelVariance (K n) A := …
 
@@ -1849,7 +1969,7 @@ theorem tendsto_kernelVariance_edgeDilation (hS : EdgeGeometry Q S ν γ L)
 compact sets** in the sequential form: if `δ_n → δ₀`, then
 `n^{-1/2} Var N_{A_n(δ_n)} → f(δ₀)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. (Since `f` is continuous, this is
 equivalent to uniform convergence on compact sets of `δ`.) -/
-theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
     {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
     (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
@@ -1864,7 +1984,7 @@ theorem theorem12_corrected_uniform {Q : ℂ → ℝ} (hQ : Continuous Q) {S : S
 /-- **Theorem 1.2, corrected** (p. 7; NOTEBOOK N-08), conditional on the corrected Lemmas 1.3
 (`h13`) and 1.4 (`h14`) and on the near-edge localization (`hloc`):
 `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. -/
-theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
     {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
     (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
     (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
@@ -1874,10 +1994,43 @@ theorem theorem12_corrected {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} 
       atTop (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
         ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := …
 
+/-- `f(δ) ≥ 0`. -/
+theorem edgeProfile_nonneg (δ : ℝ) : 0 ≤ edgeProfile δ := …
+
+/-- `δ ↦ f(δ)` is continuous (closed form `edgeProfile_eq`). -/
+theorem continuous_edgeProfile : Continuous edgeProfile := …
+
+/-- The right side of Theorem 1.2 is finite: `∫_{∂S} √ΔQ dℋ¹ ≤ L √(max ΔQ) < ∞`. -/
+theorem EdgeGeometry.lintegral_frontier_lt_top (hS : EdgeGeometry Q S ν γ L) :
+    ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1] < ⊤ := …
+
+/-- Continuous convergence along sequences gives uniform convergence on compact sets: if
+`F n (δ n) → f δ₀` whenever `δ n → δ₀`, and `f` is continuous, then `F n → f` uniformly on every
+compact `K`. -/
+theorem tendstoUniformlyOn_of_tendsto_comp {F : ℕ → ℝ → ℝ} {f : ℝ → ℝ} (hf : Continuous f)
+    (h : ∀ (δ : ℕ → ℝ) (δ₀ : ℝ), Tendsto δ atTop (𝓝 δ₀) →
+      Tendsto (fun n => F n (δ n)) atTop (𝓝 (f δ₀)))
+    {K : Set ℝ} (hK : IsCompact K) : TendstoUniformlyOn F f atTop K := …
+
+/-- **Theorem 1.2, corrected, uniformly for `δ` in compact sets** (as claimed on p. 7), in the
+shape of `theorem12_ginibre_uniform`: `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`
+uniformly on every compact `K ⊆ ℝ`. -/
+theorem theorem12_corrected_tendstoUniformlyOn {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ}
+    {ν : ℂ → ℂ} {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
+    (hφ : IsBoundaryAngle φ γ L τ) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    (h13 : EdgeKernelAsymptotics Q S ν φ (fun n => corrKernel Q n (p n)))
+    (h14 : EdgeOffDiagonalBound Q S ν φ (fun n => corrKernel Q n (p n)))
+    (hloc : EdgeLocalization Q S ν (fun n => corrKernel Q n (p n))) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) =>
+        (numberVariance Q n (edgeDilation Q S ν n δ)).toReal / √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1]).toReal) atTop K := …
+
 /-- **Theorem 1.2, corrected**, with the corrected Lemma 1.4 in its literal form (the Szegő kernel
 `𝒮(z, w)` at the points off the boundary, `EdgeSzegoBound`), for a conformal map `φ` that is
 holomorphic on a neighbourhood `V` of `∂S`. -/
-theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set ℂ} {ν : ℂ → ℂ}
+theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set ℂ} {ν : ℂ → ℂ}
     {γ : ℝ → ℂ} {L : ℝ} (hS : EdgeGeometry Q S ν γ L) {φ : ℂ → ℂ} {τ : ℝ → ℝ}
     (hφ : IsBoundaryAngle φ γ L τ) {V : Set ℂ} (hV : IsOpen V) (hSV : frontier S ⊆ V)
     (hφV : DifferentiableOn ℂ φ V) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
@@ -1922,7 +2075,7 @@ theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set
    `|τ(s) - τ(s')| ≥ m|s - s'|` give `|φ(z₀) conj φ(w₀) - 1| ≥ (2/π) max(r, m|s - s'|)` on the region,
    and `∫_ℝ max(r, m|x|)^{-2} dx = 4/(mr)`. Formal: `norm_exp_sub_one_ge`, `lemma63`.
 6. **(C) Two notions of "near the edge" (p. 29, 32).** `I_n` and `Ĩ_n` are defined in the
-   normalised coordinate `|ξ|, |η| < ε_n = M√(log n)`, while the localization of [AHM] is in
+   normalised coordinate `|ξ|, |η| < ε_n = M√(log n)`, while the localization (iii) is in
    Euclidean distance `M√(log n/n)`. They are compatible after enlarging `ε_n` to
    `M√(max_{∂S} ΔQ · log n)`: by the nearest-point projection, a point outside the normalised tube
    is at distance `≥ M√(log n/n)` from `∂S_Q`. Formal: `exists_coord`,
@@ -1941,21 +2094,30 @@ theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Continuous Q) {S : Set
    `√(nΔQ(z₀)) τ'(s')/τ'(s) = √(nΔQ(z₀))(1 + o(1))` uniformly. (Consistent with the corrected
    text; recorded because the arc-length reading "θ = √(nΔQ) × arc length" holds only up to
    `1 + o(1)`.) Formal: `lintegral_angleNear_subst`, `lemma61`.
+9. **(G) p. 32–33, the localization (rv9 F1; recorded in N-23 by the coordinator).** "There is a
+   version of (17) (Proposition 3.6 in [AmHeMa2]) that essentially tells us that points at distance
+   `M√(log n/n)` from the boundary are negligible": [AHM2, Prop. 3.6] is the one-point bound
+   `𝒦_n(z,z) ≤ Cn e^{-n(Q - Q̌)(z)}` and its Cauchy–Schwarz consequence, not a version of (17); it
+   controls only points outside the droplet. The interior half needs decay in `|z - w|` near `∂S`
+   (exponential suffices) or Gaussian decay in the depth; a bound `e^{-c√n min(d(z), |z-w|)}` gives
+   only `O(√n)`. The formalization assumes the localization as hypothesis (iii) and documents its
+   status (§0.4).
 
 ---
 
 ## 13. Requests
 
-1. **Coordinator**: approve §0; move `EdgeTheorem/Defs.lean` (and, if
-   `theorem12_corrected_szego` is pinned, `szegoNorm`, `EdgeSzegoBound` from `Conformal.lean`)
-   into `Defs.lean`; pin the ★ statements of §0.5; update README §1 (row "Theorem 1.2
+1. **Coordinator**: approve §0; move `EdgeTheorem/Defs.lean` (it now contains `szegoNorm` and
+   `EdgeSzegoBound` as well) into `Defs.lean`; pin the ★ statements of §0.5; update README §1 (row "Theorem 1.2
    (corrected) … not formalized" → conditional, hypotheses (i)–(iv)), §3 (module
    `EdgeTheorem.lean` + `EdgeTheorem/*.lean`; README already uses "M12" for `Main.lean` — this
    document calls the module M12e), §4 (pins). `CountingStatistics.lean` already imports
    `EdgeTheorem`, which imports all files of the module (including `Disc.lean`, `Conformal.lean`).
 2. **Optional follow-up (non-vacuity made formal)**: proving (i)–(iii) for Ginibre would make
    `theorem12_corrected` applicable unconditionally to Ginibre (it would then reprove
-   `theorem12_ginibre`). Rough cost: (iii) moderate (explicit kernel, Poisson tails, ~800 lines);
+   `theorem12_ginibre`). Rough cost: (iii) moderate (rv9 F7: the far part has the radial
+   structure of M13's exact variance formula, each summand `≤ e^{-cM² log n}` by the Gamma/Poisson
+   tails of M13, so `edgeFarPart ≤ n^{1 - cM²}`; about 300–500 lines);
    (ii) harder (uniform bounds for the incomplete Gamma function off `x = n`); (i) hardest
    (Temme's uniform asymptotics of `Q(n, x)` for complex `x`). Not requested here.
 3. No changes requested in M09 (`lemma62` is used as pinned; the sequential form is derived here).
