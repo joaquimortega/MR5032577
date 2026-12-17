@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+import CountingStatistics.Obstacle.Subharmonic
+import CountingStatistics.Obstacle.Basic
+import CountingStatistics.Obstacle.Ginibre
+
+/-!
+# The obstacle function `Q̌` (module M15)
+
+J. Marzo, L. Molag, J. Ortega-Cerdà, *Universality for fluctuations of counting statistics of
+random normal matrices*, J. London Math. Soc. (2) **113** (2026), e70462, p. 11 (after (17)).
+Blueprint: `blueprint/M15_Obstacle.md`.
+
+The main theorems take the obstacle function as a parameter `Qc` constrained by
+`Qc ≤ Q` and `Qc ≤ log|z|² + O(1)` (`CS.BulkPotential`).  This module defines the true obstacle
+function `CS.obstacle Q` (the upper envelope of the subharmonic functions `s ≤ Q` with
+`s ≤ log|z|² + O(1)`), proves that it is the greatest such function, and that it can be used as
+`Qc` (`CS.bulkPotential_obstacle`).
+
+* `CountingStatistics/Obstacle/Subharmonic.lean`: `CS.IsSubharmonicOn` (`[-∞, ∞)`-valued,
+  upper semicontinuous, sub-mean-value inequality on discs; from Tau Ceti's
+  `TauCeti.IsSuperharmonicOn`), the comparison principle, radial examples.
+* `CountingStatistics/Obstacle/Basic.lean`: `CS.IsObstacleAdmissible`, `CS.obstacle`,
+  `CS.predroplet`, growth, envelope theorem, `CS.bulkPotential_obstacle`.
+* `CountingStatistics/Obstacle/Ginibre.lean`: `CS.obstacle_ginibreQ : obstacle ginibreQ =
+  ginibreQc`, `CS.predroplet_ginibreQ`.
+-/
