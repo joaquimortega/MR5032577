@@ -2121,3 +2121,39 @@ theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set
    (ii) harder (uniform bounds for the incomplete Gamma function off `x = n`); (i) hardest
    (Temme's uniform asymptotics of `Q(n, x)` for complex `x`). Not requested here.
 3. No changes requested in M09 (`lemma62` is used as pinned; the sequential form is derived here).
+
+---
+
+## 14. Implementation notes
+
+All `sorry`s of `EdgeTheorem.lean` and `EdgeTheorem/{Curve,Tube,Profile,Near,Lemma61,Lemma63,
+Conformal,Disc}.lean` are proved; no statement changed (`check_statements.py e9bc5fb .`: no change).
+`#print axioms CS.theorem12_corrected` (and `_szego`, `_tendstoUniformlyOn`, `edgeGeometry_disc`):
+`propext, Classical.choice, Quot.sound`. Deviations from the blueprint and added helpers:
+
+* `Curve`: `exists_chord_ge` split into `chord_ge_local` (the local bound) and
+  `exists_chord_ge_far` (compactness); `norm_exp_sub_one_ge` into `norm_exp_ofReal_mul_I_sub_one`,
+  `two_div_pi_mul_min_le`, `norm_exp_sub_one_ge_of_le`. `add_int_mul` (`τ(s + kL) = τ s + 2πk`).
+* `Tube`: `exists_shift`, `tube_injective_near`, `norm_ge_of_add_three`, `sqrt_two_mul_pos`,
+  `abs_div_sqrt_lt`, `abs_div_mul_sqrt`, `abs_sqrt_two_mul_div`, `edgeTube_subset_image_tubeMap`,
+  `lintegral_Ioo_tube_eq` (steps 4–6 of §3.14).
+* `Profile`: the decay-factor bound is proved by completing the square (`decay_quad`) and a
+  pointwise Gaussian majorant (`decay_pointwise`, `decay_integral_le`, `edgeDecay_le_aux`,
+  `decay_U_ge`, `poly_sq_le_exp`) instead of computing the shifted Gaussian integrals exactly.
+  Helpers `edgeI1`, `edgeTriple_eq_ofReal'`, the strip bounds (`edgeInnerL`, `lintegral_strip_xi/eta`),
+  `lintegral_exp_neg_Iio/Ioi`, and the asymptotics `tendsto_log_pow_div_sqrt`, `tendsto_sqrt_log_div`.
+* `Near`: `edgeNear_eq_lintegral`, `edgeNear_eq_coord` (exact form with the Jacobian factors
+  `edgeDet`), `edgeDet_mem`, `edgePoint_mem_dilation_iff`, `edgeIntegrand_eq`.
+* `Lemma63`: `lemma63` does not use `lintegral_edgeDecay_sq_le`: the exponential bound of
+  `edgeDecay_sq_le` is separable in `(ξ, η)` and independent of `s'`, so the triple integral factors
+  (`lintegral_triple_mul`) and no Tonelli swap with the (non-obviously measurable) `edgeDecay` is
+  needed. `lintegral_edgeDecay_sq_le` is nevertheless proved (statement kept).
+* `Lemma61`: the error terms are handled pointwise (as in the blueprint); structure
+  `closeInner_le/ge` → `edgeClose_le/ge_aux` → `edgeClose_bounds` → `lemma61_step`,
+  `lemma61_g_le`, `lemma61_finish`; uniform ratio modulus `exists_ratio_modulus`.
+* `Conformal`: `phi_edgePoint_expansion`, `conj_sub_one_ge_aux`, `exists_small_params`,
+  `abs_div_sqrt_le`, `second_fact_combine`, `norm_deriv_edgePoint_le`.
+* `EdgeTheorem.lean`: `kernelVariance_le_of_far`/`lintegral_compl_le_of_far`,
+  `farPart_le_of_sandwich`, `tendsto_of_eventually_close` (replaces the `ε`-argument of §10.4),
+  `tendsto_edgeW`, `tendsto_edgeNear`, `edge_constant_enn`, `lintegral_sqrt_qLap_ne_top`.
+* No NOTEBOOK candidates found (no mistakes in the paper met in these parts).
