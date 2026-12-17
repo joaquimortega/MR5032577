@@ -42,7 +42,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-20 | 5, 13 | G/C | (24) for sets of infinite perimeter needs Federer's theorem; "the limit exists iff" | `theorem11_hausdorff` |
 | N-21 | 14–18 | G | Bookkeeping of `𝒦̂_n` and `A₀` in Section 4 | — |
 | N-22 | 22–23 | G | Lemma 5.3: the uniform factor `1 + O(1/√n)` is not proved (not needed) | `exists_pairEnergy_gaussEnergy` |
-| N-23 | 31, 33 | G | (30) is not uniform for `ξ + η ≪ 0`; the reduction to `I_n` uses external near-edge estimates | — |
+| N-23 | 31–33 | G | (30) not uniform for `ξ + η ≪ 0`; the localization is external, and [AHM2, Prop. 3.6] gives only its exterior half (rv9) | `EdgeLocalization` (hypothesis) |
 | N-24 | 3 | C | Orthonormality "for `j, k = 0, 1, …`": only `j, k < n` is needed (and finite) | `IsOrthonormalPolys` |
 | N-25 | 2–4 | C | (8), (9) are proved here from (3) (Andreief) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
 | N-26 | 10–11 | C | (14) needs "`w ∈ K`"; the `min(d_K, |z-w|)` in (17) is essential | `KernelEstimates` |
@@ -51,6 +51,15 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-29 | 6–7 | S | Theorem 1.2 for `Q_R` from an exact Poisson formula; uniform in `δ` | `theorem12_ginibre_uniform` |
 | N-30 | 6 | C | `A_n(δ)`: open vs closed disc; `|δ| > √(2n)` | `edgeDilation_dilatedGinibre` |
 | N-31 | 2–3 | C | Existence/uniqueness of `p_j` not stated; `0 < Z_n < ∞` needs continuity + (2) | `isOrthonormalPolys_orthoPolys` |
+| N-32 | 30 | T | Jacobian of tubular coordinates: `1 + κρ`, not `1 − κξ/…` | `det_tubeDeriv` |
+| N-33 | 6 | C | Global injectivity of `h_n` needs a chord-arc bound | `exists_isTubeRadius` |
+| N-34 | 31 | S | Lemma 6.1: additive error absorbed pointwise | `edgeKernelProfile_le_one` |
+| N-35 | 7, 32 | C/G | Uniformity in `δ` asserted without argument; proved | `theorem12_corrected_uniform` |
+| N-36 | 33 | S | Lemma 6.3 without the cot formula | `lemma63` |
+| N-37 | 29, 32 | C | Normalised vs Euclidean "near the edge" | `mem_edgeTube_of_infDist_lt` |
+| N-38 | 33 | C | Lemma 1.4 in base-point form; constants grow with `B` | `edgeOffDiagonalBound_of_szego` |
+| N-39 | 30–31 | C | Angular substitution in Lemma 6.1 | `lemma61` |
+| N-40 | — | S | Numerical support for the corrected Lemmas 1.3, 1.4 | — |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -470,8 +479,17 @@ estimate was proved in the previous lemma" refers to a lemma that was commented 
 ## N-23 (G). Section 6: uniformity and external input (pp. 31, 33)
 
 (30) is not uniform when `ξ + η ≪ 0` (harmless once the factor `e^{-(ξ-η)²}` is kept); the reduction
-of the variance to `I_n` and `Ĩ_n` needs the near-edge Gaussian decay of [9, Prop. 3.6], [5]; (17)
-alone does not give it. (rv0 §F5, F8.)
+of the variance to `I_n` and `Ĩ_n` needs a near-edge localization; (17) alone does not give it.
+(rv0 §F5, F8.) **Refinement (rv9 F1).** The paper's "There is a version of (17) (Proposition 3.6 in
+[AmHeMa2]) that essentially tells us that points at distance `M√(log n/n)` from the boundary are
+negligible" (p. 32) is not accurate: [AmHeMa2, Prop. 3.6] (arXiv:0807.0369v4, §3.5) is the one-point
+bound `𝒦_n(w,w) ≤ Cn e^{-n(Q - Q̌)(w)}` (and its Cauchy–Schwarz consequence), which controls only the
+points *outside* the droplet. The interior half (a point at depth `≥ M√(log n/n)` paired with a point
+near the edge) needs either decay in `|z − w|` near `∂S_Q` (`|𝒦_n(z,w)| ≤ Cn e^{-c√n|z-w|}` suffices)
+or Gaussian decay in the depth (`|𝒦_n(z,w)| ≤ Cn e^{-cn d(z)²}`); a bound of the form of (17),
+`e^{-c√n min(d(z),|z-w|)}`, gives only `O(√n)` even if uniform. For Ginibre the localization holds
+(exact radial formula, any `M ≳ 1.5`). [Ameur 2013] was not checked. The formalization assumes the
+localization as a hypothesis (`EdgeLocalization`).
 
 Refinement of (30) (M09 author): `∫_T^∞ e^{-θ²}|erfc((s+iθ)/√2)|² dθ ≤ (8/(πT)) m(s)` with
 `m(s) = e^{-s²}` for `s ≥ 0` and `m(s) = 1` for `s < 0` (one integration by parts of the Fourier
@@ -567,6 +585,69 @@ assures us that `𝒵_n` exists" concerns the constant of (1); for `Z_n` in (3) 
 `corrKernel_eq_of_isOrthonormalPolys`, `lintegral_jointDensity_pos_lt_top` (M14); the main theorems
 without `p`: `theorem11_canonical`, `theorem11_hausdorff_canonical`, `prop51_canonical`,
 `cor58_canonical`.
+
+## N-32 (T). The Jacobian of the tubular coordinates (p. 30)
+
+Printed `|∂(Re z, Im z)/∂(z₀, ξ)| = (|φ'(z₀)|/√(2nΔQ(z₀)))(1 − κ(z₀)ξ/√(2nΔQ(z₀)))`: besides `|φ'|`
+(N-08) and the `√2` (N-16), the curvature factor has the wrong sign. With the outward normal and
+`κ > 0` where `S_Q` is convex the area element is `(1 + κρ) ds dρ` (for `D̄(0,R)`,
+`(R+ρ)e^{is/R}` has Jacobian `1 + ρ/R`). Harmless for the limit. (EdgeTheorem author; rv9.)
+**Formalization.** `det_tubeDeriv`.
+
+## N-33 (C). Global injectivity of `h_n` (p. 6)
+
+"By an application of the inverse function theorem, `h_n` is a diffeomorphism": the inverse function
+theorem gives local injectivity only; global injectivity on `∂S_Q × (−|δ|, |δ|)` for large `n` is the
+tubular-neighbourhood theorem and needs in addition a chord-arc bound `|γ(s) − γ(s')| ≥ c|s − s'|`.
+(EdgeTheorem author; rv9.) **Formalization.** `exists_chord_ge`, `exists_isTubeRadius`.
+
+## N-34 (S). Lemma 6.1: the additive error (p. 31)
+
+Since `|erfc(x+iy)| ≤ 2e^{y²}` the profile is `≤ 1`, so `|(b+e)² − b²| ≤ 2|e| + e²` pointwise and the
+error of Lemma 1.3 contributes `O(log³n/√n · log^{3/2} n)` directly: the Cauchy–Schwarz step is not
+needed. (EdgeTheorem author; rv9.) **Formalization.** `edgeKernelProfile_le_one`.
+
+## N-35 (C/G). Uniformity in `δ` in Theorem 1.2 (p. 7, 32)
+
+"Uniformly for `δ` in compact sets" is asserted without argument. It holds: the triple integral of
+Lemma 6.2 is Lipschitz in `δ` uniformly in `n` (`|T_n(δ) − T_n(δ')| ≤ 8π|δ − δ'|`), and the
+localization is needed only for `A_n(±D)`, by monotonicity of the tube in `|δ|`. (EdgeTheorem author;
+rv9.) **Formalization.** `theorem12_corrected_uniform` (general `Q`, conditional),
+`theorem12_ginibre_uniform` (`Q_R`, N-29).
+
+## N-36 (S). Lemma 6.3 does not need the value `2π cot(r/2)` (p. 33)
+
+`|e^{iα} − 1| ≥ (2/π) min(|α|, 2π − |α|)` and `|τ(s) − τ(s')| ≥ m|s − s'|` give
+`|φ(z₀) conj φ(w₀) − 1| ≥ (2/π) max(r, m|s − s'|)`, and `∫_ℝ max(r, m|x|)^{-2} dx = 4/(mr)`.
+(EdgeTheorem author.) **Formalization.** `norm_exp_sub_one_ge`, `lemma63`.
+
+## N-37 (C). Two notions of "near the edge" (pp. 29, 32)
+
+`I_n`, `Ĩ_n` use the normalised coordinate `|ξ|, |η| < ε_n = M√(log n)`; the localization uses the
+Euclidean distance `M√(log n/n)`. They are compatible after enlarging `ε_n` to
+`M√(max_{∂S} ΔQ · log n)` (nearest-point projection). (EdgeTheorem author.)
+
+## N-38 (C). The form of Lemma 1.4 used in Section 6 (p. 33)
+
+Section 6 uses the corrected Lemma 1.4 only for `d(z₀, w₀) ≥ √(log n/n)` and only through
+`|𝒮(z,w)| ≲ |φ(z₀) conj φ(w₀) − 1|⁻¹` (the "second fact"); on `|φ(z₀) conj φ(w₀) − 1| ≥ A√(log n/n)`
+the two are equivalent up to constants. The constants, and `n₀`, grow with the `O(√log n)` constant
+`B` (a cubic term `e^{O(B³ log^{3/2} n/√n)}`, rv9 numerics). (EdgeTheorem author; rv9.)
+**Formalization.** `EdgeOffDiagonalBound`, `edgeOffDiagonalBound_of_szego`.
+
+## N-39 (C). The angular substitution in Lemma 6.1 (pp. 30–31)
+
+With `φ(γ(s)) = e^{iτ(s)}`, `τ' = |φ'∘γ|`, the region `d(z₀, w₀) ≤ √(log n/n)` is
+`|τ(s) − τ(s')| ≤ √(log n/n)`, and `θ = √(nΔQ(z₀))(τ(s) − τ(s'))/τ'(s)` maps it onto Lemma 6.2's range
+`|θ| ≤ c√(log n)`, `c = √ΔQ(z₀)/|φ'(z₀)|`, with Jacobian `√(nΔQ(z₀))(1 + o(1))`; the arc-length
+reading holds only up to `1 + o(1)`. (EdgeTheorem author.) **Formalization.** `lemma61`.
+
+## N-40 (S). Numerical support for the corrected Lemmas 1.3 and 1.4
+
+Ginibre (exact kernel, on the Lean regions): the corrected Lemma 1.3 has error `≈ 0.25–0.5·log n/√n`
+(`B = 1, 2`, `n ≤ 6400`); elliptic Ginibre (`τ = 0.5`, `|φ'| ≠ 1`): error `→ 0` like `1/√n` with the
+normalisation `L/|φ'|`, while `|φ'|` inverted leaves an `O(1)` error; the corrected Lemma 1.4 (both
+forms) stays bounded. (rv9 §A.)
 
 ## Implementation log
 
