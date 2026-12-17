@@ -4,6 +4,80 @@ verbatim copies of the project's declarations (namespace `CS`), proofs replaced 
 
 open Complex
 
+/-! ### Theorem 1.1, Proposition 5.1, Corollary 5.8 in the paper's terms (orthonormal polynomials, obstacle
+    function and droplet defined from Q; hypotheses: (14)-(15), (17) on the bulk); Ginibre instance -/
+
+/-- ★ Proposition 5.1 (p. 21), corrected (NOTEBOOK N-01, N-03, N-04), in the paper's terms: for
+`f ∈ L¹` supported in a compact subset of the bulk `S̊_Q`,
+`n^{-1/2} ∬ |f(z) − f(w)| |𝒦_n(z,w)|² → [f]^{√ΔQ}_BV / (π√π)`. -/
+theorem prop51_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {f : ℂ → ℝ}
+    (hf : Integrable f) (hfL : Function.support f ⊆ L) :
+    Tendsto (fun n : ℕ =>
+        (ENNReal.ofReal √n)⁻¹ * pairEnergy (corrKernel Q n (orthoPolys Q n)) f) atTop
+      (𝓝 (ENNReal.ofReal (1 / (π * √π)) * weightedVariation (fun z => √(qLap Q z)) f)) := by sorry
+
+/-- ★ Theorem 1.1 (p. 5), weighted-perimeter form, in the paper's terms: for every Borel set
+`A ⋐ S̊_Q`, `Var N_A / √n → [𝟙_A]^{√ΔQ}_BV / (2π√π)`. -/
+theorem theorem11_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {A : Set ℂ}
+    (hA : MeasurableSet A) (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1))) := by sorry
+
+/-- ★ Theorem 1.1 (p. 5), as printed (`ℋ¹` form, NOTEBOOK N-20), in the paper's terms: for every
+Borel set `A ⋐ S̊_Q`, `Var N_A / √n → ∫_{∂_* A} √ΔQ dℋ¹ / (2π√π)`. -/
+theorem theorem11_hausdorff_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {A : Set ℂ}
+    (hA : MeasurableSet A) (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+/-- ★ Corollary 5.8 (p. 27; NOTEBOOK N-15), in the paper's terms. -/
+theorem cor58_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) :
+    ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
+      numberVariance Q n A ≤
+        ENNReal.ofReal (√n / (2 * π * √π)) *
+            weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)
+          + ENNReal.ofReal C *
+            (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1) := by sorry
+
+/-- ★ The kernel estimates (14)–(15), (17) hold for the Ginibre ensemble with the true obstacle
+function and the true bulk: the hypothesis `hE` of the theorems above is not vacuous. -/
+theorem ginibre_kernelEstimates_droplet :
+    KernelEstimates ginibreQ (obstacle ginibreQ) (interior (droplet ginibreQ))
+      (fun n => corrKernel ginibreQ n (orthoPolys ginibreQ n)) := by sorry
+
+/-- ★ Theorem 1.1 for the Ginibre ensemble, from `CS.theorem11_droplet`: all its hypotheses hold. -/
+theorem theorem11_droplet_ginibre {L : Set ℂ} (hL : IsCompact L)
+    (hLU : L ⊆ interior (droplet ginibreQ)) {A : Set ℂ} (hA : MeasurableSet A) (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance ginibreQ n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        weightedVariation (fun z => √(qLap ginibreQ z)) (A.indicator fun _ => 1))) := by sorry
+
 /-! ### The eigenvalues: kernel and the variance formulas (8), (9) -/
 
 /-- The correlation kernel (5) of a continuous potential and a family of orthonormal polynomial
@@ -130,6 +204,33 @@ theorem bulkPotential_obstacle {Q : ℂ → ℝ} {U : Set ℂ} (hQ : ContDiff �
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (hU : IsOpen U) (han : AnalyticOnNhd ℝ Q U) (hpos : ∀ z ∈ U, 0 < qLap Q z) :
     BulkPotential Q (obstacle Q) U := by sorry
+
+/-! ### The equilibrium measure and the droplet (pp. 3, 11) -/
+
+/-- **Uniqueness**: every minimizer of the weighted energy is `σ_Q`. -/
+theorem eq_equilibriumMeasure_of_isMinOn {Q : ℂ → ℝ} (hQ : LowerSemicontinuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {μ : ProbabilityMeasure ℂ} (hμ : IsMinOn (weightedEnergy Q) univ μ) :
+    μ = equilibriumMeasure Q := by sorry
+
+/-- **Uniqueness in the class of p. 11**: a probability measure minimizing the energy over the
+compactly supported probability measures is `σ_Q` (in particular it is compactly supported; the
+hypothesis `μ ∈` the class is not needed, since `σ_Q` belongs to it). -/
+theorem eq_equilibriumMeasure_of_isMinOn_compactSupport {Q : ℂ → ℝ}
+    (hQ : LowerSemicontinuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {μ : ProbabilityMeasure ℂ}
+    (hμ : IsMinOn (weightedEnergy Q) {ν : ProbabilityMeasure ℂ | IsCompact (ν : Measure ℂ).support}
+      μ) :
+    μ = equilibriumMeasure Q := by sorry
+
+/-- The droplet is compact. -/
+theorem isCompact_droplet {Q : ℂ → ℝ} (hQ : LowerSemicontinuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z) :
+    IsCompact (droplet Q) := by sorry
+
+/-- **The Ginibre droplet** is the closed unit disc. -/
+theorem droplet_ginibreQ : droplet ginibreQ = closedBall 0 1 := by sorry
 
 /-! ### The orthonormal polynomials exist and are unique; 0 < Z_n < ∞; the main results without p -/
 
@@ -402,7 +503,11 @@ theorem theorem12_printed_false :
 /-! ### Theorem 1.2 corrected (arc length) for the dilated Ginibre ensembles Q_R = |z|²/R² -/
 
 /-- **Theorem 1.2, corrected** (p. 7; NOTEBOOK N-08), for the dilated Ginibre ensemble
-`Q_R(z) = |z|²/R²`: `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. -/
+`Q_R(z) = |z|²/R²`: `n^{-1/2} Var N_{A_n(δ)} → f(δ)/(2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`.
+
+Here the droplet is `S_Q = D̄(0, R)` (the equilibrium measure is `ΔQ_R dA = R⁻² dA`, of mass 1
+on it), `∂S_Q = sphere 0 R = frontier (closedBall 0 R)`, and `ν(z) = z/R` is the outward normal.
+The right side equals `f(δ)/√π` (`CS.lintegral_sphere_sqrt_qLap_dilatedGinibre`). -/
 theorem theorem12_ginibre {R : ℝ} (hR : 0 < R) (δ : ℝ) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
         numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
@@ -417,6 +522,18 @@ theorem theorem12_ginibre_uniform {R : ℝ} (hR : 0 < R) {K : Set ℝ} (hK : IsC
         (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ)).toReal /
           √n)
       (fun δ => edgeProfile δ / √π) atTop K := by sorry
+
+/-- **Theorem 1.2, corrected, uniformly for `δ` in compact sets**, with the right side written as
+in Theorem 1.2: `f(δ)/(2π√π) ∫_{|z|=R} √ΔQ dℋ¹` (equal to `f(δ)/√π` by
+`CS.lintegral_sphere_sqrt_qLap_dilatedGinibre`). -/
+theorem theorem12_ginibre_uniform_arcLength {R : ℝ} (hR : 0 < R) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) => (numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
+        (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ)).toReal /
+          √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z)
+          ∂μH[1]).toReal) atTop K := by sorry
 
 /-! ### Theorem 1.2 corrected for general Q, conditional on the corrected Lemmas 1.3, 1.4, the near-edge
     localization and the droplet geometry (hypotheses in Defs.lean) -/

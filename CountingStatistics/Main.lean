@@ -9,6 +9,7 @@ import CountingStatistics.RiemannSum
 import CountingStatistics.Printed
 import CountingStatistics.GinibreEdge
 import CountingStatistics.Canonical
+import CountingStatistics.Final
 
 /-!
 # Main results

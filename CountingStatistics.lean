@@ -21,3 +21,5 @@ import CountingStatistics.Main
 import CountingStatistics.OrthoPolys
 import CountingStatistics.Canonical
 import CountingStatistics.Obstacle
+import CountingStatistics.Equilibrium
+import CountingStatistics.Final

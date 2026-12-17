@@ -415,4 +415,48 @@ def obstacle (Q : ℂ → ℝ) (z : ℂ) : ℝ :=
 def predroplet (Q : ℂ → ℝ) : Set ℂ :=
   {z | obstacle Q z = Q z}
 
+/-! ## The equilibrium problem (pp. 3, 11)
+
+The weighted logarithmic energy `I_Q(μ) = ∬ log(1/|z−w|) dμ dμ + ∫ Q dμ` (`CS.weightedEnergy`, the
+extended integral of the kernel `(Q z + Q w)/2 − log|z − w|`, with `∞ − ∞ = +∞`), the equilibrium
+measure `σ_Q` (`CS.equilibriumMeasure`, its unique minimiser) and the droplet `S_Q = supp σ_Q`
+(`CS.droplet`); `Equilibrium.lean` proves existence, uniqueness and compactness
+(NOTEBOOK N-43). -/
+
+/-- The weighted logarithmic kernel `k_Q(z, w) = (Q z + Q w) / 2 + log (1 / |z - w|)` of the
+energy `I_Q` (p. 11), as an extended real; it is `+∞` on the diagonal. -/
+def weightedEnergyKernel (Q : ℂ → ℝ) (z : ℂ × ℂ) : EReal :=
+  ((Q z.1 + Q z.2) / 2 : ℝ) - ENNReal.log (edist z.1 z.2)
+
+
+/-- The weighted logarithmic energy (p. 11)
+`I_Q(μ) = ∬ log (1 / |z - w|) dμ(z) dμ(w) + ∫ Q dμ`, as the extended integral of the kernel
+`CS.weightedEnergyKernel Q` against `μ ⊗ μ`: the infimum over real levels `a` of
+`∫⁻ (k_Q - a)⁺ d(μ ⊗ μ) + a`.  This is `∫ k_Q` when `k_Q⁺` is integrable (possibly `⊥`), and `⊤`
+otherwise.  Under the growth condition (2) the kernel is bounded below and the infimum is attained
+at any floor (`CS.weightedEnergy_eq_lintegral_sub_add`). -/
+def weightedEnergy (Q : ℂ → ℝ) (μ : ProbabilityMeasure ℂ) : EReal :=
+  ⨅ a : ℝ, (((∫⁻ z, (weightedEnergyKernel Q z - a).toENNReal ∂(μ.prod μ).toMeasure : ℝ≥0∞) :
+    EReal) + a)
+
+
+open Classical in
+/-- The equilibrium measure `σ_Q` (p. 11): the minimizer of the weighted logarithmic energy
+`CS.weightedEnergy Q` over the Borel probability measures on `ℂ` (it exists and is unique under
+lower semicontinuity and the growth condition (2), `CS.isMinOn_equilibriumMeasure`,
+`CS.eq_equilibriumMeasure_of_isMinOn`).  If `Q` violates these hypotheses, `equilibriumMeasure Q`
+is unspecified: an arbitrary minimizer if one exists (for `Q ≡ 0` every atomless `μ` with
+`∬ log⁺ |z - w| = ∞ > ∬ log⁻ |z - w|` has energy `⊥`), the Dirac mass at `0` otherwise.  Under
+`CS.BulkPotential` it is the unique minimizer. -/
+def equilibriumMeasure (Q : ℂ → ℝ) : ProbabilityMeasure ℂ :=
+  if h : ∃ μ : ProbabilityMeasure ℂ, IsMinOn (weightedEnergy Q) univ μ then h.choose
+  else diracProba 0
+
+/-- The droplet `S_Q = supp σ_Q` (pp. 3, 11): the support of the equilibrium measure.  It is
+compact and nonempty (`CS.isCompact_droplet`, `CS.droplet_nonempty`); its interior is the bulk
+`S̊_Q` of Theorem 1.1.  Where `CS.equilibriumMeasure` is unspecified (hypotheses on `Q`
+violated) so is the droplet; under `CS.BulkPotential` it is the genuine droplet. -/
+def droplet (Q : ℂ → ℝ) : Set ℂ :=
+  (equilibriumMeasure Q : Measure ℂ).support
+
 end CS

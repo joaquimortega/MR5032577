@@ -10,6 +10,9 @@ Run from the repository root:  python3 scripts/extract_statements.py
 import pathlib, re, sys
 
 MAIN = [
+    ("Theorem 1.1, Proposition 5.1, Corollary 5.8 in the paper's terms (orthonormal polynomials, obstacle\n    function and droplet defined from Q; hypotheses: (14)-(15), (17) on the bulk); Ginibre instance",
+     ["prop51_droplet", "theorem11_droplet", "theorem11_hausdorff_droplet", "cor58_droplet",
+      "ginibre_kernelEstimates_droplet", "theorem11_droplet_ginibre"]),
     ("The eigenvalues: kernel and the variance formulas (8), (9)",
      ["isReproducingFamily_corrKernel", "variance_linearStatistic",
       "numberVariance_eq_kernelVariance"]),
@@ -19,6 +22,9 @@ MAIN = [
     ("Theorem 1.1 and Corollary 5.8", ["theorem11", "theorem11_hausdorff", "cor58"]),
     ("The obstacle function Q̌ (p. 11): the greatest admissible subharmonic minorant; it fills Qc",
      ["isGreatest_obstacle", "isGreatest_obstacle_twoSided", "bulkPotential_obstacle"]),
+    ("The equilibrium measure and the droplet (pp. 3, 11)",
+     ["eq_equilibriumMeasure_of_isMinOn", "eq_equilibriumMeasure_of_isMinOn_compactSupport",
+      "isCompact_droplet", "droplet_ginibreQ"]),
     ("The orthonormal polynomials exist and are unique; 0 < Z_n < ∞; the main results without p",
      ["isOrthonormalPolys_orthoPolys", "eq_of_isOrthonormalPolys",
       "isProbabilityMeasure_eigenvalueLaw_of_growth", "prop51_canonical", "theorem11_canonical",
@@ -38,7 +44,7 @@ MAIN = [
       "tendsto_edgeProfile_atTop", "edge_constant", "lemma63_integral"]),
     ("Theorem 1.2 as printed is false (N-08)", ["theorem12_printed_false"]),
     ("Theorem 1.2 corrected (arc length) for the dilated Ginibre ensembles Q_R = |z|²/R²",
-     ["theorem12_ginibre", "theorem12_ginibre_uniform"]),
+     ["theorem12_ginibre", "theorem12_ginibre_uniform", "theorem12_ginibre_uniform_arcLength"]),
     ("Theorem 1.2 corrected for general Q, conditional on the corrected Lemmas 1.3, 1.4, the near-edge\n    localization and the droplet geometry (hypotheses in Defs.lean)",
      ["theorem12_corrected", "theorem12_corrected_uniform", "theorem12_corrected_tendstoUniformlyOn",
       "theorem12_corrected_szego"]),

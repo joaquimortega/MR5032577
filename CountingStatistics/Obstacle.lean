@@ -22,7 +22,8 @@ function `CS.obstacle Q` (the upper envelope of the subharmonic functions `s ≤
 `Qc` (`CS.bulkPotential_obstacle`).
 
 * `CountingStatistics/Defs.lean` (last section, Mathlib only): `CS.IsSubharmonicOn`
-  (`[-∞, ∞)`-valued, upper semicontinuous, sub-mean-value inequality on discs), `CS.IsObstacleAdmissible`, `CS.obstacleSup`,
+  (`[-∞, ∞)`-valued, upper semicontinuous, sub-mean-value inequality on discs),
+  `CS.IsObstacleAdmissible`, `CS.obstacleSup`,
   `CS.obstacle`, `CS.predroplet`.
 * `CountingStatistics/Obstacle/Subharmonic.lean`: the bridge to Tau Ceti's
   `TauCeti.IsSuperharmonicOn` (`CS.isSubharmonicOn_iff_isSuperharmonicOn`), criteria, the

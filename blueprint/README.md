@@ -30,6 +30,8 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Paper | Status | Lean (namespace `CS`) |
 |---|---|---|
 | Correlation kernel (5), reproducing property (p. 10) | defined from an orthonormal polynomial system; reproducing property proved | `corrKernel`, `isReproducingFamily_corrKernel` |
+| **Theorem 1.1, Prop 5.1, Cor 5.8 in the paper's own terms** | **proved**: orthonormal polynomials, obstacle function `Q̌` and bulk `S̊_Q` (interior of the droplet) all defined from `Q`; hypotheses: `Q` `C²` with (2), real analytic with `ΔQ > 0` on `S̊_Q`, and the kernel estimates (14)–(15), (17) on `S̊_Q`; for Ginibre every hypothesis is proved | `theorem11_droplet`, `theorem11_hausdorff_droplet`, `prop51_droplet`, `cor58_droplet`, `theorem11_droplet_ginibre` |
+| Equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q` (pp. 3, 11) | **proved**: existence, uniqueness (also over the paper's compactly supported class), compact droplet; Ginibre: `σ = 𝟙_D dA`, `S_Q = D̄(0,1)`, `I_Q(σ) = 3/4`, `Q̌ + 2U_Q = 1` (N-43) | `eq_equilibriumMeasure_of_isMinOn`, `isCompact_droplet`, `droplet_ginibreQ` |
 | Obstacle function `Q̌` and predroplet (p. 11) | **proved**: `Q̌` (supremum over all usc subharmonic `s ≤ Q` with `s ≤ log|z|² + O(1)`) is the greatest such function, also for the two-sided `O(1)`; `Q̌ ≤ Q`, `Q̌ ≤ log|z|² + C`, so it fills the `Qc` slot of `BulkPotential`; Ginibre: `Q̌ = ginibreQc`, predroplet `= D̄(0,1)` (N-41, N-42) | `isGreatest_obstacle`, `isGreatest_obstacle_twoSided`, `bulkPotential_obstacle`, `obstacle_ginibreQ` |
 | Orthonormal polynomials `p_j` (p. 3) | existence and uniqueness **proved** (continuity + growth (2)); canonical system `orthoPolys`; `0 < Z_n < ∞`; the main theorems restated without the parameter `p` | `isOrthonormalPolys_orthoPolys`, `eq_of_isOrthonormalPolys`, `*_canonical` |
 | Eigenvalue law (3), linear statistics (7), number variance | defined (`eigenvalueLaw`, `linearStatistic`, `numberVariance` = variance under (3)) | — |
@@ -123,6 +125,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M12e | `EdgeTheorem.lean` (+ `EdgeTheorem/*.lean`) | corrected Theorem 1.2 for general `Q` (conditional), Lemmas 6.1, 6.3, tubular coordinates, uniformity in `δ` | M01, M01b, M08, M09, Tau Ceti | G10 |
 | M15 | `Obstacle.lean` (+ `Obstacle/*.lean`) | subharmonic functions, the obstacle function `Q̌`, predroplet; Ginibre `Q̌ = ginibreQc` | M07, Tau Ceti | G13 |
 | M16 | `Equilibrium.lean` (+ `Equilibrium/*.lean`) | weighted energy, equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q`; Ginibre | M07, Tau Ceti | G14 |
+| Final | `Final.lean` | the main theorems with `orthoPolys`, `obstacle`, `interior (droplet Q)`; Ginibre instance | M14, M15, M16 | coordinator |
 | M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01, M01b, M07, M08, M11, Tau Ceti | G11 |
 
 ## 4. Pinned statements
@@ -514,6 +517,16 @@ theorem theorem12_ginibre_uniform {R : ℝ} (hR : 0 < R) {K : Set ℝ} (hK : IsC
           √n)
       (fun δ => edgeProfile δ / √π) atTop K
 
+-- ★
+theorem theorem12_ginibre_uniform_arcLength {R : ℝ} (hR : 0 < R) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) => (numberVariance (fun z => ‖z‖ ^ 2 / R ^ 2) n
+        (edgeDilation (fun z => ‖z‖ ^ 2 / R ^ 2) (closedBall 0 R) (fun z => z / R) n δ)).toReal /
+          √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z)
+          ∂μH[1]).toReal) atTop K
+
 theorem lintegral_sphere_sqrt_qLap_dilatedGinibre {R : ℝ} (hR : 0 < R) :
     ∫⁻ z in sphere (0 : ℂ) R, ENNReal.ofReal √(qLap (fun z => ‖z‖ ^ 2 / R ^ 2) z) ∂μH[1] =
       ENNReal.ofReal (2 * π)
@@ -615,6 +628,114 @@ theorem bulkPotential_obstacle {Q : ℂ → ℝ} {U : Set ℂ} (hQ : ContDiff �
 theorem obstacle_ginibreQ : obstacle ginibreQ = ginibreQc
 
 theorem predroplet_ginibreQ : predroplet ginibreQ = closedBall 0 1
+
+/-! M16 `Equilibrium.lean` (and `Equilibrium/*.lean`) -/
+theorem isMinOn_equilibriumMeasure {Q : ℂ → ℝ} (hQ : LowerSemicontinuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z) :
+    IsMinOn (weightedEnergy Q) univ (equilibriumMeasure Q)
+
+-- ★
+theorem eq_equilibriumMeasure_of_isMinOn {Q : ℂ → ℝ} (hQ : LowerSemicontinuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {μ : ProbabilityMeasure ℂ} (hμ : IsMinOn (weightedEnergy Q) univ μ) :
+    μ = equilibriumMeasure Q
+
+-- ★
+theorem eq_equilibriumMeasure_of_isMinOn_compactSupport {Q : ℂ → ℝ}
+    (hQ : LowerSemicontinuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {μ : ProbabilityMeasure ℂ}
+    (hμ : IsMinOn (weightedEnergy Q) {ν : ProbabilityMeasure ℂ | IsCompact (ν : Measure ℂ).support}
+      μ) :
+    μ = equilibriumMeasure Q
+
+theorem eq_equilibriumMeasure_of_isMinOn_logarithmicEnergy_add {Q : ℂ → ℝ} (hQ : Continuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {μ : ProbabilityMeasure ℂ} (hμc : IsCompact (μ : Measure ℂ).support)
+    (hμ : IsMinOn (fun ν : ProbabilityMeasure ℂ =>
+        ν.logarithmicEnergy + ((∫ z, Q z ∂(ν : Measure ℂ) : ℝ) : EReal))
+      {ν : ProbabilityMeasure ℂ | IsCompact (ν : Measure ℂ).support} μ) :
+    μ = equilibriumMeasure Q
+
+-- ★
+theorem isCompact_droplet {Q : ℂ → ℝ} (hQ : LowerSemicontinuous Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z) :
+    IsCompact (droplet Q)
+
+theorem droplet_nonempty (Q : ℂ → ℝ) : (droplet Q).Nonempty
+
+theorem equilibriumMeasure_ginibreQ :
+    (equilibriumMeasure ginibreQ : Measure ℂ) = dA.restrict (closedBall (0 : ℂ) 1)
+
+-- ★
+theorem droplet_ginibreQ : droplet ginibreQ = closedBall 0 1
+
+/-! Final `Final.lean` (and `Final/*.lean`) -/
+-- ★
+theorem prop51_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {f : ℂ → ℝ}
+    (hf : Integrable f) (hfL : Function.support f ⊆ L) :
+    Tendsto (fun n : ℕ =>
+        (ENNReal.ofReal √n)⁻¹ * pairEnergy (corrKernel Q n (orthoPolys Q n)) f) atTop
+      (𝓝 (ENNReal.ofReal (1 / (π * √π)) * weightedVariation (fun z => √(qLap Q z)) f))
+
+-- ★
+theorem theorem11_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {A : Set ℂ}
+    (hA : MeasurableSet A) (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)))
+
+-- ★
+theorem theorem11_hausdorff_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {A : Set ℂ}
+    (hA : MeasurableSet A) (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        ∫⁻ z in measureTheoreticBoundary A, ENNReal.ofReal √(qLap Q z) ∂μH[1]))
+
+-- ★
+theorem cor58_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)))
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) :
+    ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
+      numberVariance Q n A ≤
+        ENNReal.ofReal (√n / (2 * π * √π)) *
+            weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1)
+          + ENNReal.ofReal C *
+            (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1)
+
+-- ★
+theorem ginibre_kernelEstimates_droplet :
+    KernelEstimates ginibreQ (obstacle ginibreQ) (interior (droplet ginibreQ))
+      (fun n => corrKernel ginibreQ n (orthoPolys ginibreQ n))
+
+-- ★
+theorem theorem11_droplet_ginibre {L : Set ℂ} (hL : IsCompact L)
+    (hLU : L ⊆ interior (droplet ginibreQ)) {A : Set ℂ} (hA : MeasurableSet A) (hAL : A ⊆ L) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance ginibreQ n A) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
+        weightedVariation (fun z => √(qLap ginibreQ z)) (A.indicator fun _ => 1)))
 
 ```
 

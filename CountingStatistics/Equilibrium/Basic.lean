@@ -19,7 +19,7 @@ has finite energy and compact support, and it is also the unique minimizer over 
 supported probability measures, the class of p. 11
 (`CS.eq_equilibriumMeasure_of_isMinOn_compactSupport`).
 
-The definitions (in `Equilibrium/Defs.lean`) are total: if `Q` violates the hypotheses,
+The definitions (in `Defs.lean`) are total: if `Q` violates the hypotheses,
 `CS.equilibriumMeasure Q` is unspecified (an arbitrary minimizer if one exists, `δ₀` otherwise) and
 `CS.droplet Q` is its support; no theorem below uses that value without the hypotheses.
 -/
