@@ -58,7 +58,8 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Integral in the proof of Lemma 6.3 | proved (exact value `2π cot(r/2)`) | `lemma63_integral` |
 | Theorem 1.2 as printed | **false** (N-08): the scaling counterexample `Q_R = |z|²/R²` | `theorem12_printed_false` |
 | Theorem 1.2 (corrected, arc length) for the dilated Ginibre ensembles `Q_R = |z|²/R²`, also uniformly for `δ` in compacts | scaffold (M13): proved from helpers (exact Poisson variance formula + normal approximation, not the paper's route) | `theorem12_ginibre`, `theorem12_ginibre_uniform` |
-| Theorem 1.2 (corrected) for general `Q`, Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **proved** (`EdgeTheorem.lean`, M12e), conditional on the corrected Lemmas 1.3, 1.4, the near-edge localization and the droplet geometry (hypotheses in `Defs.lean`, satisfiable for Ginibre: rv9); Lemmas 6.1, 6.3, the tubular coordinates and the uniformity in `δ` proved; not formalized (hypotheses): they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
+| **Theorem 1.2 (corrected) for general `Q`, with the hypotheses of the paper** | **proved** (`Edge/`, M19, M20): no hypothesis on the kernel; `C²` boundary; uniformly for `δ` in compacts; the route does not use Lemmas 1.3, 1.4 (N-46) | `theorem12`, `theorem12_uniform`, `theorem12_tendstoUniformlyOn` |
+| Theorem 1.2 (corrected) from the corrected Lemmas 1.3, 1.4, as in the paper; Lemma 4.1, Lemmas 1.3/1.4 (correct forms), Lemma 6.1, 6.3 | **proved** (`EdgeTheorem.lean`, M12e), conditional on the corrected Lemmas 1.3, 1.4, the near-edge localization and the droplet geometry (hypotheses in `Defs.lean`, satisfiable for Ginibre: rv9); Lemmas 6.1, 6.3, the tubular coordinates and the uniformity in `δ` proved; not formalized (hypotheses): they rest on the Hedenmalm–Wennman expansion, conformal maps and tubular coordinates; Theorem 1.2 is moreover misprinted (harmonic measure in place of arc length, N-08, numerical evidence) | — |
 
 ## 2. Conventions (binding)
 
@@ -130,6 +131,8 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Final | `Final.lean` | the main theorems with `orthoPolys`, `obstacle`, `interior (droplet Q)`; Ginibre instance | M14, M15, M16 | coordinator |
 | M17 | `MatrixModel.lean` (+ `MatrixModel/*.lean`) | the matrix model (1) ⇒ the law (3): chart, Jacobian, area formula, Haar averaging | M01b, M14 (`Z_n < ∞`), Tau Ceti | G15 |
 | M18 | `BulkKernel/*.lean` (+ `Foundations/*.lean`) | the kernel estimates (14)–(15), (17) in the bulk, `kernelEstimates_droplet`: Hörmander with polynomial solutions, local reproducing kernel, `L²` decay, subharmonic minorant of the obstacle problem | M04a, M14, M15, M16, Tau Ceti | rv18 |
+| M19 | `Edge/*.lean` | Theorem 1.2 for general `Q`: microscopic limit of the kernel at `∂S_Q`, `L²` decay inside the droplet, Scheffé and dominated convergence | M12e, M14, M15, M16, M18, Tau Ceti | rv20, rv21, rv23 |
+| M20 | `Edge/Chart/*.lean` | the exterior conformal map extends across a `C²` boundary; `theorem12` | M16, M19, Tau Ceti | rv22, rv23 |
 | M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01, M01b, M07, M08, M11, Tau Ceti | G11 |
 
 ## 4. Pinned statements
@@ -804,6 +807,54 @@ theorem theorem11_droplet_ginibre {L : Set ℂ} (hL : IsCompact L)
       (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) *
         weightedVariation (fun z => √(qLap ginibreQ z)) (A.indicator fun _ => 1)))
 
+/-! M19, M20 `Edge/Chart/Theorem12.lean`, `Edge/Decay.lean`; here `{Q : ℂ → ℝ} {ν : ℂ → ℂ}` -/
+-- ★
+theorem theorem12 (h : SmoothEdgePotential Q ν) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q (droplet Q) ν n δ)) atTop
+      (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1]))
+
+-- ★
+theorem theorem12_uniform (h : SmoothEdgePotential Q ν) {δ : ℕ → ℝ} {δ₀ : ℝ}
+    (hδ : Tendsto δ atTop (𝓝 δ₀)) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q (droplet Q) ν n (δ n))) atTop
+      (𝓝 (ENNReal.ofReal (edgeProfile δ₀ / (2 * π * √π)) *
+        ∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1]))
+
+-- ★
+theorem theorem12_tendstoUniformlyOn (h : SmoothEdgePotential Q ν) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) =>
+        (numberVariance Q n (edgeDilation Q (droplet Q) ν n δ)).toReal / √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1]).toReal) atTop K
+
+-- ★
+theorem smoothEdgePotential_iff {Q : ℂ → ℝ} {ν : ℂ → ℂ} :
+    SmoothEdgePotential Q ν ↔ ∃ (ψ : ℂ → ℂ) (ρ₀ : ℝ), EdgePotential Q ν ψ ρ₀
+
+-- ★
+theorem smoothEdgePotential_ginibre : SmoothEdgePotential ginibreQ id
+
+-- ★
+theorem SmoothEdgePotential.tendsto_norm_corrKernel_edge {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+    (h : SmoothEdgePotential Q ν) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    {z₀ : ℂ} (hz₀ : z₀ ∈ frontier (droplet Q)) (ξ η : ℂ) :
+    Tendsto (fun n : ℕ => ‖corrKernel Q n (p n) (edgePointC Q ν n z₀ ξ)
+      (edgePointC Q ν n z₀ η)‖ / (n * qLap Q z₀)) atTop
+      (𝓝 (1 / 2 * Real.exp (-‖ξ - η‖ ^ 2 / 2) * ‖erfc ((ξ + conj η) / (√2 : ℂ))‖))
+
+-- ★
+theorem exists_setIntegral_norm_sq_corrKernel_le {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {S : Set ℂ} (hS : IsCompact S) (hSQ : S ⊆ predroplet Q) (hpos : ∀ z ∈ S, 0 < qLap Q z)
+    {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
+    ∃ C c C₀ : ℝ, 0 < C ∧ 0 < c ∧ 0 < C₀ ∧ ∃ n₁ : ℕ, 1 ≤ n₁ ∧ ∀ n ≥ n₁, ∀ d : ℝ, C₀ / √n ≤ d →
+      ∀ w : ℂ, closedBall w (2 * d) ⊆ S →
+        ∫ ζ in (ball w d)ᶜ, ‖corrKernel Q n (p n) ζ w‖ ^ 2 ∂dA ≤
+          C * n * Real.exp (-(c * √n * d))
 ```
 
 ## 5. Proof route for Section 5 (binding outline; the module documents give the details)

@@ -39,7 +39,7 @@ theorem mul_le_setIntegral_of_isSubharmonicOn {f : ℂ → ℝ}
     (hf : IsSubharmonicOn (fun z => (f z : EReal)) univ) (hfu : UpperSemicontinuous f)
     {x : ℂ} {r K : ℝ} (hr : 0 < r) (hK : ∀ y ∈ closedBall x r, |f y| ≤ K) :
     volume.real (ball x r) * f x ≤ ∫ y in ball x r, f y := by
-  set v := volume.real (ball x r) with _hv
+  set v := volume.real (ball x r)
   have hv0 : 0 < v := measureReal_ball_pos volume x hr
   have : IsFiniteMeasure (volume.restrict (ball x r)) := isFiniteMeasure_restrict.2
     measure_ball_lt_top.ne
@@ -59,7 +59,7 @@ theorem mul_le_setIntegral_of_isSubharmonicOn {f : ℂ → ℝ}
   have key : ∫⁻ y in ball x r, ENNReal.ofReal (K - f y) ≤ ENNReal.ofReal (v * (K - f x)) := by
     rw [TauCeti.lintegral_eq_iSup_lintegral_lscApprox hlsc]
     refine iSup_le fun n => ?_
-    set g := TauCeti.lscApprox (fun y => ENNReal.ofReal (K - f y)) n with _hg
+    set g := TauCeti.lscApprox (fun y => ENNReal.ofReal (K - f y)) n
     have hgle : ∀ y, (g y : ℝ≥0∞) ≤ ENNReal.ofReal (K - f y) := fun y => by
       rw [← TauCeti.iSup_coe_lscApprox (hlsc y)]
       exact le_iSup (fun n => ((TauCeti.lscApprox (fun y => ENNReal.ofReal (K - f y)) n y : ℝ≥0) :

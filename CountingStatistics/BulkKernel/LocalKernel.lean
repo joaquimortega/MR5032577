@@ -156,7 +156,6 @@ theorem exists_local_reproducing (hQ : Continuous Q) (hL : IsCompact L)
   refine ⟨min s ρ₁, lt_min hs hρ₁, fun χ hχ => ?_⟩
   set ρ := min s ρ₁
   have hρs : ρ ≤ s := min_le_left _ _
-  have _hρ0 : 0 < ρ := lt_min hs hρ₁
   -- the cutoff at the origin and its derivative
   have hχ₀ : ContDiff ℝ 1 (fun ζ => (χ ζ : ℂ)) := ofRealCLM.contDiff.comp χ.contDiff
   have hχ₀c : HasCompactSupport (fun ζ => (χ ζ : ℂ)) := χ.hasCompactSupport.comp_left ofReal_zero
@@ -165,7 +164,6 @@ theorem exists_local_reproducing (hQ : Continuous Q) (hL : IsCompact L)
   have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0)
   have hr1 := χ.rIn_pos
   set K₁ : ℝ := C + χ.rIn⁻¹ * D * (1 + ρ * (C + C)) * (2 / (c * χ.rIn ^ 2)) with hK₁
-  have _hK₁0 : 0 ≤ K₁ := by positivity
   refine ⟨K₁ * π⁻¹ * √(π / c), by positivity, fun n hn z hz u hu => ?_⟩
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
@@ -212,7 +210,6 @@ theorem exists_local_reproducing (hQ : Continuous Q) (hL : IsCompact L)
     rw [indicator_of_mem hζ]
     set d := ‖ζ - z‖
     set G := Real.exp (-(n * c / 2) * d ^ 2) with hG
-    have _hG0 : 0 < G := Real.exp_pos _
     -- the phase
     have hph : ‖u ζ * Complex.exp (n * (F (z, conj ζ) - Q ζ))‖ ≤ E * g ζ * (G * G) := by
       rw [norm_mul, norm_cexp_phase]
@@ -225,7 +222,6 @@ theorem exists_local_reproducing (hQ : Continuous Q) (hL : IsCompact L)
         linarith
       calc _ ≤ ‖u ζ‖ * (E * Real.exp (-(n * Q ζ) / 2) * (G * G)) := by gcongr
         _ = _ := by rw [hg]; ring
-    have _hgζ : 0 ≤ g ζ := by positivity
     have hG1 : G ≤ 1 := Real.exp_le_one_iff.2 (by
       have : 0 ≤ n * c / 2 * d ^ 2 := by positivity
       linarith)

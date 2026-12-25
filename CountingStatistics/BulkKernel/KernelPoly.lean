@@ -141,4 +141,15 @@ theorem exists_norm_corrKernel_self_le (hQ : ContDiff ℝ 2 Q) {K : Set ℂ} (hK
     linarith
   · nlinarith
 
+/-- `k_w` has degree `< n`. -/
+theorem degree_kernelPoly_lt {Q : ℂ → ℝ} {n : ℕ} {p : ℕ → ℂ[X]} (hp : IsOrthonormalPolys Q n p)
+    (w : ℂ) : (kernelPoly n p w).degree < n := by
+  rw [kernelPoly]
+  refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe n)).2 fun j hj => ?_)
+  have hj' := Finset.mem_range.1 hj
+  rw [← smul_eq_C_mul]
+  refine (degree_smul_le _ _).trans_lt (degree_le_natDegree.trans_lt ?_)
+  rw [hp.natDegree_eq j hj']
+  exact WithBot.coe_lt_coe.2 hj'
+
 end CS

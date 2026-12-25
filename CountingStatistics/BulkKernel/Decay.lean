@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import CountingStatistics.BulkKernel.DecayStep
 import CountingStatistics.BulkKernel.DecayWeight
+import CountingStatistics.BulkKernel.KernelPoly
 
 /-!
 # Decay of the kernel in weighted `L²`
@@ -40,7 +41,6 @@ theorem exists_isDecayExponent {d : ℝ} (hd : 0 < d) :
   refine ⟨C, hC, fun ε hε n hn hnd w => ?_⟩
   obtain ⟨G, hG, h1, h2, h3, h4, h5, h6, h7⟩ := h n hn hnd
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have _hsn0 : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
   have hG' : ContDiff ℝ 2 fun ζ => G (ζ - w) := hG.comp (contDiff_id.sub contDiff_const)
   have hdd : ∀ ζ, ddbar (fun ζ => ε * √n * G (ζ - w)) ζ = ε * √n * ddbar G (ζ - w) := fun ζ => by
     rw [ddbar_const_mul, ddbar_comp_sub]
@@ -63,17 +63,6 @@ theorem exists_isDecayExponent {d : ℝ} (hd : 0 < d) :
       _ = ε * C * (√n * √n) := by ring
       _ = _ := by rw [Real.mul_self_sqrt hn0.le]
 
-/-- `k_w` has degree `< n`. -/
-theorem degree_kernelPoly_lt {n : ℕ} {p : ℕ → ℂ[X]} (hp : IsOrthonormalPolys Q n p) (w : ℂ) :
-    (kernelPoly n p w).degree < n := by
-  rw [kernelPoly]
-  refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe n)).2 fun j hj => ?_)
-  have hj' := Finset.mem_range.1 hj
-  rw [← smul_eq_C_mul]
-  refine (degree_smul_le _ _).trans_lt (degree_le_natDegree.trans_lt ?_)
-  rw [hp.natDegree_eq j hj']
-  exact WithBot.coe_lt_coe.2 hj'
-
 /-- The part of `∫ |k|² e^{2θ - nQ}` near `w`, removed by the
 cutoff, is `≤ e^{2m} ∫ |k|² e^{-nQ}`. -/
 theorem integral_le_norm_integral_farCut_add {n : ℕ} (hn : 1 ≤ n) (hQc : Continuous Q)
@@ -85,14 +74,13 @@ theorem integral_le_norm_integral_farCut_add {n : ℕ} (hn : 1 ≤ n) (hQc : Con
       ‖∫ ζ, farCut b n w ζ * Complex.exp (2 * θ ζ) * k.eval ζ * conj (k.eval ζ) *
         (weight Q n ζ : ℂ)‖ + Real.exp (2 * m) * ∫ ζ, ‖k.eval ζ‖ ^ 2 * weight Q n ζ := by
   have hsn0 : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
-  have _hkc := k.continuous
   have hw0 : ∀ ζ, 0 < weight Q n ζ := fun ζ => Real.exp_pos _
   set J := ∫ ζ, ‖k.eval ζ‖ ^ 2 * Real.exp (-(n * Q ζ) + 2 * θ ζ) with hJ
   set S := ∫ ζ, ‖k.eval ζ‖ ^ 2 * weight Q n ζ with hS
   set I₁ : ℂ := ∫ ζ, farCut b n w ζ * Complex.exp (2 * θ ζ) * k.eval ζ * conj (k.eval ζ) *
     (weight Q n ζ : ℂ) with hI₁
   -- `J - Re I₁ = ∫ b |k|² e^{2θ} e^{-nQ}`
-  set bw : ℂ → ℝ := fun ζ => b ((√n : ℂ) * (ζ - w)) with _hbw
+  set bw : ℂ → ℝ := fun ζ => b ((√n : ℂ) * (ζ - w))
   have hbwc : Continuous bw :=
     b.continuous.comp (continuous_const.mul (continuous_id.sub continuous_const))
   have h1 : ∀ ζ, farCut b n w ζ * Complex.exp (2 * θ ζ) * k.eval ζ * conj (k.eval ζ) *
@@ -139,14 +127,15 @@ theorem integral_le_norm_integral_farCut_add {n : ℕ} (hn : 1 ≤ n) (hQc : Con
     rw [h5, norm_real]; exact le_abs_self _
   linarith
 
-/-- **Decay in `L²`** (blueprint M18, 7.1). For every small rate `ε` and every decay exponent `θ`,
-`∫ |k_w|² e^{2θ} e^{-nQ} ≤ C n e^{nQ(w)}`. -/
-theorem exists_integral_decay_le (hQ : ContDiff ℝ 2 Q) {L L₂ : Set ℂ} (hL : IsCompact L)
-    {d : ℝ} (hd : 0 < d) (hLL₂ : ∀ w ∈ L, closedBall w d ⊆ L₂) {c B : ℝ} (hc : 0 < c) {n₀ : ℕ}
-    (hmin : ∀ n ≥ n₀, ∃ Φ, IsSmoothMinorant Q L₂ c B n Φ) {p : ℕ → ℕ → ℂ[X]}
+/-- `CS.exists_integral_decay_le` with a distance `d ≥ 2 / √n` and a set `L₂ n` which depend on
+`n`, with constants independent of both. -/
+theorem exists_integral_decay_le_uniform (hQ : ContDiff ℝ 2 Q) {L : Set ℂ} (hL : IsCompact L)
+    {L₂ : ℕ → Set ℂ} {c B : ℝ} (hc : 0 < c) {n₀ : ℕ}
+    (hmin : ∀ n ≥ n₀, ∃ Φ, IsSmoothMinorant Q (L₂ n) c B n Φ) {p : ℕ → ℕ → ℂ[X]}
     (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
-    ∃ A₀ C : ℝ, 0 < A₀ ∧ 0 < C ∧ ∃ n₁ : ℕ, 1 ≤ n₁ ∧ ∀ n ≥ n₁, ∀ w ∈ L, ∀ ε A : ℝ, 0 < ε → ε ≤ 1 →
-      A ≤ A₀ → ∀ θ, IsDecayExponent d ε A n w θ →
+    ∃ A₀ C : ℝ, 0 < A₀ ∧ 0 < C ∧ ∃ n₁ : ℕ, 1 ≤ n₁ ∧ ∀ n ≥ n₁, ∀ d : ℝ, 2 / √n ≤ d →
+      ∀ w ∈ L, closedBall w d ⊆ L₂ n → ∀ ε A : ℝ, 0 < ε → ε ≤ 1 → A ≤ A₀ →
+      ∀ θ, IsDecayExponent d ε A n w θ →
       Integrable (fun ζ => ‖(kernelPoly n (p n) w).eval ζ‖ ^ 2 *
         Real.exp (-(n * Q ζ) + 2 * θ ζ)) ∧
       ∫ ζ, ‖(kernelPoly n (p n) w).eval ζ‖ ^ 2 * Real.exp (-(n * Q ζ) + 2 * θ ζ) ≤
@@ -160,47 +149,40 @@ theorem exists_integral_decay_le (hQ : ContDiff ℝ 2 Q) {L L₂ : Set ℂ} (hL 
     (continuous_dbar hb₀)
   obtain ⟨C₄, hC₄, hdiagK⟩ := exists_norm_corrKernel_self_le hQ hL
   obtain ⟨C₅, hC₅, hsub⟩ := exists_norm_sq_mul_weight_le hQ hL
-  set K : ℝ := 2 * Real.exp (2 * B) / c with _hK
+  set K : ℝ := 2 * Real.exp (2 * B) / c
   have hK0 : 0 < K := by positivity
-  set m : ℝ := 3 with _hm
+  set m : ℝ := 3
   set β : ℝ := K * (2 * D ^ 2 * Real.exp (2 * m) * (π * C₄)) with hβ
   have hβ0 : 0 ≤ β := by positivity
   set α : ℝ := π * √(C₅ * Real.exp (2 * m)) with hα
   have hα0 : 0 ≤ α := by positivity
   set γ : ℝ := Real.exp (2 * m) * (π * C₄) with hγ
-  have _hγ0 : 0 < γ := by positivity
-  obtain ⟨n₂, hn₂⟩ := exists_nat_ge (4 / d ^ 2)
   refine ⟨min (c / 4) (1 / (12 * (K + 1))), 2 * ((α + √β) ^ 2 + α * √β + γ),
-    by positivity, by positivity, max (max n₀ 1) n₂, (le_max_right _ _).trans (le_max_left _ _),
-    fun n hn w hw ε A hε hε1 hA θ hθ => ?_⟩
-  have hn1 : 1 ≤ n := (le_max_right _ _).trans ((le_max_left _ _).trans hn)
-  have hnn₀ : n₀ ≤ n := (le_max_left _ _).trans ((le_max_left _ _).trans hn)
+    by positivity, by positivity, max n₀ 1, le_max_right _ _,
+    fun n hn d hnd w hw hwL ε A hε hε1 hA θ hθ => ?_⟩
+  have hn1 : 1 ≤ n := (le_max_right _ _).trans hn
+  have hnn₀ : n₀ ≤ n := (le_max_left _ _).trans hn
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
   have hsn0 : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
-  have hnd : 2 / √(n : ℝ) ≤ d := by
-    have h1 : 4 / d ^ 2 ≤ (n : ℝ) := hn₂.trans (by exact_mod_cast (le_max_right _ _).trans hn)
-    have h2 : 2 / d ≤ √(n : ℝ) := Real.le_sqrt_of_sq_le (by rw [div_pow]; norm_num; exact h1)
-    rw [div_le_iff₀ hd] at h2
-    rw [div_le_iff₀ hsn0]
-    linarith
   obtain ⟨Φ, hΦ⟩ := hmin n hnn₀
+  have hd0 : 0 ≤ d := le_trans (by positivity) hnd
   have hθ0 : ∀ ζ, 0 ≤ θ ζ := fun ζ => le_trans (by positivity) (hθ.low ζ)
   have hA0 : 0 ≤ A := by
     have := (norm_nonneg _).trans (hθ.fderiv_le 0)
     exact nonneg_of_mul_nonneg_left this hsn0
-  set k := kernelPoly n (p n) w with _hk
+  set k := kernelPoly n (p n) w
   have hkdeg : k.degree < n := degree_kernelPoly_lt (hp n) w
   obtain ⟨hki, hkI⟩ := integrable_norm_sq_kernelPoly (hp n) w
   have hki' := integrable_dA_iff.1 hki
-  obtain ⟨hJi, q, hq, hui, huI⟩ := exists_decay_correction hn1 hc hQ.continuous hΦ (hLL₂ w hw) hnd
+  obtain ⟨hJi, q, hq, hui, huI⟩ := exists_decay_correction hn1 hc hQ.continuous hΦ hwL hnd
     hθ.contDiff hθ0 hθ.up hθ.far hθ.ddbar_far (fun ζ => (hθ.ddbar_le ζ).trans (by
       have := hA.trans (min_le_left _ _)
       calc A * n ≤ c / 4 * n := by gcongr
         _ = _ := by ring)) hθ.fderiv_le (m := m) (fun ζ hζ => (hθ.near ζ hζ).trans (by linarith))
     b hbout hD hkdeg hki'
   refine ⟨hJi, ?_⟩
-  set J := ∫ ζ, ‖k.eval ζ‖ ^ 2 * Real.exp (-(n * Q ζ) + 2 * θ ζ) with _hJ
-  set S := ∫ ζ, ‖k.eval ζ‖ ^ 2 * weight Q n ζ with _hS
+  set J := ∫ ζ, ‖k.eval ζ‖ ^ 2 * Real.exp (-(n * Q ζ) + 2 * θ ζ)
+  set S := ∫ ζ, ‖k.eval ζ‖ ^ 2 * weight Q n ζ
   set u : ℂ → ℂ := fun ζ => farCut b n w ζ * Complex.exp (2 * θ ζ) * k.eval ζ - q.eval ζ with hu
   set Y := ∫ ζ, ‖u ζ‖ ^ 2 * Real.exp (-(n * Q ζ) - 2 * θ ζ) with hY
   set Ew := Real.exp (n * Q w / 2) with hEw
@@ -208,7 +190,6 @@ theorem exists_integral_decay_le (hQ : ContDiff ℝ 2 Q) {L L₂ : Set ℂ} (hL 
     rw [hEw, ← Real.exp_natCast_mul]; congr 1; push_cast; ring
   set X := √n * Ew with hX
   have hX2 : X ^ 2 = n * Real.exp (n * Q w) := by rw [hX, mul_pow, Real.sq_sqrt hn0.le, hEw2]
-  have _hw0 : ∀ ζ, 0 < weight Q n ζ := fun ζ => Real.exp_pos _
   have hSle : S ≤ π * C₄ * X ^ 2 := by
     have h1 : S = π * (‖corrKernel Q n (p n) w w‖ * Real.exp (n * Q w)) := by
       rw [← hkI, integral_dA, smul_eq_mul, mul_inv_cancel_left₀ Real.pi_pos.ne']
@@ -329,5 +310,32 @@ theorem exists_integral_decay_le (hQ : ContDiff ℝ 2 Q) {L L₂ : Set ℂ} (hL 
     _ ≤ (√Y * √J + π * (√(C₅ * Real.exp (2 * m)) * X * √Y)) +
         Real.exp (2 * m) * (π * C₄ * X ^ 2) := by gcongr
     _ = _ := by rw [hα, hγ]; ring
+
+/-- **Decay in `L²`** (blueprint M18, 7.1). For every small rate `ε` and every decay exponent `θ`,
+`∫ |k_w|² e^{2θ} e^{-nQ} ≤ C n e^{nQ(w)}`. -/
+theorem exists_integral_decay_le (hQ : ContDiff ℝ 2 Q) {L L₂ : Set ℂ} (hL : IsCompact L)
+    {d : ℝ} (hd : 0 < d) (hLL₂ : ∀ w ∈ L, closedBall w d ⊆ L₂) {c B : ℝ} (hc : 0 < c) {n₀ : ℕ}
+    (hmin : ∀ n ≥ n₀, ∃ Φ, IsSmoothMinorant Q L₂ c B n Φ) {p : ℕ → ℕ → ℂ[X]}
+    (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
+    ∃ A₀ C : ℝ, 0 < A₀ ∧ 0 < C ∧ ∃ n₁ : ℕ, 1 ≤ n₁ ∧ ∀ n ≥ n₁, ∀ w ∈ L, ∀ ε A : ℝ, 0 < ε → ε ≤ 1 →
+      A ≤ A₀ → ∀ θ, IsDecayExponent d ε A n w θ →
+      Integrable (fun ζ => ‖(kernelPoly n (p n) w).eval ζ‖ ^ 2 *
+        Real.exp (-(n * Q ζ) + 2 * θ ζ)) ∧
+      ∫ ζ, ‖(kernelPoly n (p n) w).eval ζ‖ ^ 2 * Real.exp (-(n * Q ζ) + 2 * θ ζ) ≤
+        C * n * Real.exp (n * Q w) := by
+  obtain ⟨A₀, C, hA₀, hC, n₁, hn₁, h⟩ :=
+    exists_integral_decay_le_uniform hQ hL (L₂ := fun _ => L₂) hc hmin hp
+  obtain ⟨n₂, hn₂⟩ := exists_nat_ge (4 / d ^ 2)
+  refine ⟨A₀, C, hA₀, hC, max n₁ n₂, hn₁.trans (le_max_left _ _),
+    fun n hn w hw ε A hε hε1 hA θ hθ => ?_⟩
+  have hsn0 : 0 < √(n : ℝ) :=
+    Real.sqrt_pos.2 (by exact_mod_cast hn₁.trans ((le_max_left _ _).trans hn))
+  have hnd : 2 / √(n : ℝ) ≤ d := by
+    have h1 : 4 / d ^ 2 ≤ (n : ℝ) := hn₂.trans (by exact_mod_cast (le_max_right _ _).trans hn)
+    have h2 : 2 / d ≤ √(n : ℝ) := Real.le_sqrt_of_sq_le (by rw [div_pow]; norm_num; exact h1)
+    rw [div_le_iff₀ hd] at h2
+    rw [div_le_iff₀ hsn0]
+    linarith
+  exact h n ((le_max_left _ _).trans hn) d hnd w hw (hLL₂ w hw) ε A hε hε1 hA θ hθ
 
 end CS

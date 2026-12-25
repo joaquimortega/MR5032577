@@ -52,13 +52,15 @@ theorem locBdd_obstacle (hQ : Continuous Q)
     · refine (hC₁ z).trans (le_trans ?_ (le_max_right _ _))
       gcongr
 
-/-- **The smooth minorants** (blueprint M18, 2.1). -/
-theorem exists_isSmoothMinorant (hQ : ContDiff ℝ 2 Q)
+/-- **The smooth minorants up to the boundary** (review `rv20_edge_B`, R2): the minorants of
+`CS.exists_isSmoothMinorant` on the sets `{z | closedBall z (2 / n) ⊆ S}`, with constants `c`, `B`
+independent of `n`, for a compact set `S` of the predroplet on which `ΔQ > 0`. -/
+theorem exists_isSmoothMinorant_closedBall (hQ : ContDiff ℝ 2 Q)
     (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
-    {U L : Set ℂ} (hU : IsOpen U) (hUQ : U ⊆ predroplet Q) (hpos : ∀ z ∈ U, 0 < qLap Q z)
-    (hL : IsCompact L) (hLU : L ⊆ U) :
-    ∃ c B : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∃ Φ, IsSmoothMinorant Q L c B n Φ ∧
-      ∀ z, obstacle Q z ≤ Φ z := by
+    {S : Set ℂ} (hS : IsCompact S) (hSQ : S ⊆ predroplet Q) (hpos : ∀ z ∈ S, 0 < qLap Q z) :
+    ∃ c B : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀,
+      ∃ Φ, IsSmoothMinorant Q {z | closedBall z (2 / n) ⊆ S} c B n Φ ∧
+        ∀ z, obstacle Q z ≤ Φ z := by
   have hQc := hQ.continuous
   have hQg := log_sub_le_of_growth hg
   have hfb := locBdd_obstacle hQc hg
@@ -69,15 +71,13 @@ theorem exists_isSmoothMinorant (hQ : ContDiff ℝ 2 Q)
       (upperSemicontinuous_obstacle hQc hQg) hr (K := K) fun y hy => hK y ?_
     have h1 : ‖y - x‖ ≤ r := by simpa [dist_eq_norm] using hy
     linarith [norm_le_norm_add_norm_sub' y x]
-  -- the lower bound of the Laplacian near `L`
-  obtain ⟨δ₀, hδ₀, hthick⟩ := hL.exists_cthickening_subset_open hU hLU
+  -- the lower bound of the Laplacian on `S`
   have hcd : Continuous (ddbar Q) :=
     continuousOn_univ.1 (continuousOn_ddbar isOpen_univ hQ.contDiffOn)
-  obtain ⟨c, hc, hcle⟩ := (hL.cthickening (r := δ₀)).exists_forall_le' hcd.continuousOn
-    (a := 0) fun z hz => by
-      have h1 := hpos z (hthick hz)
-      rw [qLap, laplacian_eq_four_mul_ddbar] at h1
-      linarith
+  obtain ⟨c, hc, hcle⟩ := hS.exists_forall_le' hcd.continuousOn (a := 0) fun z hz => by
+    have h1 := hpos z hz
+    rw [qLap, laplacian_eq_four_mul_ddbar] at h1
+    linarith
   -- the growth
   obtain ⟨C₁, hC₁⟩ := exists_obstacle_le_log hQc hg
   set D : ℝ := Real.log 3 + C₁
@@ -122,25 +122,17 @@ theorem exists_isSmoothMinorant (hQ : ContDiff ℝ 2 Q)
   set B : ℝ := K + Real.log (1 + R ^ 2)
   have hlogR : 0 ≤ Real.log (1 + R ^ 2) := Real.log_nonneg (by nlinarith [sq_nonneg R])
   obtain ⟨n₁, hn₁⟩ := exists_nat_ge (2 / η)
-  obtain ⟨n₂, hn₂⟩ := exists_nat_ge (2 / δ₀)
-  refine ⟨c, B, hc, max 1 (max n₁ n₂), fun n hn => ?_⟩
+  refine ⟨c, B, hc, max 1 n₁, fun n hn => ?_⟩
   have hn1 : 1 ≤ n := (le_max_left _ _).trans hn
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
   have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
   have hnη : 1 ≤ n * (η / 2) := by
-    have h1 : 2 / η ≤ n := hn₁.trans (by
-      exact_mod_cast ((le_max_left _ _).trans (le_max_right _ _)).trans hn)
+    have h1 : 2 / η ≤ n := hn₁.trans (by exact_mod_cast (le_max_right _ _).trans hn)
     rw [div_le_iff₀ hη] at h1
     linarith
   set δ : ℝ := 1 / n with hδ
   have hδ0 : 0 < δ := by positivity
   have hδ1 : δ ≤ 1 := by rw [hδ, div_le_one hn0]; exact hn1'
-  have hδδ : δ ≤ δ₀ / 2 := by
-    have h1 : 2 / δ₀ ≤ n := hn₂.trans (by
-      exact_mod_cast ((le_max_right _ _).trans (le_max_right _ _)).trans hn)
-    rw [div_le_iff₀ hδ₀] at h1
-    rw [hδ, div_le_iff₀ hn0]
-    linarith
   have hΦC := contDiff_radialMollify hδ0 hfb
   have hge : ∀ z, obstacle Q z ≤ radialMollify δ (obstacle Q) z := fun z =>
     le_radialMollify hδ0 hfb fun r hr => hSM z r hr
@@ -153,18 +145,20 @@ theorem exists_isSmoothMinorant (hQ : ContDiff ℝ 2 Q)
     filter_upwards [self_mem_nhdsWithin] with r hr
     exact subMean_radialMollify hδ0 hfb fun t _ => hSM _ r hr
   · refine le_ddbar_of_subMean hΦC ?_
-    filter_upwards [Ioo_mem_nhdsGT (show 0 < δ₀ / 2 by positivity)] with r hr
+    filter_upwards [Ioo_mem_nhdsGT hδ0] with r hr
     refine subMean_radialMollify hδ0 hfb fun t ht => ?_
-    have hmem : ∀ y : ℂ, ‖y‖ < r → z - t + y ∈ cthickening δ₀ L := fun y hy => by
-      refine mem_cthickening_of_dist_le _ z δ₀ L hz ?_
-      rw [dist_eq_norm, show z - t + y - z = y - t by ring]
-      have := hr.2
+    have hmem : ∀ y : ℂ, ‖y‖ < r → z - t + y ∈ S := fun y hy => by
+      refine hz ?_
+      rw [mem_closedBall, dist_eq_norm, show z - t + y - z = y - t by ring]
+      have h1 := hr.2
+      have h2 : (2 : ℝ) / n = δ + δ := by rw [hδ]; ring
       exact (norm_sub_le _ _).trans (by linarith)
     have hcoin : ∀ y : ℂ, ‖y‖ < r → obstacle Q (z - t + y) = Q (z - t + y) := fun y hy =>
-      hUQ (hthick (hmem y hy))
-    have h1 : SubMean Q c (z - t) r := subMean_of_le_ddbar hQ fun y hy => by
-      have := hcle _ (hmem (y - (z - t)) (by simpa [dist_eq_norm] using hy))
-      rwa [add_sub_cancel] at this
+      hSQ (hmem y hy)
+    have h1 : SubMean Q c (z - t) r := subMean_of_le_ddbar hQ fun y hy =>
+      hcle y (by
+        have := hmem (y - (z - t)) (by simpa [dist_eq_norm] using hy)
+        rwa [add_sub_cancel] at this)
     rw [SubMean] at h1 ⊢
     rw [setIntegral_congr_fun measurableSet_ball (g := fun y =>
       Q (z - t + y) - Q (z - t) - c * ‖y‖ ^ 2) fun y hy => ?_]
@@ -173,7 +167,8 @@ theorem exists_isSmoothMinorant (hQ : ContDiff ℝ 2 Q)
       have h3 := hcoin 0 (by simpa using hr.1)
       rw [add_zero] at h3
       simp only [h2, h3]
-  · have h1 : obstacle Q z = Q z := hUQ (hLU hz)
+  · have h1 : obstacle Q z = Q z :=
+      hSQ (hz (mem_closedBall_self (by positivity)))
     have h2 := hge z
     rw [h1] at h2
     have h3 : n * Q z ≤ n * radialMollify δ (obstacle Q) z := by gcongr
@@ -201,7 +196,27 @@ theorem exists_isSmoothMinorant (hQ : ContDiff ℝ 2 Q)
             (1 + η / 2) * (Real.log (‖z‖ ^ 2) + Real.log 2) := by gcongr
         gcongr
         linarith
-      have _h6 : 0 ≤ B := by positivity
       linarith
+
+/-- **The smooth minorants** (blueprint M18, 2.1). -/
+theorem exists_isSmoothMinorant (hQ : ContDiff ℝ 2 Q)
+    (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {U L : Set ℂ} (hU : IsOpen U) (hUQ : U ⊆ predroplet Q) (hpos : ∀ z ∈ U, 0 < qLap Q z)
+    (hL : IsCompact L) (hLU : L ⊆ U) :
+    ∃ c B : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∃ Φ, IsSmoothMinorant Q L c B n Φ ∧
+      ∀ z, obstacle Q z ≤ Φ z := by
+  obtain ⟨δ₀, hδ₀, hthick⟩ := hL.exists_cthickening_subset_open hU hLU
+  obtain ⟨c, B, hc, n₀, h⟩ := exists_isSmoothMinorant_closedBall hQ hg
+    (hL.cthickening (r := δ₀)) (hthick.trans hUQ) (fun z hz => hpos z (hthick hz))
+  obtain ⟨n₁, hn₁⟩ := exists_nat_ge (2 / δ₀)
+  refine ⟨c, B, hc, max (max n₀ n₁) 1, fun n hn => ?_⟩
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (le_max_right _ _).trans hn
+  have h2n : 2 / (n : ℝ) ≤ δ₀ := (div_le_comm₀ hδ₀ hn0).1
+    (hn₁.trans (by exact_mod_cast (le_max_right _ _).trans ((le_max_left _ _).trans hn)))
+  have hsub : L ⊆ {z | closedBall z (2 / n) ⊆ cthickening δ₀ L} := fun z hz =>
+    (closedBall_subset_closedBall h2n).trans (closedBall_subset_cthickening hz δ₀)
+  obtain ⟨Φ, hΦ, hge⟩ := h n ((le_max_left _ _).trans ((le_max_left _ _).trans hn))
+  exact ⟨Φ, ⟨hΦ.contDiff, hΦ.ddbar_nonneg, fun z hz => hΦ.le_ddbar z (hsub hz),
+    fun z hz => hΦ.low z (hsub hz), hΦ.up, hΦ.growth⟩, hge⟩
 
 end CS

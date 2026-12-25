@@ -59,7 +59,7 @@ theorem kernelEstimates_of_subset_predroplet {Q : ℂ → ℝ} (hQ : ContDiff �
       fun w hw z hz => hdiag w (hLL₁ hw) z (hz.trans_le (min_le_left _ _)), C, n₁,
       fun n hn w hw z hz => h n hn w hw z (hz.trans_le (min_le_right _ _))⟩
   · intro L hL hLU
-    obtain ⟨η, hη, L₁, L₂, hL₁, _hL₂, hL₁U, _hL₂U, h₁, _h₂⟩ := hnest L hL hLU
+    obtain ⟨η, hη, L₁, L₂, hL₁, -, hL₁U, -, h₁, -⟩ := hnest L hL hLU
     obtain ⟨c, B, hc, n₀, hmin⟩ := exists_isSmoothMinorant hQ hg hU hUQ hpos hL₁ hL₁U
     exact exists_norm_corrKernel_le_offdiag hQ hg hL hη h₁ hc hmin hp
 

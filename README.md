@@ -10,11 +10,10 @@ of the authors (J. Ortega-Cerdà). It found several errors in the paper, among t
 in Proposition 5.1, a wrong measure in Theorem 1.2, and false statements of Lemmas 1.3 and 1.4. Each
 of these is proved false in Lean. Theorem 1.1, the corrected Proposition 5.1 and Corollary 5.8
 are proved without any hypothesis on the kernels: the estimates (14)–(15), (17), which the paper
-quotes from the literature, are proved here. The corrected Theorem 1.2 is proved
-unconditionally for the dilated Ginibre ensembles and, for general `Q`, under the corrected Lemmas
-1.3 and 1.4, which are hypotheses (checked for Ginibre in rv9 §A, not proved in Lean). All errors,
-gaps and clarifications
-are recorded in [`NOTEBOOK.md`](NOTEBOOK.md), 45 entries. A corrected version of the paper is
+quotes from the literature, are proved here. The corrected Theorem 1.2 is proved for general `Q`,
+with the hypotheses of the paper on `Q` and its droplet only, by an elementary route that does not
+use Lemmas 1.3 and 1.4; the corrected forms of these two lemmas are not proved. All errors, gaps and
+clarifications are recorded in [`NOTEBOOK.md`](NOTEBOOK.md), 46 entries. A corrected version of the paper is
 [`fixed/counting_statistics_fixed.pdf`](fixed/counting_statistics_fixed.pdf).
 
 ## What the paper proves
@@ -73,7 +72,7 @@ The main items below are quoted from `NOTEBOOK.md`.
 ## Status
 
 **No `sorry`.** All main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`. The
-67 main theorems of [`comparator/statements.lean`](comparator/statements.lean) are checked by
+74 main theorems of [`comparator/statements.lean`](comparator/statements.lean) are checked by
 [comparator](https://github.com/leanprover/comparator) against the self-contained statement file
 [`CSChallenge.lean`](CSChallenge.lean): see [`comparator/README.md`](comparator/README.md).
 
@@ -92,7 +91,10 @@ The main items below are quoted from `NOTEBOOK.md`.
 | Section 6: (31), Lemma 6.2, `f(δ)`, the constant | `integral_exp_mul_norm_erfc_sq`, `lemma62`, `edge_constant` | none |
 | Lemmas 1.3, 1.4, Theorem 1.2, Prop 5.1, the closed form, Lemma 4.2 *as printed* are **false** | `lemma13_printed_false`, `lemma14_printed_false`, `theorem12_printed_false`, `prop51_printed_false_ginibre`, `integral_exp_quadratic_eq_erfc_printed_false`, `lemma42_printed_endpoint_false`, `lemma42_printed_false` | none (general form: `prop51_printed_false_droplet`) |
 | **Theorem 1.2 (corrected, arc length)** for `Q_R = |z|²/R²`, uniformly for `δ` in compacts | `theorem12_ginibre`, `theorem12_ginibre_uniform` | none |
-| **Theorem 1.2 (corrected)** for general `Q`, uniformly for `δ` in compacts | `theorem12_corrected`, `theorem12_corrected_tendstoUniformlyOn` | the corrected Lemmas 1.3, 1.4 (Hedenmalm–Wennman, Ameur–Cronvall), the near-edge localization, the smooth droplet geometry (`EdgeKernelAsymptotics`, `EdgeOffDiagonalBound`, `EdgeLocalization`, `EdgeGeometry`, `IsBoundaryAngle`; the geometry is proved for the disc (`edgeGeometry_disc`, `isBoundaryAngle_disc`); the kernel hypotheses are checked for Ginibre in rv9 §A (exact formulas and numerics) but not proved in Lean). `S` and `φ` are any set and function with this geometry, tied to the droplet only through the kernel hypotheses |
+| **Theorem 1.2 (corrected, arc length)** for general `Q`, uniformly for `δ` in compacts. `Q` is `C²` with (2), real analytic near `∂S_Q`, `ΔQ > 0` on `S_Q`; `S_Q` is the predroplet and `∂S_Q` is a closed simple `C²` curve (`SmoothEdgePotential`) | `theorem12`, `theorem12_uniform`, `theorem12_tendstoUniformlyOn` | none |
+| The modulus of the kernel at the microscopic scale at `∂S_Q` (leading term of Lemma 1.3, no rate) | `SmoothEdgePotential.tendsto_norm_corrKernel_edge` | none |
+| The exterior conformal map of `S_Q` extends across a `C²` boundary | `smoothEdgePotential_iff`, `exists_isExteriorChart` | none |
+| Theorem 1.2 (corrected), deduced from Lemmas 1.3 and 1.4 as in the paper | `theorem12_corrected`, `theorem12_corrected_tendstoUniformlyOn` | the corrected Lemmas 1.3, 1.4 (Hedenmalm–Wennman, Ameur–Cronvall), the near-edge localization, the smooth droplet geometry (`EdgeKernelAsymptotics`, `EdgeOffDiagonalBound`, `EdgeLocalization`, `EdgeGeometry`, `IsBoundaryAngle`; the geometry is proved for the disc (`edgeGeometry_disc`, `isBoundaryAngle_disc`); the kernel hypotheses are checked for Ginibre in rv9 §A (exact formulas and numerics) but not proved in Lean). `S` and `φ` are any set and function with this geometry, tied to the droplet only through the kernel hypotheses |
 
 All hypotheses on kernels are stated in [`CountingStatistics/Defs.lean`](CountingStatistics/Defs.lean).
 It is copied verbatim into `CSChallenge.lean`, so the comparator checks the statements against
@@ -113,7 +115,7 @@ lake build CountingStatistics # on the first build, which takes a while)
 ```
 
 The build has no warnings with the Mathlib standard linter set (`weak.linter.mathlibStandardSet`), and
-`#lint` finds 0 errors in the 1782 declarations of the project. About 33,000 lines in 104 files.
+`#lint` finds 0 errors in the 2257 declarations of the project. About 43,000 lines in 149 files.
 
 ## Repository
 
@@ -121,9 +123,10 @@ The build has no warnings with the Mathlib standard linter set (`weak.linter.mat
 |---|---|
 | `CountingStatistics/` | the formalization (`Defs.lean`: all statement-level definitions; `Final.lean`: the main theorems in the paper's terms; one file or folder per module, see `blueprint/README.md` §3) |
 | `CountingStatistics/BulkKernel/`, `CountingStatistics/Foundations/` | the proof of the kernel estimates (14)–(15), (17) (blueprint M18), and the general facts on `∂̄` that it uses (Wirtinger derivatives, Cauchy transform, Hörmander's `L²` estimate in the plane), copied from other formalizations of the same author |
+| `CountingStatistics/Edge/` | the proof of Theorem 1.2 for general `Q` (blueprint M19); `Edge/Chart/`: the exterior conformal map from a `C²` boundary (blueprint M20), and the final statements (`Edge/Chart/Theorem12.lean`) |
 | `CSChallenge.lean`, `CSSolution.lean`, `comparator/` | the self-contained statements and the comparator check |
 | `blueprint/` | the design (`README.md`: scope, conventions, pinned statements, proof route) and one detailed proof document per module (`Mxx_*.md`) |
-| `reviews/` | the independent reviews: the paper audit (rv0); the blueprints of M04 (rv1), M10–M11 (rv2), M03, M05 (rv3), M02 (rv4), M06, M07b (rv5), M13 (rv8), M12e (rv9), M15 (rv10), M16 (rv11), M17 (rv12); the definitions and the main statements pinned at `e588e45` (rv6); the corrected paper (rv7); M14 and `Final.lean`, after implementation (rv13); the kernel estimates in the bulk, M18 (rv18), and its final Lean statements (rv19). M01, M01b, M02b, M04a, M07, M08, M09 have no dedicated review (their main statements are covered by rv6) |
+| `reviews/` | the independent reviews: the paper audit (rv0); the blueprints of M04 (rv1), M10–M11 (rv2), M03, M05 (rv3), M02 (rv4), M06, M07b (rv5), M13 (rv8), M12e (rv9), M15 (rv10), M16 (rv11), M17 (rv12); the definitions and the main statements pinned at `e588e45` (rv6); the corrected paper (rv7); M14 and `Final.lean`, after implementation (rv13); the kernel estimates in the bulk, M18 (rv18), and its final Lean statements (rv19); Theorem 1.2 for general `Q`: the paper proof (rv20), the blueprint and statements of M19 (rv21) and M20 (rv22), the final Lean statements (rv23), the quality of the code (rv24). M01, M01b, M02b, M04a, M07, M08, M09 have no dedicated review (their main statements are covered by rv6) |
 | `blueprint/QUALITY_PASS.md` | the final quality pass (Tau Ceti filters: library and project duplicates, minimal hypotheses, proof length, `#lint`) |
 | `NOTEBOOK.md` | errors, gaps, clarifications and simplifications found in the paper |
 | `fixed/counting_statistics_fixed.pdf` | the corrected paper (162 changes; the TeX sources and the red-marked version are kept locally) |
@@ -137,6 +140,9 @@ This formalization was produced by a multi-agent run in Claude Code, from 16 to 
 
 The kernel estimates (14)–(15), (17) (`CountingStatistics/BulkKernel/`) were proved on 25 December 2026
 by Claude Opus 5.6, with an independent review of the blueprint and of the statements (rv18).
+Theorem 1.2 for general `Q` (`CountingStatistics/Edge/`) was proved the same day by Claude Opus 5.6 and
+Claude Sonnet 5.6, from a paper proof written by another agent and reviewed before the Lean work
+(rv20, rv21, rv22).
 
 J. Ortega-Cerdà, an author of the paper, directed it, made the design decisions, and contributed
 one of the NOTEBOOK entries (N-17). See [`formalization.yaml`](formalization.yaml).

@@ -102,7 +102,7 @@ theorem mollKernel_eq_integral (hδ : 0 < δ) (t : ℂ) :
 theorem integral_mollKernel_mul_nonneg (hδ : 0 < δ) {h : ℂ → ℝ} (hm : AEStronglyMeasurable h)
     (hi : ∀ r, IntegrableOn h (ball 0 r)) (H : ∀ r, 0 < r → 0 ≤ ∫ t in ball (0 : ℂ) r, h t) :
     0 ≤ ∫ t, mollKernel δ t * h t := by
-  set w : ℝ → ℝ := fun u => -deriv (mollProfile δ) u with _hw
+  set w : ℝ → ℝ := fun u => -deriv (mollProfile δ) u
   have hwc : Continuous w := (continuous_deriv_mollProfile δ).neg
   have hw0 : ∀ u, 0 ≤ w u := fun u => neg_nonneg.2 (deriv_mollProfile_nonpos hδ u)
   set F : ℂ × ℝ → ℝ := fun p => {p : ℂ × ℝ | ‖p.1‖ ^ 2 < p.2}.indicator (fun _ => (1 : ℝ)) p *
@@ -273,7 +273,6 @@ theorem subMean_radialMollify (hδ : 0 < δ) (hf : LocBdd f) {a r : ℝ} {x : �
   refine mul_nonneg (inv_nonneg.2 hM.le) ?_
   -- Fubini
   obtain ⟨C₁, hC₁⟩ := hf.bound (‖x‖ + |r| + δ)
-  have _hC₁0 : 0 ≤ C₁ := (abs_nonneg _).trans (hC₁ 0 (by rw [norm_zero]; positivity))
   have hint : Integrable (fun p : ℂ × ℂ => mollKernel δ p.2 * H p.1 p.2)
       ((volume.restrict (ball (0 : ℂ) r)).prod volume) := by
     have hdom : Integrable (fun p : ℂ × ℂ => (2 * C₁ + |a| * r ^ 2) * mollKernel δ p.2)

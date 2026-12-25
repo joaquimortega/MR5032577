@@ -238,9 +238,10 @@ def ginibreQc (z : ℂ) : ℝ := if ‖z‖ ≤ 1 then ‖z‖ ^ 2 else 1 + Real
 def ginibrePoly (n j : ℕ) : ℂ[X] :=
   Polynomial.C ((√((n : ℝ) ^ (j + 1) / j.factorial) : ℝ) : ℂ) * Polynomial.X ^ j
 
-/-! ## Theorem 1.2 (corrected, general `Q`): the hypotheses
+/-! ## Theorem 1.2 deduced from Lemmas 1.3 and 1.4: the hypotheses
 
-The hypotheses of the corrected Theorem 1.2 (Section 6 of the paper, NOTEBOOK N-08):
+The hypotheses of the conditional versions `theorem12_corrected*` (Section 6 of the paper, NOTEBOOK
+N-08); `CS.theorem12` needs none of (i)-(iii), see `CS.SmoothEdgePotential` below:
 
 * `EdgeGeometry Q S ν γ L` — (iv): `S` is closed, its boundary is the `C²` simple closed curve
   `γ` of length `L` parametrised by arc length, `ν (γ s) = -i γ'(s)` is the outward unit normal,
@@ -289,7 +290,7 @@ structure IsEdgeParam (S : Set ℂ) (ν : ℂ → ℂ) (γ : ℝ → ℂ) (L : �
   normal_eq : ∀ s, ν (γ s) = -Complex.I * deriv γ s
   side : ∃ r : ℝ, 0 < r ∧ ∀ s ρ : ℝ, |ρ| < r → (γ s + (ρ : ℂ) * ν (γ s) ∈ S ↔ ρ ≤ 0)
 
-/-- (iv) The geometric hypotheses of the corrected Theorem 1.2 (p. 7): `S` is closed, `∂S` is
+/-- (iv) The geometric hypotheses of `theorem12_corrected*` (p. 7): `S` is closed, `∂S` is
 the curve `γ` (`IsEdgeParam`), and `ΔQ` is continuous and positive on `∂S`. -/
 structure EdgeGeometry (Q : ℂ → ℝ) (S : Set ℂ) (ν : ℂ → ℂ) (γ : ℝ → ℂ) (L : ℝ) : Prop
     extends IsEdgeParam S ν γ L where
@@ -464,6 +465,57 @@ violated) so is the droplet; under `CS.BulkPotential` it is the genuine droplet.
 def droplet (Q : ℂ → ℝ) : Set ℂ :=
   (equilibriumMeasure Q : Measure ℂ).support
 
+/-! ## Theorem 1.2: the conditions on `Q` (pp. 6-7)
+
+The paper assumes that `Q` is `C²` with the growth (2), real analytic and strictly subharmonic near
+the droplet `S_Q`, and that `S_Q` is simply connected with smooth boundary and equals the
+predroplet.  In `CS.SmoothEdgePotential` "strictly subharmonic" is `ΔQ > 0`, and "simply connected
+with smooth boundary" is that `∂S_Q` is a closed simple `C²` curve with `S_Q` on its inner side
+(`CS.IsEdgeParam`).  `CS.EdgePotential` has instead the conformal map of the exterior, extended
+beyond the unit circle; the two are equivalent (`CS.smoothEdgePotential_iff`). -/
+
+/-- **The conditions of Theorem 1.2 on `Q`** (p. 7): `Q` is `C²` with the growth (2), real analytic
+near the boundary of the droplet, with `ΔQ > 0` on the droplet, which equals the predroplet and is
+bounded by a closed simple `C²` curve with outward unit normal `ν`. -/
+structure SmoothEdgePotential (Q : ℂ → ℝ) (ν : ℂ → ℂ) : Prop where
+  contDiff : ContDiff ℝ 2 Q
+  growth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z
+  analytic : AnalyticOnNhd ℝ Q (frontier (droplet Q))
+  qLap_pos : ∀ z ∈ droplet Q, 0 < qLap Q z
+  predroplet_eq : predroplet Q = droplet Q
+  boundary : ∃ (γ : ℝ → ℂ) (L : ℝ), IsEdgeParam (droplet Q) ν γ L
+
+/-- **The exterior chart of a droplet `S`** (pp. 6-7): `ψ`, the inverse of the conformal map `φ` of
+the exterior of `S`, is holomorphic and injective on `{|ζ| > ρ₀}` for some `ρ₀ < 1`, so beyond the
+unit circle; `ψ(ζ) ~ c ζ` at `∞`; it maps the exterior of the closed unit disc onto the complement
+of `S` and the unit circle onto `∂S`. The function `ν` is the outward unit normal
+`ζ ψ'(ζ) / |ψ'(ζ)|` at the point `ψ(ζ)` of `∂S`. -/
+structure IsExteriorChart (S : Set ℂ) (ν ψ : ℂ → ℂ) (ρ₀ : ℝ) : Prop where
+  radius_pos : 0 < ρ₀
+  radius_lt_one : ρ₀ < 1
+  differentiableOn : DifferentiableOn ℂ ψ {ζ | ρ₀ < ‖ζ‖}
+  injOn : InjOn ψ {ζ | ρ₀ < ‖ζ‖}
+  tendsto_div : ∃ c : ℂ, c ≠ 0 ∧ Tendsto (fun ζ => ψ ζ / ζ) (Bornology.cobounded ℂ) (𝓝 c)
+  image_exterior : ψ '' {ζ | 1 < ‖ζ‖} = Sᶜ
+  image_circle : ψ '' sphere 0 1 = frontier S
+  normal_eq : ∀ ζ ∈ sphere (0 : ℂ) 1, ν (ψ ζ) = ζ * deriv ψ ζ / (‖deriv ψ ζ‖ : ℂ)
+
+/-- The conditions of `CS.SmoothEdgePotential` in terms of the conformal map: `Q` is `C²` with the
+growth (2), real analytic near the boundary of the droplet, with `ΔQ > 0` on the droplet, which
+equals the predroplet and has the exterior chart `ψ` and the outward normal `ν`. -/
+structure EdgePotential (Q : ℂ → ℝ) (ν ψ : ℂ → ℂ) (ρ₀ : ℝ) : Prop where
+  contDiff : ContDiff ℝ 2 Q
+  growth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z
+  analytic : AnalyticOnNhd ℝ Q (frontier (droplet Q))
+  qLap_pos : ∀ z ∈ droplet Q, 0 < qLap Q z
+  predroplet_eq : predroplet Q = droplet Q
+  chart : IsExteriorChart (droplet Q) ν ψ ρ₀
+
+/-- The point `z₀ + ν(z₀) ξ / √(n ΔQ(z₀))` with a complex coordinate `ξ`; for real `ξ` it is
+`CS.edgePoint`. -/
+noncomputable def edgePointC (Q : ℂ → ℝ) (ν : ℂ → ℂ) (n : ℕ) (z₀ ξ : ℂ) : ℂ :=
+  z₀ + ν z₀ * (ξ / (√(n * qLap Q z₀) : ℂ))
+
 /-! ## The random normal matrix model (1) (p. 2)
 
 The normal matrices in the Frobenius Euclidean model `ℂ^{n×n} ≅ ℝ^{2n²}`, the measure
@@ -549,6 +601,7 @@ theorem kernelEstimates_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
 
 section
 variable {Q : ℂ → ℝ}
+variable (hQ : Continuous Q)
 
 /-- **The droplet lies in the coincidence set** (blueprint M18, 1.1). -/
 theorem droplet_subset_predroplet (hQ : Continuous Q)
@@ -1214,5 +1267,80 @@ theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set
         ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
 
 end
+
+/-! ### Theorem 1.2 corrected for general Q, with the hypotheses of the paper on Q and its droplet only -/
+
+section
+variable {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+
+/-- **Theorem 1.2** (p. 7, corrected: the limit has the arc length of `∂S_Q`), with the hypotheses
+of the paper on `Q` and its droplet ("strictly subharmonic" is read as `ΔQ > 0`, "smooth" as `C²`):
+`n^{-1/2} Var N_{A_n(δ)} → f(δ) / (2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. -/
+theorem theorem12 (h : SmoothEdgePotential Q ν) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q (droplet Q) ν n δ)) atTop
+      (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+
+/-- **Theorem 1.2** (p. 7, corrected: the limit has the arc length of `∂S_Q`), with the hypotheses
+of the paper on `Q` and its droplet, for dilations `δ_n → δ₀`. -/
+theorem theorem12_uniform (h : SmoothEdgePotential Q ν) {δ : ℕ → ℝ} {δ₀ : ℝ}
+    (hδ : Tendsto δ atTop (𝓝 δ₀)) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q (droplet Q) ν n (δ n))) atTop
+      (𝓝 (ENNReal.ofReal (edgeProfile δ₀ / (2 * π * √π)) *
+        ∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+
+/-- **Theorem 1.2** (p. 7, corrected), with the hypotheses of the paper on `Q` and its droplet,
+uniformly for `δ` in compact sets. -/
+theorem theorem12_tendstoUniformlyOn (h : SmoothEdgePotential Q ν) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) =>
+        (numberVariance Q n (edgeDilation Q (droplet Q) ν n δ)).toReal / √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1]).toReal) atTop K := by sorry
+
+end
+
+/-- For a potential as in the paper, a `C²` boundary of the droplet is the same as an exterior
+conformal map that extends beyond the unit circle. -/
+theorem smoothEdgePotential_iff {Q : ℂ → ℝ} {ν : ℂ → ℂ} :
+    SmoothEdgePotential Q ν ↔ ∃ (ψ : ℂ → ℂ) (ρ₀ : ℝ), EdgePotential Q ν ψ ρ₀ := by sorry
+
+/-- The Ginibre potential `|z|²` satisfies the conditions of Theorem 1.2. -/
+theorem smoothEdgePotential_ginibre : SmoothEdgePotential ginibreQ id := by sorry
+
+/-- **The microscopic limit of the kernel** at the points of the boundary of the droplet, in
+absolute value: the leading term of Lemma 1.3 (p. 8) for `z₀ = w₀`, with no rate and no
+uniformity. -/
+theorem SmoothEdgePotential.tendsto_norm_corrKernel_edge {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+    (h : SmoothEdgePotential Q ν) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    {z₀ : ℂ} (hz₀ : z₀ ∈ frontier (droplet Q)) (ξ η : ℂ) :
+    Tendsto (fun n : ℕ => ‖corrKernel Q n (p n) (edgePointC Q ν n z₀ ξ)
+      (edgePointC Q ν n z₀ η)‖ / (n * qLap Q z₀)) atTop
+      (𝓝 (1 / 2 * Real.exp (-‖ξ - η‖ ^ 2 / 2) * ‖erfc ((ξ + conj η) / (√2 : ℂ))‖)) := by sorry
+
+/-- **Decay of the kernel inside the droplet**, in `L²`: if `B(w, 2d) ⊆ S`, with `S` a compact part
+of the predroplet where `ΔQ > 0`, and `d ≥ C₀/√n`, then
+`∫_{|ζ-w| ≥ d} |𝒦_n(ζ,w)|² dA(ζ) ≤ C n e^{-c√n d}`. It is fact (D) of `blueprint/M19_EdgeKernel.md`,
+used for the deep part of the droplet and for the domination near the boundary. -/
+theorem exists_setIntegral_norm_sq_corrKernel_le {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {S : Set ℂ} (hS : IsCompact S) (hSQ : S ⊆ predroplet Q) (hpos : ∀ z ∈ S, 0 < qLap Q z)
+    {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
+    ∃ C c C₀ : ℝ, 0 < C ∧ 0 < c ∧ 0 < C₀ ∧ ∃ n₁ : ℕ, 1 ≤ n₁ ∧ ∀ n ≥ n₁, ∀ d : ℝ, C₀ / √n ≤ d →
+      ∀ w : ℂ, closedBall w (2 * d) ⊆ S →
+        ∫ ζ in (ball w d)ᶜ, ‖corrKernel Q n (p n) ζ w‖ ^ 2 ∂dA ≤
+          C * n * Real.exp (-(c * √n * d)) := by sorry
 
 end CS

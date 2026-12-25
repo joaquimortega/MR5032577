@@ -67,7 +67,6 @@ theorem hasDerivAt_decayProfile' (hx : 0 < x + δ) :
     ((contDiff_cutSq d).differentiable (by simp) x).hasDerivAt
   have h2 : HasDerivAt (deriv (cutSq d)) (deriv (deriv (cutSq d)) x) x :=
     (((contDiff_infty_iff_deriv.1 (contDiff_cutSq d)).2).differentiable (by simp) x).hasDerivAt
-  have _hs : 0 < √(x + δ) := Real.sqrt_pos.2 hx
   have h3 : HasDerivAt (fun x => 1 / (2 * √(x + δ)))
       (-(1 / (4 * √(x + δ) * (x + δ)))) x := by
     have := ((hasDerivAt_sqrt_add hx).const_mul 2).inv (by positivity)
@@ -81,12 +80,12 @@ theorem hasDerivAt_decayProfile' (hx : 0 < x + δ) :
   field_simp
   ring
 
-/-- **The weight of the decay estimate** (blueprint M18, §7). -/
-theorem exists_decayWeight (hd : 0 < d) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n → 16 / d ^ 2 ≤ n → ∃ G : ℂ → ℝ, ContDiff ℝ 2 G ∧
+/-- `CS.exists_decayWeight` at a real level `ν` instead of a natural number `n`. -/
+theorem exists_decayWeight_real {d : ℝ} (hd : 0 < d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ ν : ℝ, 1 ≤ ν → 16 / d ^ 2 ≤ ν → ∃ G : ℂ → ℝ, ContDiff ℝ 2 G ∧
       (∀ t, min (2 * d) ‖t‖ ≤ G t) ∧ (∀ t, G t ≤ 2 * d) ∧ (∀ t, d ≤ ‖t‖ → G t = 2 * d) ∧
-      (∀ t, ‖t‖ ≤ 2 / √n → G t ≤ 3 / √n) ∧ (∀ t, ‖fderiv ℝ G t‖ ≤ C) ∧
-      (∀ t, |ddbar G t| ≤ C * √n) ∧ ∀ t, d ≤ ‖t‖ → ddbar G t = 0 := by
+      (∀ t, ‖t‖ ≤ 2 / √ν → G t ≤ 3 / √ν) ∧ (∀ t, ‖fderiv ℝ G t‖ ≤ C) ∧
+      (∀ t, |ddbar G t| ≤ C * √ν) ∧ ∀ t, d ≤ ‖t‖ → ddbar G t = 0 := by
   -- bounds of the derivatives of the cutoff
   have hc1 : Continuous (deriv (cutSq d)) :=
     ((contDiff_infty_iff_deriv.1 (contDiff_cutSq d)).2).continuous
@@ -100,25 +99,24 @@ theorem exists_decayWeight (hd : 0 < d) :
   have hS₁0 : 0 ≤ S₁ := (norm_nonneg _).trans (hS₁ 0 h0m)
   have hS₂0 : 0 ≤ S₂ := (norm_nonneg _).trans (hS₂ 0 h0m)
   refine ⟨2 * (S₁ * (2 * d) * d + 1) + (S₁ * (2 * d) + 1) + d ^ 2 * (S₂ * (2 * d)) + d * S₁ + 1,
-    by positivity, fun n hn hnd => ?_⟩
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hsn : 1 ≤ √(n : ℝ) := Real.one_le_sqrt.2 hn1
-  have hsn0 : 0 < √(n : ℝ) := by linarith
-  set δ : ℝ := 1 / n with hδ
+    by positivity, fun ν hn1 hnd => ?_⟩
+  have hn0 : (0 : ℝ) < ν := by linarith
+  have hsn : 1 ≤ √ν := Real.one_le_sqrt.2 hn1
+  have hsn0 : 0 < √ν := by linarith
+  set δ : ℝ := 1 / ν with hδ
   have hδ0 : 0 < δ := by positivity
   have hδd : δ ≤ d ^ 2 / 16 := by
     rw [hδ, div_le_div_iff₀ hn0 (by norm_num)]
     rw [div_le_iff₀ (by positivity)] at hnd
     linarith
-  have hsδ : √δ = 1 / √n := by rw [hδ, Real.sqrt_div zero_le_one, Real.sqrt_one]
+  have hsδ : √δ = 1 / √ν := by rw [hδ, Real.sqrt_div zero_le_one, Real.sqrt_one]
   have hσ0 : ∀ x, 0 ≤ cutSq d x := fun x => Real.smoothTransition.nonneg _
   have hσ1 : ∀ x, cutSq d x ≤ 1 := fun x => Real.smoothTransition.le_one _
   -- facts for `x ≥ 0`
   have hpos : ∀ x : ℝ, 0 ≤ x → 0 < x + δ := fun x hx => by linarith
-  have hlow : ∀ x : ℝ, 0 ≤ x → 1 / √n ≤ √(x + δ) := fun x hx => by
+  have hlow : ∀ x : ℝ, 0 ≤ x → 1 / √ν ≤ √(x + δ) := fun x hx => by
     rw [← hsδ]; exact Real.sqrt_le_sqrt (by linarith)
-  have hinv : ∀ x : ℝ, 0 ≤ x → 1 / √(x + δ) ≤ √n := fun x hx => by
+  have hinv : ∀ x : ℝ, 0 ≤ x → 1 / √(x + δ) ≤ √ν := fun x hx => by
     have := hlow x hx
     rw [div_le_iff₀ (Real.sqrt_pos.2 (hpos x hx))]
     rw [div_le_iff₀ hsn0] at this
@@ -144,7 +142,7 @@ theorem exists_decayWeight (hd : 0 < d) :
     · rw [abs_mul, abs_of_nonneg (hσ0 x), abs_of_nonneg (by positivity)]
       exact mul_le_of_le_one_left (by positivity) (hσ1 x)
   have hb2 : ∀ x : ℝ, 0 ≤ x → x ≤ d ^ 2 → |x * decayProfile'' d δ x| ≤
-      d ^ 2 * (S₂ * (2 * d)) + d * S₁ + √n := fun x hx hxd => by
+      d ^ 2 * (S₂ * (2 * d)) + d * S₁ + √ν := fun x hx hxd => by
     have hs := Real.sqrt_pos.2 (hpos x hx)
     have hxs : x / √(x + δ) ≤ √x := by
       rw [div_le_iff₀ hs]
@@ -164,13 +162,12 @@ theorem exists_decayWeight (hd : 0 < d) :
     · rw [abs_mul, abs_of_nonneg (by positivity)]
       exact mul_le_mul (hxs.trans hxd') (hS₁ x ⟨hx, hxd⟩) (abs_nonneg _) hd.le
     · have h1 : x / (x + δ) ≤ 1 := by rw [div_le_one (hpos x hx)]; linarith
-      have _h2 : 0 ≤ x / (x + δ) := div_nonneg hx (hpos x hx).le
       rw [abs_mul, abs_of_nonneg (hσ0 x), abs_of_nonneg (by positivity)]
-      calc _ ≤ 1 * (1 * √n / 4) := by
+      calc _ ≤ 1 * (1 * √ν / 4) := by
             gcongr
             · exact hσ1 x
             · exact hinv x hx
-        _ ≤ √n := by linarith
+        _ ≤ √ν := by linarith
   set G : ℂ → ℝ := fun t => decayProfile d δ (‖t‖ ^ 2) with hG
   have hCD : ∀ x : ℝ, 0 ≤ x → ContDiffAt ℝ 2 (decayProfile d δ) x := fun x hx =>
     ((contDiff_two_cutSq d).contDiffAt.mul
@@ -221,7 +218,7 @@ theorem exists_decayWeight (hd : 0 < d) :
       exact this.le
   · -- near the origin
     have h1 : ‖t‖ ^ 2 ≤ 4 * δ := by
-      calc ‖t‖ ^ 2 ≤ (2 / √n) ^ 2 := by gcongr
+      calc ‖t‖ ^ 2 ≤ (2 / √ν) ^ 2 := by gcongr
         _ = 4 * δ := by rw [div_pow, Real.sq_sqrt hn0.le, hδ]; ring
     have h2 : G t = √(‖t‖ ^ 2 + δ) := by
       simp only [hG, decayProfile, cutSq_eq_one hd (show ‖t‖ ^ 2 ≤ d ^ 2 / 4 by linarith)]; ring
@@ -254,7 +251,6 @@ theorem exists_decayWeight (hd : 0 < d) :
         _ ≤ _ := by
           have h5 : 0 ≤ S₁ * (2 * d) := by positivity
           have h6 : 0 ≤ d ^ 2 * (S₂ * (2 * d)) := by positivity
-          have _h7 : 0 ≤ d * S₁ := by positivity
           linarith
   · -- the Laplacian
     rcases le_or_gt (‖t‖ ^ 2) (d ^ 2) with h | h
@@ -262,10 +258,10 @@ theorem exists_decayWeight (hd : 0 < d) :
       have h1 := hb1 _ (sq_nonneg ‖t‖) h
       have h2 := hb2 _ (sq_nonneg ‖t‖) h
       have h3 := hinv _ (sq_nonneg ‖t‖)
-      have h4 : 1 / (2 * √(‖t‖ ^ 2 + δ)) ≤ √n := by
+      have h4 : 1 / (2 * √(‖t‖ ^ 2 + δ)) ≤ √ν := by
         calc _ = 1 / √(‖t‖ ^ 2 + δ) / 2 := by ring
-          _ ≤ √n / 2 := by gcongr
-          _ ≤ √n := by linarith
+          _ ≤ √ν / 2 := by gcongr
+          _ ≤ √ν := by linarith
       have h5 : 0 ≤ S₁ * (2 * d) := by positivity
       have h6 : 0 ≤ d ^ 2 * (S₂ * (2 * d)) := by positivity
       have h7 : 0 ≤ d * S₁ := by positivity
@@ -275,5 +271,14 @@ theorem exists_decayWeight (hd : 0 < d) :
         mul_le_mul_of_nonneg_left hsn h7, mul_nonneg h8 hsn0.le]
     · rw [hdd0 t (le_of_lt (lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) h)), abs_zero]
       positivity
+
+/-- **The weight of the decay estimate** (blueprint M18, §7). -/
+theorem exists_decayWeight (hd : 0 < d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n → 16 / d ^ 2 ≤ n → ∃ G : ℂ → ℝ, ContDiff ℝ 2 G ∧
+      (∀ t, min (2 * d) ‖t‖ ≤ G t) ∧ (∀ t, G t ≤ 2 * d) ∧ (∀ t, d ≤ ‖t‖ → G t = 2 * d) ∧
+      (∀ t, ‖t‖ ≤ 2 / √n → G t ≤ 3 / √n) ∧ (∀ t, ‖fderiv ℝ G t‖ ≤ C) ∧
+      (∀ t, |ddbar G t| ≤ C * √n) ∧ ∀ t, d ≤ ‖t‖ → ddbar G t = 0 := by
+  obtain ⟨C, hC, h⟩ := exists_decayWeight_real hd
+  exact ⟨C, hC, fun n hn hnd => h n (by exact_mod_cast hn) hnd⟩
 
 end CS

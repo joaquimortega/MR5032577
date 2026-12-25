@@ -103,7 +103,6 @@ theorem exists_amplitude_bound {L : Set ℂ} (hL : IsCompact L) (hpos : ∀ w �
 /-- `e^{-a n} ≤ 120 / (a n)^5`. -/
 theorem exp_neg_le_inv_pow {a : ℝ} (ha : 0 < a) {n : ℕ} (hn : 1 ≤ n) :
     Real.exp (-(a * n)) ≤ 120 / a ^ 5 / n ^ 5 := by
-  have _hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have h := Real.pow_div_factorial_le_exp (a * n) (by positivity) 5
   have h5 : ((5 : ℕ).factorial : ℝ) = 120 := by norm_num [Nat.factorial]
   rw [h5] at h
@@ -154,7 +153,6 @@ theorem exists_polynomial_localAmp (hQ : Continuous Q) {L₁ L₂ : Set ℂ}
   have hn1 : 1 ≤ n := (le_max_right _ _).trans hn
   have hnn₀ : n₀ ≤ n := (le_max_left _ _).trans hn
   have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
-  have _hn0 : (0 : ℝ) < n := by linarith
   obtain ⟨hAbd, hAd⟩ := hamp z hzL
   set Ez := Real.exp (n * Q z / 2) with hEz
   have hEz2 : Ez ^ 2 = Real.exp (n * Q z) := by
@@ -333,7 +331,6 @@ theorem exists_norm_corrKernel_sub_firstOrder_le (hQ : ContDiff ℝ 2 Q) {L L₁
   refine ⟨ρ / 8, by positivity, C₁ * √(π * C₄) + π⁻¹ * √C₃ * √(π * C₄) + √(C₅ * C₃),
     max (max n₀ 1) n₂, fun n hn w hw z hzw => ?_⟩
   have hn1 : 1 ≤ n := (le_max_right _ _).trans ((le_max_left _ _).trans hn)
-  have _hnn₀ : n₀ ≤ n := (le_max_left _ _).trans ((le_max_left _ _).trans hn)
   have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
   have hn0 : (0 : ℝ) < n := by linarith
   have hrad : 1 / √(n : ℝ) < ρ / 8 := by
@@ -343,11 +340,9 @@ theorem exists_norm_corrKernel_sub_firstOrder_le (hQ : ContDiff ℝ 2 Q) {L L₁
     linarith
   have hzL : z ∈ L₁ := hLL₁ w hw z (hzw.trans_le (by linarith))
   obtain ⟨hAρ, hgcont, q, hq, hqi, hN⟩ := hpoly n ((le_max_left _ _).trans hn) z hzL
-  set k := kernelPoly n (p n) w with _hk
+  set k := kernelPoly n (p n) w
   set Ez := Real.exp (n * Q z / 2) with hEz
   set Ew := Real.exp (n * Q w / 2) with hEw
-  have _hEz2 : Ez ^ 2 = Real.exp (n * Q z) := by
-    rw [hEz, ← Real.exp_natCast_mul]; congr 1; push_cast; ring
   have hEw2 : Ew ^ 2 = Real.exp (n * Q w) := by
     rw [hEw, ← Real.exp_natCast_mul]; congr 1; push_cast; ring
   have hEz0 : 0 < Ez := Real.exp_pos _
@@ -355,7 +350,7 @@ theorem exists_norm_corrKernel_sub_firstOrder_le (hQ : ContDiff ℝ 2 Q) {L L₁
   -- the norm of `k_w`
   obtain ⟨hki, hkI⟩ := integrable_norm_sq_kernelPoly (hp n) w
   have hki' := integrable_dA_iff.1 hki
-  set S := ∫ ζ, ‖k.eval ζ‖ ^ 2 * weight Q n ζ with _hS
+  set S := ∫ ζ, ‖k.eval ζ‖ ^ 2 * weight Q n ζ
   have hSle : √S ≤ √(π * C₄) * √n * Ew := by
     have h1 : S = π * (‖corrKernel Q n (p n) w w‖ * Real.exp (n * Q w)) := by
       rw [← hkI, integral_dA, smul_eq_mul, mul_inv_cancel_left₀ Real.pi_pos.ne']
@@ -369,7 +364,7 @@ theorem exists_norm_corrKernel_sub_firstOrder_le (hQ : ContDiff ℝ 2 Q) {L L₁
   have hχone : ∀ ζ, ‖ζ - z‖ ≤ ρ / 4 → (χ (ζ - z) : ℂ) = 1 := fun ζ hζ => by
     rw [χ.one_of_mem_closedBall (by rw [mem_closedBall, dist_zero_right, hχin]; exact hζ),
       ofReal_one]
-  set N := ∫ ζ, ‖g ζ - q.eval ζ‖ ^ 2 * weight Q n ζ with _hNdef
+  set N := ∫ ζ, ‖g ζ - q.eval ζ‖ ^ 2 * weight Q n ζ
   have hNle : √N ≤ √C₃ * Ez / n ^ 2 := by
     refine Real.sqrt_le_iff.2 ⟨by positivity, hN.trans (le_of_eq ?_)⟩
     rw [div_pow, mul_pow, Real.sq_sqrt hC₃0]; ring

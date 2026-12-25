@@ -26,14 +26,15 @@ project:
         in weighted-perimeter form, via Proposition 5.1 (with the corrected constant 1/(π√π)),
         together with Corollary 5.8 (the bound uniform in n). The kernel estimates (14)–(15), (17),
         quoted by the paper from the literature, are proved.
-      - Theorem 1.2 (edge), corrected (arc length in place of harmonic measure): unconditionally for
-        the dilated Ginibre ensembles |z|²/R², uniformly for δ in compact sets; for general Q under
-        the corrected Lemmas 1.3, 1.4, the near-edge localization and the droplet geometry.
+      - Theorem 1.2 (edge), corrected (arc length in place of harmonic measure): for general Q,
+        uniformly for δ in compact sets, with the hypotheses of the paper on Q and its droplet only
+        (C² boundary); the proof does not use Lemmas 1.3, 1.4 (NOTEBOOK N-46). Also the version
+        conditional on the corrected Lemmas 1.3, 1.4, which follows the paper.
       - The printed forms of Proposition 5.1, Lemmas 1.3, 1.4, 4.2, the closed form of p. 17 and
         Theorem 1.2 are proved false.
 
     The formalization was directed by an author of the paper (J. Ortega-Cerdà). Errors, gaps and
-    simplifications found in the source are recorded in NOTEBOOK.md (45 entries); a corrected
+    simplifications found in the source are recorded in NOTEBOOK.md (46 entries); a corrected
     version of the paper is fixed/counting_statistics_fixed.pdf (162 changes).
   authors:
     - "Claude Opus 5.5 and Claude Sonnet 5.5 (Anthropic), multi-agent run in Claude Code"
@@ -61,10 +62,9 @@ sources:
       use arc length instead of harmonic measure, and Lemmas 1.3, 1.4, 4.2 and the closed form of
       p. 17 are false as printed; all are proved false in Lean. In corrected form, Lemma 4.2 and the
       closed form of p. 17 are proved; Proposition 5.1 is proved, with the kernel estimates
-      (14)–(15), (17) on which it rests; Theorem 1.2 is proved for the dilated Ginibre ensembles
-      and, for general Q, under the corrected Lemmas 1.3 and 1.4, which are hypotheses (checked for
-      Ginibre in rv9 §A, not proved in Lean). Errors, gaps and clarifications: NOTEBOOK.md (45
-      entries).
+      (14)–(15), (17) on which it rests; Theorem 1.2 is proved for general Q, by a route that does
+      not use Lemmas 1.3 and 1.4; the corrected forms of these lemmas are not proved in Lean. Errors,
+      gaps and clarifications: NOTEBOOK.md (46 entries).
     author_endorsement: "participated"
   - title: "Bergman kernels for weighted polynomials and weighted equilibrium measures of ℂⁿ"
     authors: ["Robert J. Berman"]
@@ -90,7 +90,7 @@ sources:
     type: "article"
     location: "the asymptotic expansion of the planar orthogonal polynomials (the paper's (25))"
     relationship: "background"
-    note: "Behind the corrected Lemmas 1.3, 1.4, assumed in the conditional Theorem 1.2 for general Q."
+    note: "Behind the corrected Lemmas 1.3, 1.4, assumed only in the conditional versions theorem12_corrected* of Theorem 1.2."
     author_endorsement: "n/a"
   - title: "Szegő type asymptotics for the reproducing kernel in spaces of full-plane weighted polynomials"
     authors: ["Yacin Ameur", "Joakim Cronvall"]
@@ -98,7 +98,7 @@ sources:
     type: "article"
     location: "Szegő-type kernel asymptotics"
     relationship: "background"
-    note: "Behind the corrected Lemma 1.4, assumed in the conditional Theorem 1.2 for general Q."
+    note: "Behind the corrected Lemma 1.4, assumed only in the conditional versions theorem12_corrected* of Theorem 1.2."
     author_endorsement: "n/a"
 
 related_formalizations:
@@ -119,12 +119,13 @@ classification:
 status:
   scope: >-
     The main results of the paper (Theorems 1.1, 1.2, Proposition 5.1, Corollary 5.8) and the results
-    they rest on, except the kernel asymptotics at the edge, which are hypotheses of the general
-    Theorem 1.2 (stated in CountingStatistics/Defs.lean): the paper's own Lemmas 1.3
+    they rest on, except the kernel asymptotics at the edge. Theorem 1.2 (corrected) is proved without
+    them (theorem12, NOTEBOOK N-46); they are hypotheses only of its conditional versions
+    theorem12_corrected*, which follow the paper (stated in CountingStatistics/Defs.lean): the paper's own Lemmas 1.3
     and 1.4 in corrected form (derived in its Section 4 from the Hedenmalm–Wennman expansion (25);
     not formalized), the near-edge localization (used without proof on pp. 32–33, NOTEBOOK N-23) and
-    the droplet geometry. Non-vacuity: the hypotheses on Q of Theorem 1.1 hold for Ginibre; for
-    Theorem 1.2 the geometry is proved for the disc and the kernel hypotheses are checked for
+    the droplet geometry. Non-vacuity: the hypotheses on Q of Theorems 1.1 and 1.2 hold for
+    Ginibre (smoothEdgePotential_ginibre); for the conditional versions the geometry is proved for the disc and the kernel hypotheses are checked for
     Ginibre in rv9 §A (exact formulas and numerics), not proved in Lean. Proved without literature
     hypotheses (under measurability or continuity of Q and (2) where needed): the matrix model (1) ⇒
     the law (3); 0 < 𝒵_n < ∞; (8), (9); the orthonormal polynomials and 0 < Z_n < ∞; the obstacle
@@ -133,14 +134,16 @@ status:
     counterexamples to the printed statements; Theorem 1.1 for Ginibre; the corrected Theorem 1.2
     for the dilated Ginibre ensembles (by an exact Poisson formula, NOTEBOOK N-29). Also proved
     without literature hypotheses, for Q of class C² with (2), real analytic with ΔQ > 0 on S̊_Q: the
-    kernel estimates (14)–(15), (17) in the bulk, Theorem 1.1, Proposition 5.1 (corrected), Corollary 5.8.
+    kernel estimates (14)–(15), (17) in the bulk, Theorem 1.1, Proposition 5.1 (corrected), Corollary 5.8;
+    and, for Q as on p. 7 with a droplet of C² boundary, the corrected Theorem 1.2, uniformly in δ, the
+    microscopic limit of the modulus of the kernel at the boundary, and the extension of the exterior
+    conformal map across it.
     Proved under the corrected Lemmas 1.3, 1.4, the near-edge localization and the droplet geometry:
-    the corrected Theorem 1.2 for general Q, uniformly in δ (with Lemmas 6.1, 6.3 and the tubular
+    the versions theorem12_corrected* of Theorem 1.2 (with Lemmas 6.1, 6.3 and the tubular
     coordinates). Not formalized: the kernel asymptotics at the edge (Hedenmalm–Wennman, Ameur–Cronvall), Section 4's derivation of Lemmas 1.3, 1.4 (Lemma 4.1 and the
     expansion (25)), the regularity of the droplet, the identity σ_Q = ΔQ 𝟙_{S_Q} dA
-    for general Q, and the law of large numbers of p. 4. About 33,000 lines in CountingStatistics/ (104 files, about 1,780 declarations); no sorry, no axiom, no
-    native_decide; warning-free build with the Mathlib standard linter set; #lint clean (0 errors in 1782
-    declarations); Tau Ceti quality pass (blueprint/QUALITY_PASS.md; before BulkKernel/ and Foundations/ were added); 67 main theorems checked by
+    for general Q, and the law of large numbers of p. 4. About 43,000 lines in CountingStatistics/ (149 files, 2257 declarations); no sorry, no axiom, no
+    native_decide; warning-free build with the Mathlib standard linter set; #lint clean (0 errors); Tau Ceti quality pass (blueprint/QUALITY_PASS.md; before BulkKernel/ and Foundations/ were added); 74 main theorems checked by
     lake comparator.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -616,6 +619,48 @@ status:
           source: "the paper, pp. 32–33 (attributed to [AmHeMa2, Prop. 3.6], which gives the exterior half, and to Y. Ameur, J. Geom. Anal. 23 (2013)); NOTEBOOK N-23"
         - statement: "the boundary geometry of the set S (a C² arc-length Jordan curve, EdgeGeometry) and the boundary angle of φ (IsBoundaryAngle); S and φ are tied to the droplet and its exterior conformal map only through the kernel hypotheses (a hypothesis of the theorem, not an axiom)"
           source: "the paper, p. 7 (S_Q simply connected with smooth boundary; exterior conformal map)"
+    - declaration: "CS.theorem12"
+      file: "CountingStatistics/Edge/Chart/Theorem12.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem12_uniform"
+      file: "CountingStatistics/Edge/Chart/Theorem12.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.theorem12_tendstoUniformlyOn"
+      file: "CountingStatistics/Edge/Chart/Theorem12.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.smoothEdgePotential_iff"
+      file: "CountingStatistics/Edge/Chart/Theorem12.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.smoothEdgePotential_ginibre"
+      file: "CountingStatistics/Edge/Chart/Theorem12.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.SmoothEdgePotential.tendsto_norm_corrKernel_edge"
+      file: "CountingStatistics/Edge/Chart/Theorem12.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "CS.exists_setIntegral_norm_sq_corrKernel_le"
+      file: "CountingStatistics/Edge/Decay.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -657,12 +702,23 @@ automation:
         wall_time: "25 December 2026"
         spend_usd: "subscription-based usage"
         hardware: "API-only; Lean builds on one Linux workstation"
+    - method: "agent"
+      models: ["claude-opus-5-6", "claude-sonnet-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Theorem 1.2 for general Q (CountingStatistics/Edge): paper proof by one agent, independent
+        reviews of the proof (rv20), of the blueprints M19 and M20 and their statements (rv21, rv22),
+        proofs, final independent review (rv23) and quality pass (rv24).
+      cost:
+        wall_time: "25 December 2026"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only; Lean builds on one Linux workstation"
   spend_usd: "subscription-based usage"
   notes: >-
     The author of the paper set the scope and the design decisions: the kernel estimates (14)–(15),
     (17) as hypotheses (proved later, on 25 December 2026) with (8), (9) derived from the law (3); external libraries allowed (Tau
     Ceti); both an unconditional Ginibre and a conditional general form of the corrected Theorem
-    1.2; formalizing the orthonormal polynomials, the obstacle function, the droplet and the matrix
+    1.2 (the general form without conditions on the kernel was added on 25 December 2026); formalizing the orthonormal polynomials, the obstacle function, the droplet and the matrix
     model (1) instead of assuming them. He also reported the additive error of Lemma 4.2/1.3
     (NOTEBOOK N-17).
 
@@ -677,11 +733,15 @@ fidelity:
     a polarization Q₂ of Q and constants uniform on compact subsets of the bulk (CS.KernelEstimates),
     (17) with some d > 0 in place of d_K and for n ≥ n₀ (equivalent to the paper's form up to the constants ε and C); the
     hypotheses of the general Theorem 1.2 are stated in base-point form (Lemma 1.4, N-38) with a
-    ≠ 1 guard, and the localization per δ. In the general Theorem 1.2, S is any closed set with the
+    ≠ 1 guard, and the localization per δ. In the conditional versions theorem12_corrected* of Theorem 1.2, S is any closed set with the
     geometry (iv) and φ any function with the boundary behaviour IsBoundaryAngle; they are tied to
     the droplet S_Q and its exterior conformal map only through the kernel hypotheses (i)–(iii), and
     the paper's hypotheses on Q (p. 7) are not assumed (they are what the literature needs in order
-    to supply (i)–(iii)). Weaker hypotheses than printed: Theorem 1.1 and Proposition 5.1 assume
+    to supply (i)–(iii)). In theorem12 the set is the droplet and the hypotheses are those of p. 7, with
+    "strictly subharmonic" read as ΔQ > 0 and "simply connected with smooth boundary" as a closed
+    simple C² boundary curve with the droplet on its inner side. Weaker hypotheses than printed:
+    Theorem 1.2 needs Q real analytic only near ∂S_Q (the paper: near S_Q) and a C² boundary (the
+    paper: smooth); Theorem 1.1 and Proposition 5.1 assume
     ΔQ > 0 only on S̊_Q (the paper: on S_Q); Corollary 5.8 assumes the hypotheses of Theorem 1.1
     (the paper: Q real analytic on a neighbourhood of S_Q and ΔQ > 0 on S_Q); the orthonormal
     polynomials, 0 < Z_n < ∞ and 0 < 𝒵_n < ∞ need only continuity of Q and (2) (the paper: C²);
@@ -693,7 +753,7 @@ review:
   status: "agent-reviewed"
   reviewers:
     - "Independent Claude Opus 5.5 referee agents (reviews/rv0–rv13)"
-    - "Independent Claude Opus 5.6 referee agents (reviews/rv18, rv19)"
+    - "Independent Claude Opus 5.6 referee agents (reviews/rv18–rv24)"
     - "Joaquim Ortega-Cerdà (author of the source; design decisions)"
   notes: >-
     Most blueprints (statements, proof plans) were reviewed by a fresh agent before implementation

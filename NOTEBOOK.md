@@ -42,7 +42,7 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-20 | 5, 13 | G/C | (24) for sets of infinite perimeter needs Federer's theorem; "the limit exists iff" | `theorem11_hausdorff` |
 | N-21 | 14–18 | G | Bookkeeping of `𝒦̂_n` and `A₀` in Section 4 | — |
 | N-22 | 22–23 | G | Lemma 5.3: the uniform factor `1 + O(1/√n)` is not proved (not needed) | `exists_pairEnergy_gaussEnergy` |
-| N-23 | 31–33 | G | (30) not uniform for `ξ + η ≪ 0`; the localization is external, and [AHM2, Prop. 3.6] gives only its exterior half (rv9) | `EdgeLocalization` (hypothesis) |
+| N-23 | 31–33 | G | (30) not uniform for `ξ + η ≪ 0`; the localization is external, and [AHM2, Prop. 3.6] gives only its exterior half (rv9) | `EdgeLocalization` (hypothesis); not needed in N-46 |
 | N-24 | 3 | C | Orthonormality "for `j, k = 0, 1, …`": `p_j` need not exist for large `j`; only `j, k < n` is needed | `IsOrthonormalPolys` |
 | N-25 | 2–4 | C | (8), (9) are proved here from (3) (Andreief) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
 | N-26 | 10–11 | C | (14) needs "`w ∈ K`"; the `min(d_K, |z-w|)` in (17) is essential | `KernelEstimates` |
@@ -61,10 +61,11 @@ authors (module documents `blueprint/Mxx_*.md`, section "NOTEBOOK candidates"). 
 | N-39 | 30–31 | C | Angular substitution in Lemma 6.1 | `lemma61` |
 | N-40 | — | S | Numerical support for the corrected Lemmas 1.3, 1.4 | — |
 | N-41 | 11 | C | Q̌: "maximal" = greatest; existence is a theorem; nonempty class | `isGreatest_obstacle` |
-| N-42 | 11 | C | "predroplet = S_Q ∪ 𝒩, σ_Q(𝒩) = 0" only says S_Q ⊆ {Q̌ = Q} | — |
+| N-42 | 11 | C | "predroplet = S_Q ∪ 𝒩, σ_Q(𝒩) = 0" only says S_Q ⊆ {Q̌ = Q} | `droplet_subset_predroplet` |
 | N-43 | 3, 11 | C | S_Q := supp σ_Q not stated; minimisation class; normalisation | `droplet`, `equilibriumMeasure` |
 | N-44 | 14 | T | "convex body" → "convex set" | — |
 | N-45 | 2 | C | "Manifold of normal matrices" is singular at repeated eigenvalues; dM = ℋ^{n²+n} | `normalMatrixVolume` |
+| N-46 | 6–7, 29–33 | S | Theorem 1.2 without Lemmas 1.3 and 1.4; the exterior conformal map extends across the boundary | `theorem12`, `exists_isExteriorChart` |
 
 ## N-01 (E). The constant of Section 5 is off by a factor 2 (pp. 21–29)
 
@@ -494,7 +495,8 @@ near the edge) needs either decay in `|z − w|` near `∂S_Q` (`|𝒦_n(z,w)| �
 or Gaussian decay in the depth (`|𝒦_n(z,w)| ≤ Cn e^{-cn d(z)²}`); a bound of the form of (17),
 `e^{-c√n min(d(z),|z-w|)}`, gives only `O(√n)` even if uniform. For Ginibre the localization holds
 (exact radial formula, any `M ≳ 1.5`). [Ameur 2013] was not checked. The formalization assumes the
-localization as a hypothesis (`EdgeLocalization`).
+localization as a hypothesis (`EdgeLocalization`) in `theorem12_corrected*`; the proof of `theorem12`
+(N-46) does not need it.
 
 Refinement of (30) (M09 author): `∫_T^∞ e^{-θ²}|erfc((s+iθ)/√2)|² dθ ≤ (8/(πT)) m(s)` with
 `m(s) = e^{-s²}` for `s ≥ 0` and `m(s) = 1` for `s < 0` (one integration by parts of the Fourier
@@ -685,7 +687,7 @@ it is nonempty, for `Q = −|z|²` empty). The two-sided condition `= log|z|² +
 `𝒩` is a set of measure 0 with respect to `σ_Q`": since `σ_Q(S_Q^c) = 0`, this only says
 `S_Q ⊆ {Q̌ = Q}`, which holds for every continuous `Q` with (2); the `C^{1,1}` content is presumably
 `σ_Q = ΔQ 𝟙_{{Q̌ = Q}} dA`, i.e. `∫_𝒩 ΔQ dA = 0`. (M15, M16 authors; rv10, rv11.) The inclusion is
-not formalized for general `Q`; for Ginibre `droplet = predroplet = D̄(0,1)`.
+`droplet_subset_predroplet`; for Ginibre `droplet = predroplet = D̄(0,1)`.
 
 ## N-43 (C). The equilibrium problem (pp. 3, 11)
 
@@ -717,6 +719,48 @@ model has the law (3) (`lintegral_charpoly_roots_matrixModel`), `0 < 𝒵_n < �
 with (2) (`matrixModelZ_pos`, `matrixModelZ_lt_top`), and `numberVariance` is the variance of the
 number of eigenvalues of `M` in `A` (`numberVariance_eq_evariance_eigenvalueCount`).
 
+## N-46 (S). Theorem 1.2 without Lemmas 1.3 and 1.4 (pp. 6–7, 29–33)
+
+The paper deduces Theorem 1.2 from Lemmas 1.3 and 1.4 (Hedenmalm–Wennman, Ameur–Cronvall), which are
+quoted, and are false as printed (N-05, N-07, N-17). The corrected theorem (arc length, N-08) does not
+need them: for `Q` as in the paper it follows from two weaker facts on the kernel, which have an
+elementary proof.
+* **(L)** For `z₀ ∈ ∂S_Q`, `ξ, η ∈ ℂ` and `z = z₀ + ν(z₀) ξ/√(nΔQ(z₀))`,
+  `w = z₀ + ν(z₀) η/√(nΔQ(z₀))`: `|𝒦_n(z,w)| / (nΔQ(z₀)) → ½ e^{-|ξ-η|²/2} |erfc((ξ+η̄)/√2)|`.
+  Only the pointwise limit is needed, with no rate and no uniformity.
+* **(D)** `∫_{|ζ-w| ≥ d} |𝒦_n(ζ,w)|² dA(ζ) ≤ C n e^{-c√n d}` if `B(w,2d) ⊆ S_Q` and `d ≥ C₀/√n`.
+By (D) the part of the droplet at distance `≫ n^{-1/2}` of `∂S_Q` does not count; near `∂S_Q` the
+reproducing property gives the convergence of the `L²` norms, so (L) and Scheffé's lemma give the limit
+of the inner integral, and dominated convergence that of the variance. Neither the near-edge localization
+of p. 33 (N-23), nor Lemma 6.3, nor the harmonic measure are used.
+
+*Proof of (L).* `φ` maps the exterior of `S_Q` onto the exterior of the disc. The functions
+`F_k = (n/2π)^{1/4} φ^{n-k} exp(n𝒬/2 + E + (k²/n)G₁)`, `1 ≤ k ≤ M√n`, with `𝒬, E, G₁` holomorphic off
+the droplet and across its boundary, are almost orthonormal for `e^{-nQ} dA`: this is Cauchy's theorem
+on the curves where the weight of `F_k` is constant to first order. Every polynomial of degree
+`< n` is a combination of them plus a function with a zero of higher order at `∞`, which is of size
+`e^{-cM²}` near `∂S_Q`. The sum `∑ F_k(z) conj F_k(w)` is a Riemann sum of the integral of the `erfc`.
+Blueprint: `blueprint/M19_EdgeKernel.md`.
+
+**Hypotheses** (`CS.SmoothEdgePotential`): `Q` is `C²` with (2), real analytic near `∂S_Q` (the paper:
+near `S_Q`), `ΔQ > 0` on `S_Q` (so "strictly subharmonic" is read), `S_Q` equals the predroplet, and
+`∂S_Q` is a closed simple `C²` curve with `S_Q` on its inner side ("simply connected with smooth
+boundary").
+
+*The conformal map.* The proof of (L) uses that the exterior conformal map extends beyond the unit
+circle (`CS.IsExteriorChart`). The paper takes this for granted; here it is proved
+(`exists_isExteriorChart`). Outside `S_Q` the gradient of `Q - Q̂` is `O(dist)`, `Q̂` being the
+obstacle function, which is harmonic there; inverting `w ↦ ∂Q(z,w)` in the polarization gives a
+holomorphic `Σ` off `S_Q` with `Σ(z) - z̄ → 0` at `∂S_Q`, and Cauchy's formula with the pair `ψ, Σ∘ψ`
+extends `ψ`. Neither Carathéodory's theorem nor the Jordan curve theorem is used. Conversely the
+chart gives a `C²` boundary, so the two hypotheses are equivalent (`smoothEdgePotential_iff`); in
+particular a `C²` boundary is real analytic. Blueprint: `blueprint/M20_ExteriorChart.md`.
+**Formalization.** `theorem12`, `theorem12_uniform` (for `δ_n → δ₀`), `theorem12_tendstoUniformlyOn`
+(uniformly for `δ` in compact sets), and the same with the chart as hypothesis (`theorem12_droplet*`,
+`CS.EdgePotential`). `EdgePotential.tendsto_norm_corrKernel_edge` is (L),
+`exists_setIntegral_norm_sq_corrKernel_le` is (D). The conditional theorems `theorem12_corrected*`
+stay. Not proved: Lemmas 1.3 and 1.4 themselves (the uniform asymptotics with a rate).
+
 ## Implementation log
 
 Statement changes made after the statements were frozen (each authorised by the coordinator after a
@@ -741,3 +785,5 @@ review; `scripts/check_statements.py` lists them against the freeze tag):
 * I-07 (quality pass, both parts): helpers removed in favour of Mathlib/Tau Ceti lemmas or a single
   project copy (30 declarations; reasons in `blueprint/QUALITY_PASS.md`). No pinned statement
   changed.
+* I-08 (M19, M20): no pinned statement changed. Statements added: the theorems of N-46 and the
+  definitions `SmoothEdgePotential`, `EdgePotential`, `IsExteriorChart`, `edgePointC`.

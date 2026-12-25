@@ -68,7 +68,14 @@
     "CS.theorem12_corrected",
     "CS.theorem12_corrected_uniform",
     "CS.theorem12_corrected_tendstoUniformlyOn",
-    "CS.theorem12_corrected_szego"
+    "CS.theorem12_corrected_szego",
+    "CS.theorem12",
+    "CS.theorem12_uniform",
+    "CS.theorem12_tendstoUniformlyOn",
+    "CS.smoothEdgePotential_iff",
+    "CS.smoothEdgePotential_ginibre",
+    "CS.SmoothEdgePotential.tendsto_norm_corrKernel_edge",
+    "CS.exists_setIntegral_norm_sq_corrKernel_le"
   ],
   "permitted_axioms": [
     "propext",

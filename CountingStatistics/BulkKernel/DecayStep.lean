@@ -22,8 +22,6 @@ theorem decay_absorb {J Y X a b c' δ : ℝ} (hJ : 0 ≤ J) (hX : 0 ≤ X) (ha :
     (hb : 0 ≤ b) (hδ : 0 ≤ δ) (hδ1 : δ ≤ 1 / 4)
     (h1 : J ≤ a * X * √Y + √Y * √J + c' * X ^ 2) (h2 : Y ≤ δ ^ 2 * J + b * X ^ 2) :
     J ≤ 2 * ((a + √b) ^ 2 + a * √b + c') * X ^ 2 := by
-  have _hsJ := Real.sqrt_nonneg J
-  have _hsb := Real.sqrt_nonneg b
   have hJ2 : √J ^ 2 = J := Real.sq_sqrt hJ
   have hb2 : √b ^ 2 = b := Real.sq_sqrt hb
   have h3 : √Y ≤ δ * √J + √b * X := by
@@ -81,8 +79,6 @@ theorem exists_decay_correction (hn : 1 ≤ n) (hc : 0 < c) (hQ : Continuous Q)
             2 * D ^ 2 * Real.exp (2 * m) * ∫ ζ, ‖k.eval ζ‖ ^ 2 * weight Q n ζ) := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hsn0 : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
-  have _hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0)
-  have _hkc := k.continuous
   have hθc' := hθ.continuous
   -- integrability of the weighted square of `k`
   have hJi : Integrable (fun ζ => ‖k.eval ζ‖ ^ 2 * Real.exp (-(n * Q ζ) + 2 * θ ζ)) := by
@@ -189,8 +185,7 @@ theorem exists_decay_correction (hn : 1 ≤ n) (hc : 0 < c) (hQ : Continuous Q)
       8 * E ^ 2 * n * (‖k.eval ζ‖ ^ 2 * Real.exp (-(n * Q ζ) + 2 * θ ζ)) +
         2 * D ^ 2 * n * Real.exp (2 * m) * (‖k.eval ζ‖ ^ 2 * weight Q n ζ) := by
     intro ζ
-    set K := ‖k.eval ζ‖ ^ 2 with _hK
-    have _hK0 : 0 ≤ K := by positivity
+    set K := ‖k.eval ζ‖ ^ 2
     have h1 : ‖dbar g ζ‖ ^ 2 ≤
         (2 * ‖dbar χ₁ ζ‖ ^ 2 + 8 * E ^ 2 * n) * Real.exp (2 * θ ζ) ^ 2 * K := by
       rw [hdg, norm_mul, mul_pow]

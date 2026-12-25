@@ -25,8 +25,9 @@ variance formulas (8), (9); the weighted perimeter (24); Proposition 5.1, Theore
 Corollary 5.8 for a general bulk `U` and obstacle surrogate `Qc`; the obstacle function; the
 equilibrium measure and the droplet; the orthonormal polynomials; the Ginibre ensemble; Section 4
 (the closed form of p. 17, Lemma 4.2); the printed Lemmas 1.3, 1.4 are false; Section 6; Theorem
-1.2 as printed is false; the corrected Theorem 1.2 for the dilated Ginibre ensembles and, under the
-hypotheses of Section 6, for general `Q`.
+1.2 as printed is false; the corrected Theorem 1.2 for the dilated Ginibre ensembles, under the
+hypotheses of Section 6, and for general `Q` with the hypotheses of the paper, with the two facts on
+the kernel used in its proof.
 
 ## How to run
 
@@ -44,7 +45,7 @@ symlink to a shared prebuilt package directory outside the project, which would 
 sandbox; `scripts/bwrap-pkgs` is a wrapper for `bwrap` that adds a read-only bind of the symlink
 target. Without such a symlink, plain `lake comparator --config comparator/config.json` suffices.
 
-**Result (2026-12-25, with the kernel estimates in the bulk proved): all 67 theorems accepted.** `last_run.log` ends with:
+**Result (2026-12-25, with Theorem 1.2 for general `Q` proved): all 74 theorems accepted.** `last_run.log` ends with:
 
 ```
 Running Lean default kernel on solution

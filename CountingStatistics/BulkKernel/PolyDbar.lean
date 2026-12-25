@@ -62,7 +62,6 @@ theorem exists_polynomial_of_lintegral_lt_top {f : ℂ → ℂ} (hf : Differenti
         rw [Real.exp_neg, Real.rpow_def_of_pos hp, mul_comm a]
       have h7 : (1 + ‖ζ‖ ^ 2) ^ a ≤ (4 * R ^ 2) ^ a :=
         Real.rpow_le_rpow hp.le h5 (by positivity)
-      have _h8 : 0 < (1 + ‖ζ‖ ^ 2) ^ a := Real.rpow_pos_of_pos hp a
       rw [h6]
       calc ‖f ζ‖ ^ 2 = (1 + ‖ζ‖ ^ 2) ^ a * (‖f ζ‖ ^ 2 * ((1 + ‖ζ‖ ^ 2) ^ a)⁻¹) := by field_simp
         _ ≤ _ := by gcongr

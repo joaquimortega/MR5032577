@@ -52,6 +52,10 @@ MAIN = [
     ("Theorem 1.2 corrected for general Q, conditional on the corrected Lemmas 1.3, 1.4, the near-edge\n    localization and the droplet geometry (hypotheses in Defs.lean)",
      ["theorem12_corrected", "theorem12_corrected_uniform", "theorem12_corrected_tendstoUniformlyOn",
       "theorem12_corrected_szego"]),
+    ("Theorem 1.2 corrected for general Q, with the hypotheses of the paper on Q and its droplet only",
+     ["theorem12", "theorem12_uniform", "theorem12_tendstoUniformlyOn", "smoothEdgePotential_iff",
+      "smoothEdgePotential_ginibre", "SmoothEdgePotential.tendsto_norm_corrKernel_edge",
+      "exists_setIntegral_norm_sq_corrKernel_le"]),
 ]
 
 root = pathlib.Path(__file__).resolve().parent.parent

@@ -116,9 +116,7 @@ theorem exists_amplitude (hr : 0 < r) {M a : ℝ} (hM : 0 ≤ M) (ha : 0 < a) :
           linarith
       _ = a / 2 := mul_one _
   set S₁ : ℝ := 1 + M₂ / (a / 2) with hS₁
-  have _hS₁0 : 0 ≤ S₁ := by positivity
   set K : ℝ := 2 * (S₁ / t) / t
-  have _hK0 : 0 ≤ K := by positivity
   set N : ℝ := (K + K) / (t / 2) / (a / 2) with hN
   have hN0 : 0 ≤ N := by positivity
   refine ⟨t / 2 / 2, M₂ + S₁ / t + N + 2 * N / (t / 2), by positivity, by linarith,

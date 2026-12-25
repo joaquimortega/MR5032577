@@ -76,11 +76,10 @@ theorem integral_sub_le_of_isMinOn {σ ν : ProbabilityMeasure ℂ}
     exact h1
   by_contra hcon
   push Not at hcon
-  set X := (A - 2 * a) - (B - 2 * m) with _hX
+  set X := (A - 2 * a) - (B - 2 * m)
   have hX0 : 0 < X := by linarith
-  set k := a - 2 * m + b with _hk
-  set t := min (1 / 2) (X / (2 * (|k| + 1))) with _ht
-  have _hk1 : 0 < |k| + 1 := by positivity
+  set k := a - 2 * m + b
+  set t := min (1 / 2) (X / (2 * (|k| + 1)))
   have ht0 : 0 < t := by positivity
   have h1 := key t ht0 ((min_le_left _ _).trans_lt (by norm_num))
   have h2 : t * X ≤ t * (t * (-k)) := by nlinarith
@@ -283,6 +282,185 @@ theorem one_add_log_le_ginibreQc {x : ℂ} (hx : x ≠ 0) :
     linarith
   · exact le_rfl
 
+namespace Edge
+
+/-- The Frostman constant `∫ Q dσ - 2 ∬ log|z - w| dσ dσ` of the equilibrium measure `σ`. -/
+noncomputable def frostmanConst (Q : ℂ → ℝ) : ℝ :=
+  (∫ x, Q x ∂(equilibriumMeasure Q : Measure ℂ)) -
+    2 * ∫ z, Real.log ‖z.1 - z.2‖
+      ∂(equilibriumMeasure Q : Measure ℂ).prod (equilibriumMeasure Q : Measure ℂ)
+
+/-- The mean of `CS.Edge.frostmanPot Q` over the disc `B(z, r)` (`CS.Edge.integral_frostmanPot`). -/
+noncomputable def frostmanMean (Q : ℂ → ℝ) (r : ℝ) (z : ℂ) : ℝ :=
+  ∫ w, ginibreQc ((w - z) / r) ∂(equilibriumMeasure Q : Measure ℂ) +
+    (Real.log (r ^ 2) - 1 + frostmanConst Q)
+
+section
+
+variable (hQ : Continuous Q)
+  (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+
+include hQ hg
+
+/-- The equilibrium measure has no atoms. -/
+theorem nullSingletonClass_equilibriumMeasure :
+    NullSingletonClass (equilibriumMeasure Q : Measure ℂ) :=
+  nullSingletonClass_of_weightedEnergy_ne_top
+    (weightedEnergy_equilibriumMeasure_lt_top hQ.lowerSemicontinuous hg).ne
+
+/-- `Q` is integrable for the equilibrium measure. -/
+theorem integrable_equilibriumMeasure : Integrable Q (equilibriumMeasure Q : Measure ℂ) := by
+  obtain ⟨b, hb⟩ := exists_le_energyConfinement hQ.lowerSemicontinuous hg
+  exact integrable_of_weightedEnergy_ne_top hQ.measurable hg hb
+    (weightedEnergy_equilibriumMeasure_lt_top hQ.lowerSemicontinuous hg).ne
+
+/-- The equilibrium measure has finite logarithmic energy. -/
+theorem integrable_log_equilibriumMeasure_prod :
+    Integrable (fun z : ℂ × ℂ => Real.log ‖z.1 - z.2‖)
+      ((equilibriumMeasure Q : Measure ℂ).prod (equilibriumMeasure Q : Measure ℂ)) := by
+  obtain ⟨b, hb⟩ := exists_le_energyConfinement hQ.lowerSemicontinuous hg
+  have h := integrable_log_norm_sub_of_weightedEnergy_ne_top
+    (coe_two_mul_le_weightedEnergyKernel hb) (integrable_equilibriumMeasure hQ hg)
+    (weightedEnergy_equilibriumMeasure_lt_top hQ.lowerSemicontinuous hg).ne
+  rwa [ProbabilityMeasure.toMeasure_prod] at h
+
+/-- (F1) The disc means of the potential are at most the obstacle function, up to `e`. -/
+theorem exists_frostmanMean_sub_le_obstacle {e : ℝ} (he : 0 < e) :
+    ∃ r : ℝ, 0 < r ∧ ∀ z, frostmanMean Q r z - e ≤ obstacle Q z := by
+  have hQg := log_sub_le_of_growth hg
+  have hQl := hQ.lowerSemicontinuous
+  have hQσ := integrable_equilibriumMeasure hQ hg
+  have hσσ := integrable_log_equilibriumMeasure_prod hQ hg
+  have hnσ := nullSingletonClass_equilibriumMeasure hQ hg
+  have hmin : IsMinOn (weightedEnergy Q) univ (equilibriumMeasure Q) :=
+    isMinOn_equilibriumMeasure hQl hg
+  simp only [frostmanMean]
+  set c := frostmanConst Q with hc
+  rw [frostmanConst] at hc
+  set σ := equilibriumMeasure Q
+  have hK : IsCompact (droplet Q) := isCompact_droplet hQl hg
+  have hσK : (σ : Measure ℂ) (droplet Q)ᶜ = 0 := equilibriumMeasure_compl_droplet Q
+  obtain ⟨S, hS⟩ := hK.isBounded.exists_norm_le
+  set S' := max S 0
+  have hS0 : 0 ≤ S' := le_max_right _ _
+  have hS1 : ∀ w ∈ droplet Q, ‖w‖ ≤ S' := fun w hw => (hS w hw).trans (le_max_left _ _)
+  have hae : ∀ᵐ w ∂(σ : Measure ℂ), w ∈ droplet Q := mem_ae_iff.2 hσK
+  obtain ⟨R, hR1, hR⟩ := exists_radius_log_add_le hg (Real.log ((S' + 1) ^ 2) + c)
+  -- uniform continuity
+  obtain ⟨r₀, hr₀, hunif⟩ := Metric.uniformContinuousOn_iff_le.1
+    ((isCompact_closedBall (0 : ℂ) (R + 1)).uniformContinuousOn_of_continuous
+      hQ.continuousOn) e he
+  set r := min r₀ 1
+  have hr0 : 0 < r := lt_min hr₀ one_pos
+  have hr1 : r ≤ 1 := min_le_right _ _
+  set G : ℂ → ℂ → ℝ := fun z w => ginibreQc ((w - z) / r)
+  have hGc : Continuous (Function.uncurry G) :=
+    continuous_ginibreQc.comp ((continuous_snd.sub continuous_fst).div_const _)
+  have hGi : ∀ z, Integrable (G z) (σ : Measure ℂ) := fun z => by
+    rw [← Measure.restrict_eq_self_of_ae_mem hae]
+    exact ((hGc.comp (Continuous.prodMk_right z)).continuousOn).integrableOn_compact hK
+  set s : ℂ → ℝ := fun z => ∫ w, G z w ∂(σ : Measure ℂ) + (Real.log (r ^ 2) - 1 + c - e)
+    with hs
+  have hsgr : ∀ z : ℂ, 1 ≤ ‖z‖ →
+      s z ≤ Real.log (‖z‖ ^ 2) + (Real.log ((S' + 1) ^ 2) + c - e) := fun z hz => by
+    set t := (S' + 1) * ‖z‖ / r with ht
+    have ht1 : 1 ≤ t := by
+      rw [ht, le_div_iff₀ hr0]
+      nlinarith
+    have h1 : ∫ w, G z w ∂(σ : Measure ℂ) ≤ 1 + Real.log (t ^ 2) := by
+      have h2 : ∫ w, G z w ∂(σ : Measure ℂ) ≤ ∫ _, (1 + Real.log (t ^ 2)) ∂(σ : Measure ℂ) := by
+        refine integral_mono_ae (hGi z) (integrable_const _) ?_
+        filter_upwards [hae] with w hw
+        refine ginibreQc_le_log ht1 ?_
+        rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hr0.le, ht]
+        gcongr
+        have := norm_sub_le w z
+        nlinarith [hS1 w hw]
+      simpa using h2
+    have h3 : Real.log (t ^ 2) =
+        Real.log ((S' + 1) ^ 2) + Real.log (‖z‖ ^ 2) - Real.log (r ^ 2) := by
+      rw [ht, div_pow, mul_pow, Real.log_div (by positivity) (by positivity),
+        Real.log_mul (by positivity) (by positivity)]
+    simp only [hs]
+    linarith
+  have hadm : IsObstacleAdmissible Q (fun z => (s z : EReal)) := by
+    refine ⟨isSubharmonicOn_integral hK hσK hGc
+      (fun w x ρ hρ => subMean_ginibreQc_affine w hr0 x hρ) _, fun z => ?_,
+      ⟨_, 1, fun z hz => EReal.coe_le_coe_iff.2 (hsgr z hz)⟩⟩
+    rw [EReal.coe_le_coe_iff]
+    rcases le_or_gt R ‖z‖ with hz | hz
+    · have h1 := hsgr z (hR1.trans hz)
+      have h2 := hR z hz
+      linarith
+    · -- minimality against the disc `B(z, r)`
+      have hem := measurableEmbedding_affine z hr0
+      have hpr := isProbabilityMeasure_discMeasure z hr0
+      have hnν := nullSingletonClass_discMeasure z hr0
+      set ν : ProbabilityMeasure ℂ := ⟨discMeasure z r, hpr⟩
+      have hνν := integrable_log_discMeasure z hr0
+      have hQle : ∀ y ∈ closedBall (0 : ℂ) 1, |Q (z + r * y) - Q z| ≤ e := fun y hy => by
+        have hy1 : ‖y‖ ≤ 1 := by simpa using hy
+        have h1 : ‖(r : ℂ) * y‖ ≤ r := by
+          rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0.le]
+          exact mul_le_of_le_one_right hr0.le hy1
+        have := hunif (z + r * y) (by
+          rw [mem_closedBall, dist_zero_right]
+          exact (norm_add_le _ _).trans (by linarith)) z (by
+          rw [mem_closedBall, dist_zero_right]; linarith) (by
+          rw [dist_eq_norm, add_sub_cancel_left]; exact h1.trans (min_le_left _ _))
+        rwa [Real.dist_eq] at this
+      have hae1 : ∀ᵐ y ∂(dA.restrict (closedBall (0 : ℂ) 1)), y ∈ closedBall (0 : ℂ) 1 :=
+        ae_restrict_mem measurableSet_closedBall
+      have hD1 : IsProbabilityMeasure (dA.restrict (closedBall (0 : ℂ) 1)) :=
+        isProbabilityMeasure_dA_restrict_closedBall
+      have hQi : Integrable (fun y => Q (z + r * y)) (dA.restrict (closedBall (0 : ℂ) 1)) := by
+        refine Integrable.of_bound (C := |Q z| + e) (by fun_prop) ?_
+        filter_upwards [hae1] with y hy
+        have := hQle y hy
+        rw [Real.norm_eq_abs]
+        have h2 := abs_add_le (Q (z + r * y) - Q z) (Q z)
+        rw [sub_add_cancel] at h2
+        linarith
+      have hQν : Integrable Q (ν : Measure ℂ) := by
+        change Integrable Q (discMeasure z r)
+        rw [discMeasure, hem.integrable_map_iff]
+        exact hQi
+      have hnν' : NullSingletonClass (ν : Measure ℂ) := hnν
+      have hvar := integral_sub_le_of_isMinOn hmin hQσ hQν hσσ hνν
+      have hσν : Integrable (fun x : ℂ × ℂ => Real.log ‖x.1 - x.2‖)
+          ((σ : Measure ℂ).prod (ν : Measure ℂ)) := integrable_log_norm_sub_prod hσσ hνν
+      have h1 : ∫ x, Q x ∂(ν : Measure ℂ) ≤ Q z + e := by
+        change ∫ x, Q x ∂(discMeasure z r) ≤ _
+        rw [discMeasure, hem.integral_map]
+        have : ∫ y, Q (z + r * y) ∂(dA.restrict (closedBall (0 : ℂ) 1)) ≤
+            ∫ _, (Q z + e) ∂(dA.restrict (closedBall (0 : ℂ) 1)) := by
+          refine integral_mono_ae hQi (integrable_const _) ?_
+          filter_upwards [hae1] with y hy
+          have := (abs_le.1 (hQle y hy)).2
+          linarith
+        simpa using this
+      have h2 : 2 * ∫ x, Real.log ‖x.1 - x.2‖ ∂(σ : Measure ℂ).prod (ν : Measure ℂ) =
+          ∫ w, G z w ∂(σ : Measure ℂ) + (Real.log (r ^ 2) - 1) := by
+        rw [integral_prod _ hσν, ← integral_const_mul]
+        have : ∀ w, 2 * ∫ y, Real.log ‖w - y‖ ∂(ν : Measure ℂ) =
+            G z w + (Real.log (r ^ 2) - 1) := fun w =>
+          two_mul_integral_log_discMeasure z w hr0
+        simp only [this]
+        rw [integral_add (hGi z) (integrable_const _)]
+        simp
+      simp only [hs]
+      rw [h2] at hvar
+      linarith
+  refine ⟨r, hr0, fun z => ?_⟩
+  have := le_obstacleSup hadm z
+  rw [← coe_obstacle hQ hQg z, EReal.coe_le_coe_iff] at this
+  simp only [hs, G] at this
+  linarith
+
+end
+
+end Edge
+
 /-- **The droplet lies in the coincidence set** (blueprint M18, 1.1). -/
 theorem droplet_subset_predroplet (hQ : Continuous Q)
     (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z) :
@@ -290,7 +468,6 @@ theorem droplet_subset_predroplet (hQ : Continuous Q)
   have hQg := log_sub_le_of_growth hg
   have hQl := hQ.lowerSemicontinuous
   set σ := equilibriumMeasure Q
-  have hmin : IsMinOn (weightedEnergy Q) univ σ := isMinOn_equilibriumMeasure hQl hg
   have hfin : weightedEnergy Q σ ≠ ⊤ := (weightedEnergy_equilibriumMeasure_lt_top hQl hg).ne
   obtain ⟨b, hb⟩ := exists_le_energyConfinement hQl hg
   have hnσ := nullSingletonClass_of_weightedEnergy_ne_top hfin
@@ -300,130 +477,20 @@ theorem droplet_subset_predroplet (hQ : Continuous Q)
   rw [ProbabilityMeasure.toMeasure_prod] at hσσ
   have hK : IsCompact (droplet Q) := isCompact_droplet hQl hg
   have hσK : (σ : Measure ℂ) (droplet Q)ᶜ = 0 := equilibriumMeasure_compl_droplet Q
-  set a := ∫ z, Real.log ‖z.1 - z.2‖ ∂(σ : Measure ℂ).prod (σ : Measure ℂ) with _ha
+  set a := ∫ z, Real.log ‖z.1 - z.2‖ ∂(σ : Measure ℂ).prod (σ : Measure ℂ)
   set c := (∫ x, Q x ∂(σ : Measure ℂ)) - 2 * a with hc
   set p : ℂ → ℝ := fun z => ∫ w, Real.log ‖z - w‖ ∂(σ : Measure ℂ) with hp
-  obtain ⟨S, hS⟩ := hK.isBounded.exists_norm_le
-  set S' := max S 0 with _hS'
-  have hS0 : 0 ≤ S' := le_max_right _ _
-  have hS1 : ∀ w ∈ droplet Q, ‖w‖ ≤ S' := fun w hw => (hS w hw).trans (le_max_left _ _)
   have hae : ∀ᵐ w ∂(σ : Measure ℂ), w ∈ droplet Q := mem_ae_iff.2 hσK
   -- the competitor at scale `r`
   have hcomp : ∀ e : ℝ, 0 < e → ∃ r : ℝ, 0 < r ∧ ∀ z,
       ∫ w, ginibreQc ((w - z) / r) ∂(σ : Measure ℂ) + (Real.log (r ^ 2) - 1 + c - e) ≤
         obstacle Q z := by
     intro e he
-    obtain ⟨R, hR1, hR⟩ := exists_radius_log_add_le hg (Real.log ((S' + 1) ^ 2) + c)
-    -- uniform continuity
-    obtain ⟨r₀, hr₀, hunif⟩ := Metric.uniformContinuousOn_iff_le.1
-      ((isCompact_closedBall (0 : ℂ) (R + 1)).uniformContinuousOn_of_continuous
-        hQ.continuousOn) e he
-    set r := min r₀ 1 with _hr
-    have hr0 : 0 < r := lt_min hr₀ one_pos
-    have hr1 : r ≤ 1 := min_le_right _ _
-    have _hrc : (r : ℂ) ≠ 0 := by exact_mod_cast hr0.ne'
-    set G : ℂ → ℂ → ℝ := fun z w => ginibreQc ((w - z) / r) with _hG
-    have hGc : Continuous (Function.uncurry G) :=
-      continuous_ginibreQc.comp ((continuous_snd.sub continuous_fst).div_const _)
-    have hGi : ∀ z, Integrable (G z) (σ : Measure ℂ) := fun z => by
-      rw [← Measure.restrict_eq_self_of_ae_mem hae]
-      exact ((hGc.comp (Continuous.prodMk_right z)).continuousOn).integrableOn_compact hK
-    set s : ℂ → ℝ := fun z => ∫ w, G z w ∂(σ : Measure ℂ) + (Real.log (r ^ 2) - 1 + c - e)
-      with hs
-    have hsgr : ∀ z : ℂ, 1 ≤ ‖z‖ →
-        s z ≤ Real.log (‖z‖ ^ 2) + (Real.log ((S' + 1) ^ 2) + c - e) := fun z hz => by
-      have _hz0 : 0 < ‖z‖ := by linarith
-      set t := (S' + 1) * ‖z‖ / r with ht
-      have ht1 : 1 ≤ t := by
-        rw [ht, le_div_iff₀ hr0]
-        nlinarith
-      have h1 : ∫ w, G z w ∂(σ : Measure ℂ) ≤ 1 + Real.log (t ^ 2) := by
-        have h2 : ∫ w, G z w ∂(σ : Measure ℂ) ≤ ∫ _, (1 + Real.log (t ^ 2)) ∂(σ : Measure ℂ) := by
-          refine integral_mono_ae (hGi z) (integrable_const _) ?_
-          filter_upwards [hae] with w hw
-          refine ginibreQc_le_log ht1 ?_
-          rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hr0.le, ht]
-          gcongr
-          have := norm_sub_le w z
-          nlinarith [hS1 w hw]
-        simpa using h2
-      have h3 : Real.log (t ^ 2) =
-          Real.log ((S' + 1) ^ 2) + Real.log (‖z‖ ^ 2) - Real.log (r ^ 2) := by
-        rw [ht, div_pow, mul_pow, Real.log_div (by positivity) (by positivity),
-          Real.log_mul (by positivity) (by positivity)]
-      simp only [hs]
-      linarith
-    have hadm : IsObstacleAdmissible Q (fun z => (s z : EReal)) := by
-      refine ⟨isSubharmonicOn_integral hK hσK hGc
-        (fun w x ρ hρ => subMean_ginibreQc_affine w hr0 x hρ) _, fun z => ?_,
-        ⟨_, 1, fun z hz => EReal.coe_le_coe_iff.2 (hsgr z hz)⟩⟩
-      rw [EReal.coe_le_coe_iff]
-      rcases le_or_gt R ‖z‖ with hz | hz
-      · have h1 := hsgr z (hR1.trans hz)
-        have h2 := hR z hz
-        linarith
-      · -- minimality against the disc `B(z, r)`
-        have hem := measurableEmbedding_affine z hr0
-        have hpr := isProbabilityMeasure_discMeasure z hr0
-        have hnν := nullSingletonClass_discMeasure z hr0
-        set ν : ProbabilityMeasure ℂ := ⟨discMeasure z r, hpr⟩ with _hν
-        have hνν := integrable_log_discMeasure z hr0
-        have hQle : ∀ y ∈ closedBall (0 : ℂ) 1, |Q (z + r * y) - Q z| ≤ e := fun y hy => by
-          have hy1 : ‖y‖ ≤ 1 := by simpa using hy
-          have h1 : ‖(r : ℂ) * y‖ ≤ r := by
-            rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0.le]
-            exact mul_le_of_le_one_right hr0.le hy1
-          have := hunif (z + r * y) (by
-            rw [mem_closedBall, dist_zero_right]
-            exact (norm_add_le _ _).trans (by linarith)) z (by
-            rw [mem_closedBall, dist_zero_right]; linarith) (by
-            rw [dist_eq_norm, add_sub_cancel_left]; exact h1.trans (min_le_left _ _))
-          rwa [Real.dist_eq] at this
-        have hae1 : ∀ᵐ y ∂(dA.restrict (closedBall (0 : ℂ) 1)), y ∈ closedBall (0 : ℂ) 1 :=
-          ae_restrict_mem measurableSet_closedBall
-        have hD1 : IsProbabilityMeasure (dA.restrict (closedBall (0 : ℂ) 1)) :=
-          isProbabilityMeasure_dA_restrict_closedBall
-        have hQi : Integrable (fun y => Q (z + r * y)) (dA.restrict (closedBall (0 : ℂ) 1)) := by
-          refine Integrable.of_bound (C := |Q z| + e) (by fun_prop) ?_
-          filter_upwards [hae1] with y hy
-          have := hQle y hy
-          rw [Real.norm_eq_abs]
-          have h2 := abs_add_le (Q (z + r * y) - Q z) (Q z)
-          rw [sub_add_cancel] at h2
-          linarith
-        have hQν : Integrable Q (ν : Measure ℂ) := by
-          change Integrable Q (discMeasure z r)
-          rw [discMeasure, hem.integrable_map_iff]
-          exact hQi
-        have hnν' : NullSingletonClass (ν : Measure ℂ) := hnν
-        have hvar := integral_sub_le_of_isMinOn hmin hQσ hQν hσσ hνν
-        have hσν : Integrable (fun x : ℂ × ℂ => Real.log ‖x.1 - x.2‖)
-            ((σ : Measure ℂ).prod (ν : Measure ℂ)) := integrable_log_norm_sub_prod hσσ hνν
-        have h1 : ∫ x, Q x ∂(ν : Measure ℂ) ≤ Q z + e := by
-          change ∫ x, Q x ∂(discMeasure z r) ≤ _
-          rw [discMeasure, hem.integral_map]
-          have : ∫ y, Q (z + r * y) ∂(dA.restrict (closedBall (0 : ℂ) 1)) ≤
-              ∫ _, (Q z + e) ∂(dA.restrict (closedBall (0 : ℂ) 1)) := by
-            refine integral_mono_ae hQi (integrable_const _) ?_
-            filter_upwards [hae1] with y hy
-            have := (abs_le.1 (hQle y hy)).2
-            linarith
-          simpa using this
-        have h2 : 2 * ∫ x, Real.log ‖x.1 - x.2‖ ∂(σ : Measure ℂ).prod (ν : Measure ℂ) =
-            ∫ w, G z w ∂(σ : Measure ℂ) + (Real.log (r ^ 2) - 1) := by
-          rw [integral_prod _ hσν, ← integral_const_mul]
-          have : ∀ w, 2 * ∫ y, Real.log ‖w - y‖ ∂(ν : Measure ℂ) =
-              G z w + (Real.log (r ^ 2) - 1) := fun w =>
-            two_mul_integral_log_discMeasure z w hr0
-          simp only [this]
-          rw [integral_add (hGi z) (integrable_const _)]
-          simp
-        simp only [hs]
-        rw [h2] at hvar
-        linarith
-    refine ⟨r, hr0, fun z => ?_⟩
-    have := le_obstacleSup hadm z
-    rwa [← coe_obstacle hQ hQg z, EReal.coe_le_coe_iff] at this
+    obtain ⟨r, hr, h⟩ := Edge.exists_frostmanMean_sub_le_obstacle hQ hg he
+    refine ⟨r, hr, fun z => ?_⟩
+    have := h z
+    simp only [Edge.frostmanMean, Edge.frostmanConst] at this
+    linarith
   -- comparison with the potential, almost everywhere
   have hle : ∀ᵐ z ∂(σ : Measure ℂ), 2 * p z + c ≤ obstacle Q z := by
     filter_upwards [hσσ.prod_right_ae] with z hz

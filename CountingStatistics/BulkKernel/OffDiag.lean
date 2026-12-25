@@ -90,7 +90,7 @@ theorem norm_sq_eval_le_exp_obstacle (hQ : Continuous Q)
     ‖k.eval z‖ ^ 2 ≤ 2 * M * Real.exp (B - 2 * θ z + n * obstacle Q z) := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   obtain ⟨b, hb⟩ := exists_forall_le_of_growth hQ hg
-  set T := ε * √n * (2 * d) with _hT
+  set T := ε * √n * (2 * d)
   set δ : ℝ := M * Real.exp (-2 * T + n * b) with hδ
   have hδ0 : 0 < δ := by positivity
   have hδle : ∀ z, δ ≤ M * Real.exp (-2 * θ z + n * Q z) := fun z => by
@@ -98,7 +98,7 @@ theorem norm_sq_eval_le_exp_obstacle (hQ : Continuous Q)
     have h1 := hθ.up z
     have h2 : n * b ≤ n * Q z := mul_le_mul_of_nonneg_left (hb z) hn0.le
     exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith)) hM.le
-  set f : ℂ → ℝ := fun z => Real.log (‖k.eval z‖ ^ 2 + δ) with _hf
+  set f : ℂ → ℝ := fun z => Real.log (‖k.eval z‖ ^ 2 + δ)
   have hfC : ContDiff ℝ 2 f := contDiff_log_norm_sq_add k hδ0
   -- the competitor
   set a : ℝ := (2 * n)⁻¹ with ha
@@ -147,7 +147,6 @@ theorem norm_sq_eval_le_exp_obstacle (hQ : Continuous Q)
     · obtain ⟨D, hD⟩ := hm.growth
       obtain ⟨m, hmb⟩ := (isCompact_sphere (0 : ℂ) 1).exists_bound_of_continuousOn
         k.continuous.continuousOn
-      have _hm0 : 0 ≤ m := (norm_nonneg _).trans (hmb 1 (by simp))
       refine ⟨a * (Real.log (m ^ 2 + δ) + n * (Real.log 2 + D) + 2 * T +
         (-(Real.log (2 * M)) - B)), 1, fun z hz => ?_⟩
       rw [EReal.coe_le_coe_iff]
@@ -195,8 +194,6 @@ theorem exists_norm_sq_eval_le_of_integral (hQ : ContDiff ℝ 2 Q) {K : Set ℂ}
         ∫ ζ, ‖k.eval ζ‖ ^ 2 * Real.exp (-(n * Q ζ) + 2 * θ ζ) := by
   obtain ⟨C, hC, h⟩ := exists_norm_sq_mul_weight_le hQ hK
   refine ⟨C * Real.exp 2, by positivity, fun n hn d ε A w θ hA hθ k hi z hz => ?_⟩
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have _hsn0 : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
   have hQc := hQ.continuous
   have hkc := k.continuous
   have hloc : IntegrableOn (fun ζ => ‖k.eval ζ‖ ^ 2 * weight Q n ζ) (ball z (1 / √n)) :=
@@ -252,9 +249,9 @@ theorem exists_norm_corrKernel_le_offdiag (hQ : ContDiff ℝ 2 Q)
   obtain ⟨A₀, C₇, hA₀, hC₇, n₁, hn₁, hdec⟩ := exists_integral_decay_le hQ hL hd hLL₂ hc
     (fun n hn => (hmin n hn).imp fun Φ h => h.1) hp
   obtain ⟨Cθ, hCθ, hθex⟩ := exists_isDecayExponent hd
-  set A := min 1 (min A₀ (c / 2)) with _hA
+  set A := min 1 (min A₀ (c / 2))
   have hA0 : 0 < A := by positivity
-  set ε := min 1 (A / Cθ) with _hε
+  set ε := min 1 (A / Cθ)
   have hε0 : 0 < ε := by positivity
   have hεA : ε * Cθ ≤ A := by
     calc ε * Cθ ≤ A / Cθ * Cθ := by gcongr; exact min_le_right _ _
@@ -293,7 +290,7 @@ theorem exists_norm_corrKernel_le_offdiag (hQ : ContDiff ℝ 2 Q)
   obtain ⟨Φ, hΦ, hΦQ⟩ := hmin n hnn₀
   obtain ⟨θ, hθ⟩ := hθex ε hε0 n hn1 hnd w
   obtain ⟨hJi, hJ⟩ := hdec n hnn₁ w hw ε (ε * Cθ) hε0 hε1 (hεA.trans hA2) θ hθ
-  set k := kernelPoly n (p n) w with _hk
+  set k := kernelPoly n (p n) w
   have hkdeg : k.natDegree ≤ n :=
     natDegree_le_of_degree_le (degree_kernelPoly_lt (hp n) w).le
   set M : ℝ := C₈ * C₇ * n ^ 2 * Real.exp (n * Q w) with hM
@@ -312,7 +309,7 @@ theorem exists_norm_corrKernel_le_offdiag (hQ : ContDiff ℝ 2 Q)
       have : √(n : ℝ) ≤ n := Real.sqrt_le_iff.2 ⟨hn0.le, by nlinarith⟩
       calc T ≤ 1 * n * (2 * d) := by rw [hT]; gcongr
         _ = _ := by ring
-    set m : ℝ := √(M * Real.exp (n * S)) with _hm
+    set m : ℝ := √(M * Real.exp (n * S))
     have hm2 : m ^ 2 = M * Real.exp (n * S) := Real.sq_sqrt (by positivity)
     have h1 : ∀ u : ℂ, ‖u‖ = 1 → ‖k.eval u‖ ≤ m := fun u hu => by
       refine Real.le_sqrt_of_sq_le ((hcomp u (hu.le.trans hR1)).trans ?_)

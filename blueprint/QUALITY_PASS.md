@@ -483,3 +483,19 @@ New imports:
 
 Removed imports: `MatrixModel/Normalization`: `TauCeti.MeasureTheory.Integral.Pi`,
 `TauCeti.Algebra.BigOperators.Fin` (used only by H4).
+
+## Third part: Edge (M19, M20)
+
+Independent pass over `Edge/` and `Edge/Chart/` (`reviews/rv24_quality_edge.md`). Applied:
+* **One copy of four long proofs** that `Edge/` shared with `BulkKernel/`: the general statement is in
+  `BulkKernel/` and the bulk one is derived from it (`exists_decayWeight_real`,
+  `exists_integral_decay_le_uniform`, `exists_isSmoothMinorant_closedBall`,
+  `Edge.exists_frostmanMean_sub_le_obstacle`). About 600 lines less.
+* Lemmas that are in Mathlib or Tau Ceti replaced by them (C1–C5, C7, A5), one Cauchy–Schwarz inequality
+  and one set of lemmas on `eexp` instead of several; unused lemmas removed.
+* All the `have _x := …` that only silenced the linter of unused variables removed, with the unused
+  hypotheses.
+
+Not applied: splitting the remaining proofs of more than 100 lines (table F of rv24), and the common
+construction in the two files `PolyDbar.lean` (B5). No statement of the first two parts changed;
+`degree_kernelPoly_lt` moved to `BulkKernel/KernelPoly.lean`.

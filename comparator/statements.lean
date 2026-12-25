@@ -19,6 +19,7 @@ theorem kernelEstimates_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
 
 section
 variable {Q : ℂ → ℝ}
+variable (hQ : Continuous Q)
 
 /-- **The droplet lies in the coincidence set** (blueprint M18, 1.1). -/
 theorem droplet_subset_predroplet (hQ : Continuous Q)
@@ -684,3 +685,78 @@ theorem theorem12_corrected_szego {Q : ℂ → ℝ} (hQ : Measurable Q) {S : Set
         ∫⁻ z in frontier S, ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
 
 end
+
+/-! ### Theorem 1.2 corrected for general Q, with the hypotheses of the paper on Q and its droplet only -/
+
+section
+variable {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+
+/-- **Theorem 1.2** (p. 7, corrected: the limit has the arc length of `∂S_Q`), with the hypotheses
+of the paper on `Q` and its droplet ("strictly subharmonic" is read as `ΔQ > 0`, "smooth" as `C²`):
+`n^{-1/2} Var N_{A_n(δ)} → f(δ) / (2π√π) ∫_{∂S_Q} √ΔQ dℋ¹`. -/
+theorem theorem12 (h : SmoothEdgePotential Q ν) (δ : ℝ) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q (droplet Q) ν n δ)) atTop
+      (𝓝 (ENNReal.ofReal (edgeProfile δ / (2 * π * √π)) *
+        ∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+
+/-- **Theorem 1.2** (p. 7, corrected: the limit has the arc length of `∂S_Q`), with the hypotheses
+of the paper on `Q` and its droplet, for dilations `δ_n → δ₀`. -/
+theorem theorem12_uniform (h : SmoothEdgePotential Q ν) {δ : ℕ → ℝ} {δ₀ : ℝ}
+    (hδ : Tendsto δ atTop (𝓝 δ₀)) :
+    Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ *
+        numberVariance Q n (edgeDilation Q (droplet Q) ν n (δ n))) atTop
+      (𝓝 (ENNReal.ofReal (edgeProfile δ₀ / (2 * π * √π)) *
+        ∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1])) := by sorry
+
+end
+
+section
+variable {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+
+/-- **Theorem 1.2** (p. 7, corrected), with the hypotheses of the paper on `Q` and its droplet,
+uniformly for `δ` in compact sets. -/
+theorem theorem12_tendstoUniformlyOn (h : SmoothEdgePotential Q ν) {K : Set ℝ}
+    (hK : IsCompact K) :
+    TendstoUniformlyOn (fun (n : ℕ) (δ : ℝ) =>
+        (numberVariance Q n (edgeDilation Q (droplet Q) ν n δ)).toReal / √n)
+      (fun δ => edgeProfile δ / (2 * π * √π) *
+        (∫⁻ z in frontier (droplet Q), ENNReal.ofReal √(qLap Q z) ∂μH[1]).toReal) atTop K := by sorry
+
+end
+
+/-- For a potential as in the paper, a `C²` boundary of the droplet is the same as an exterior
+conformal map that extends beyond the unit circle. -/
+theorem smoothEdgePotential_iff {Q : ℂ → ℝ} {ν : ℂ → ℂ} :
+    SmoothEdgePotential Q ν ↔ ∃ (ψ : ℂ → ℂ) (ρ₀ : ℝ), EdgePotential Q ν ψ ρ₀ := by sorry
+
+/-- The Ginibre potential `|z|²` satisfies the conditions of Theorem 1.2. -/
+theorem smoothEdgePotential_ginibre : SmoothEdgePotential ginibreQ id := by sorry
+
+/-- **The microscopic limit of the kernel** at the points of the boundary of the droplet, in
+absolute value: the leading term of Lemma 1.3 (p. 8) for `z₀ = w₀`, with no rate and no
+uniformity. -/
+theorem SmoothEdgePotential.tendsto_norm_corrKernel_edge {Q : ℂ → ℝ} {ν : ℂ → ℂ}
+    (h : SmoothEdgePotential Q ν) {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n))
+    {z₀ : ℂ} (hz₀ : z₀ ∈ frontier (droplet Q)) (ξ η : ℂ) :
+    Tendsto (fun n : ℕ => ‖corrKernel Q n (p n) (edgePointC Q ν n z₀ ξ)
+      (edgePointC Q ν n z₀ η)‖ / (n * qLap Q z₀)) atTop
+      (𝓝 (1 / 2 * Real.exp (-‖ξ - η‖ ^ 2 / 2) * ‖erfc ((ξ + conj η) / (√2 : ℂ))‖)) := by sorry
+
+/-- **Decay of the kernel inside the droplet**, in `L²`: if `B(w, 2d) ⊆ S`, with `S` a compact part
+of the predroplet where `ΔQ > 0`, and `d ≥ C₀/√n`, then
+`∫_{|ζ-w| ≥ d} |𝒦_n(ζ,w)|² dA(ζ) ≤ C n e^{-c√n d}`. It is fact (D) of `blueprint/M19_EdgeKernel.md`,
+used for the deep part of the droplet and for the domination near the boundary. -/
+theorem exists_setIntegral_norm_sq_corrKernel_le {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {S : Set ℂ} (hS : IsCompact S) (hSQ : S ⊆ predroplet Q) (hpos : ∀ z ∈ S, 0 < qLap Q z)
+    {p : ℕ → ℕ → ℂ[X]} (hp : ∀ n, IsOrthonormalPolys Q n (p n)) :
+    ∃ C c C₀ : ℝ, 0 < C ∧ 0 < c ∧ 0 < C₀ ∧ ∃ n₁ : ℕ, 1 ≤ n₁ ∧ ∀ n ≥ n₁, ∀ d : ℝ, C₀ / √n ≤ d →
+      ∀ w : ℂ, closedBall w (2 * d) ⊆ S →
+        ∫ ζ in (ball w d)ᶜ, ‖corrKernel Q n (p n) ζ w‖ ^ 2 ∂dA ≤
+          C * n * Real.exp (-(c * √n * d)) := by sorry
