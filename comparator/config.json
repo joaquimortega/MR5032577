@@ -2,7 +2,10 @@
   "challenge_module": "CSChallenge",
   "solution_module": "CSSolution",
   "theorem_names": [
+    "CS.kernelEstimates_droplet",
+    "CS.droplet_subset_predroplet",
     "CS.prop51_droplet",
+    "CS.prop51_printed_false_droplet",
     "CS.theorem11_droplet",
     "CS.theorem11_hausdorff_droplet",
     "CS.cor58_droplet",

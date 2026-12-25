@@ -34,7 +34,9 @@ checked by `lake comparator`), so it must stay free of project imports.
   counting statistic under it (`CS.numberVariance`).  The correlation kernel is built from a
   system of orthonormal polynomials (eq. (5)); the identities (8)–(9) are theorems.
 * The estimates (14)–(15) and (17) of Section 2, quoted by the paper from the literature, are
-  hypotheses (`CS.KernelEstimates`); everything else used in Section 5 is derived from them.
+  the structure `CS.KernelEstimates`.  It is a hypothesis of the theorems for a general bulk `U`,
+  and it is proved for the interior of the droplet (`CS.kernelEstimates_droplet`); everything else
+  used in Section 5 is derived from it.
 * Junk values (none reaches a main statement; see `reviews/rv6_defs_statements.md`, and for
   `orthoPolys`, `obstacle`, `equilibriumMeasure`, `droplet` `reviews/rv13_M14_Final.md` §1.3): if
   the weight `ω` is negative at some point there is no test field and `weightedVariation ω f = 0`;
@@ -183,7 +185,7 @@ def firstOrderKernel (Q : ℂ → ℝ) (Q₂ : ℂ × ℂ → ℂ) (n : ℕ) (z 
   `Q₂(z, z̄) = Q(z)`) such that `|𝒦_n(z,w) - 𝒦¹_n(z,w)| ≤ C/n` for `w ∈ L`, `|z - w| < ε`;
 * (17) [AHM, Thm 2.12]: `|𝒦_n(z,w)| ≤ C n e^{-ε√n min(d,|z-w|)} e^{-n(Q(z)-Q̌(z))/2}` for
   `w ∈ L`, `z ∈ ℂ` (with some `d > 0` in place of the distance `d_L` to the complement of the
-  droplet, a weaker hypothesis).
+  droplet; the two forms are equivalent, with another `ε`).
 
 The estimates (16), (18) on compact sets and (21) are derived from these (`Polarization.lean`). -/
 structure KernelEstimates (Q Qc : ℂ → ℝ) (U : Set ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop where
@@ -533,7 +535,27 @@ verbatim copies of the project's declarations (namespace `CS`), proofs replaced 
 open Complex
 
 /-! ### Theorem 1.1, Proposition 5.1, Corollary 5.8 in the paper's terms (orthonormal polynomials, obstacle
-    function and droplet defined from Q; hypotheses: (14)-(15), (17) on the bulk); Ginibre instance -/
+    function and droplet defined from Q; no hypothesis on the kernels); (14)-(15), (17); Ginibre instance -/
+
+/-- ★ **The kernel estimates (14)–(15) and (17) in the bulk**, quoted by the paper from [Berman]
+and [AHM], for the obstacle function `Q̌`, the interior of the droplet and the orthonormal
+polynomials of `Q`, under the hypotheses of Theorem 1.1 on `Q`. -/
+theorem kernelEstimates_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z) :
+    KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n)) := by sorry
+
+section
+variable {Q : ℂ → ℝ}
+
+/-- **The droplet lies in the coincidence set** (blueprint M18, 1.1). -/
+theorem droplet_subset_predroplet (hQ : Continuous Q)
+    (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z) :
+    droplet Q ⊆ predroplet Q := by sorry
+
+end
 
 /-- ★ Proposition 5.1 (p. 21), corrected (NOTEBOOK N-01, N-03, N-04), in the paper's terms: for
 `f ∈ L¹` supported in a compact subset of the bulk `S̊_Q`,
@@ -542,13 +564,25 @@ theorem prop51_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
     (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
-    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
-      (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {f : ℂ → ℝ}
     (hf : Integrable f) (hfL : Function.support f ⊆ L) :
     Tendsto (fun n : ℕ =>
         (ENNReal.ofReal √n)⁻¹ * pairEnergy (corrKernel Q n (orthoPolys Q n)) f) atTop
       (𝓝 (ENNReal.ofReal (1 / (π * √π)) * weightedVariation (fun z => √(qLap Q z)) f)) := by sorry
+
+/-- ★ The printed constant `1/(2π√π)` of Proposition 5.1 is false whenever `0 < [f] < ∞`
+(NOTEBOOK N-01), in the paper's terms. -/
+theorem prop51_printed_false_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {f : ℂ → ℝ}
+    (hf : Integrable f) (hfL : Function.support f ⊆ L)
+    (h0 : weightedVariation (fun z => √(qLap Q z)) f ≠ 0)
+    (htop : weightedVariation (fun z => √(qLap Q z)) f ≠ ⊤) :
+    ¬ Tendsto (fun n : ℕ =>
+        (ENNReal.ofReal √n)⁻¹ * pairEnergy (corrKernel Q n (orthoPolys Q n)) f) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun z => √(qLap Q z)) f)) := by sorry
 
 /-- ★ Theorem 1.1 (p. 5), weighted-perimeter form, in the paper's terms: for every Borel set
 `A ⋐ S̊_Q`, `Var N_A / √n → [𝟙_A]^{√ΔQ}_BV / (2π√π)`. -/
@@ -556,8 +590,6 @@ theorem theorem11_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
     (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
-    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
-      (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {A : Set ℂ}
     (hA : MeasurableSet A) (hAL : A ⊆ L) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
@@ -570,8 +602,6 @@ theorem theorem11_hausdorff_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
     (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
-    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
-      (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {A : Set ℂ}
     (hA : MeasurableSet A) (hAL : A ⊆ L) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
@@ -586,8 +616,6 @@ theorem cor58_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
     (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
-    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
-      (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) :
     ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
       numberVariance Q n A ≤
@@ -597,7 +625,7 @@ theorem cor58_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
             (weightedVariation (fun z => √(qLap Q z)) (A.indicator fun _ => 1) + 1) := by sorry
 
 /-- ★ The kernel estimates (14)–(15), (17) hold for the Ginibre ensemble with the true obstacle
-function and the true bulk: the hypothesis `hE` of the theorems above is not vacuous. -/
+function and the true bulk (direct proof, without `CS.kernelEstimates_droplet`). -/
 theorem ginibre_kernelEstimates_droplet :
     KernelEstimates ginibreQ (obstacle ginibreQ) (interior (droplet ginibreQ))
       (fun n => corrKernel ginibreQ n (orthoPolys ginibreQ n)) := by sorry

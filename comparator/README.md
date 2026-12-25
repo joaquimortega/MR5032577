@@ -20,7 +20,7 @@
 
 The theorems, grouped as in `statements.lean`: the main theorems in the paper's own terms
 (Theorem 1.1, Proposition 5.1, Corollary 5.8 with the orthonormal polynomials, the obstacle function
-and the droplet defined from `Q`; Ginibre instance); the matrix model (1) and the law (3); the
+and the droplet defined from `Q`, and the kernel estimates (14)–(15), (17); Ginibre instance); the matrix model (1) and the law (3); the
 variance formulas (8), (9); the weighted perimeter (24); Proposition 5.1, Theorem 1.1 and
 Corollary 5.8 for a general bulk `U` and obstacle surrogate `Qc`; the obstacle function; the
 equilibrium measure and the droplet; the orthonormal polynomials; the Ginibre ensemble; Section 4
@@ -44,7 +44,7 @@ symlink to a shared prebuilt package directory outside the project, which would 
 sandbox; `scripts/bwrap-pkgs` is a wrapper for `bwrap` that adds a read-only bind of the symlink
 target. Without such a symlink, plain `lake comparator --config comparator/config.json` suffices.
 
-**Result (2026-12-17, final tree after both parts of the quality pass): all 64 theorems accepted.** `last_run.log` ends with:
+**Result (2026-12-25, with the kernel estimates in the bulk proved): all 67 theorems accepted.** `last_run.log` ends with:
 
 ```
 Running Lean default kernel on solution

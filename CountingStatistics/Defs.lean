@@ -32,7 +32,9 @@ checked by `lake comparator`), so it must stay free of project imports.
   counting statistic under it (`CS.numberVariance`).  The correlation kernel is built from a
   system of orthonormal polynomials (eq. (5)); the identities (8)–(9) are theorems.
 * The estimates (14)–(15) and (17) of Section 2, quoted by the paper from the literature, are
-  hypotheses (`CS.KernelEstimates`); everything else used in Section 5 is derived from them.
+  the structure `CS.KernelEstimates`.  It is a hypothesis of the theorems for a general bulk `U`,
+  and it is proved for the interior of the droplet (`CS.kernelEstimates_droplet`); everything else
+  used in Section 5 is derived from it.
 * Junk values (none reaches a main statement; see `reviews/rv6_defs_statements.md`, and for
   `orthoPolys`, `obstacle`, `equilibriumMeasure`, `droplet` `reviews/rv13_M14_Final.md` §1.3): if
   the weight `ω` is negative at some point there is no test field and `weightedVariation ω f = 0`;
@@ -181,7 +183,7 @@ def firstOrderKernel (Q : ℂ → ℝ) (Q₂ : ℂ × ℂ → ℂ) (n : ℕ) (z 
   `Q₂(z, z̄) = Q(z)`) such that `|𝒦_n(z,w) - 𝒦¹_n(z,w)| ≤ C/n` for `w ∈ L`, `|z - w| < ε`;
 * (17) [AHM, Thm 2.12]: `|𝒦_n(z,w)| ≤ C n e^{-ε√n min(d,|z-w|)} e^{-n(Q(z)-Q̌(z))/2}` for
   `w ∈ L`, `z ∈ ℂ` (with some `d > 0` in place of the distance `d_L` to the complement of the
-  droplet, a weaker hypothesis).
+  droplet; the two forms are equivalent, with another `ε`).
 
 The estimates (16), (18) on compact sets and (21) are derived from these (`Polarization.lean`). -/
 structure KernelEstimates (Q Qc : ℂ → ℝ) (U : Set ℂ) (K : ℕ → ℂ → ℂ → ℂ) : Prop where

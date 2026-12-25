@@ -10,8 +10,9 @@ Run from the repository root:  python3 scripts/extract_statements.py
 import pathlib, re, sys
 
 MAIN = [
-    ("Theorem 1.1, Proposition 5.1, Corollary 5.8 in the paper's terms (orthonormal polynomials, obstacle\n    function and droplet defined from Q; hypotheses: (14)-(15), (17) on the bulk); Ginibre instance",
-     ["prop51_droplet", "theorem11_droplet", "theorem11_hausdorff_droplet", "cor58_droplet",
+    ("Theorem 1.1, Proposition 5.1, Corollary 5.8 in the paper's terms (orthonormal polynomials, obstacle\n    function and droplet defined from Q; no hypothesis on the kernels); (14)-(15), (17); Ginibre instance",
+     ["kernelEstimates_droplet", "droplet_subset_predroplet",
+      "prop51_droplet", "prop51_printed_false_droplet", "theorem11_droplet", "theorem11_hausdorff_droplet", "cor58_droplet",
       "ginibre_kernelEstimates_droplet", "theorem11_droplet_ginibre"]),
     ("The random normal matrix model (1): its eigenvalues have the law (3); the number variance",
      ["normalMatrixVolume_eq_restrict_separable", "lintegral_charpoly_roots_matrixModel",

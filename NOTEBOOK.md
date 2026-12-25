@@ -311,8 +311,8 @@ needs `1 + O(|z-w|) + O(n|z-w|³) + O(n⁻¹)`; the term `O(|z-w|)` dominates fo
 Harmless in Section 5 (it integrates to a relative `O(n^{-1/2})`). Found independently by the
 blueprint author of M04 (numerics for `Q = |z|⁴`: ratio `18.3, 37.6, 56.1` for `n = 100, 1000,
 4000`, growing like `n^{1/4}`) and by rv0 §B2. (7.5) of [9] has the first line, not the second.
-**Formalization.** The formalization assumes (14)–(15) (the result of [14], [9] that the paper
-quotes) and derives the corrected form (`norm_sq_sub_modelKernel_le`).
+**Formalization.** The corrected form is derived from (14)–(15) (`norm_sq_sub_modelKernel_le`), and
+(14)–(15), which the paper quotes from [14], [9], are proved (`kernelEstimates_droplet`).
 
 Further (M04a author): (21) uses `B₀(w, z̄)` while (15) has `B₀(z, w̄)`, so (14) is applied with `z`
 and `w` exchanged, using `|𝒦_n(z,w)| = |𝒦_n(w,z)|`; the exponent in the first line of (21) rests on
@@ -532,6 +532,13 @@ false. (M07 author.)
 
 `B₁ = ½∂_z∂_w log B₀` needs a branch of `log B₀`; the principal branch works near the diagonal
 since `B₀(z, w̄) ≈ ΔQ(w) > 0` (M04a author).
+
+**Formalization.** Both estimates are proved, with the true obstacle function `Q̌`, on every compact
+subset of the interior of the droplet (`kernelEstimates_droplet`, blueprint M18), for `Q` of class
+`C²` with (2), real analytic with `ΔQ > 0` on `S̊_Q`. Two remarks on the proof. (a) No regularity of
+`Q̌` beyond upper semicontinuity and local boundedness is needed: a smooth subharmonic function between `Q̌` and `Q`, up to an error `O(1/n)`, with
+`ΔΦ ≥ c` on the compact set, replaces it as a weight. (b) (17) is obtained directly with `Q̌`, by
+comparison with the subharmonic function `(1/2n) log(|k_w|² + η) + …`.
 
 ## N-27 (E). The law of large numbers (p. 4)
 

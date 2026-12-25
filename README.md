@@ -8,8 +8,9 @@ A Lean 4 / Mathlib formalization of
 Page references ("p. 21") are to the 35-page journal version. The formalization was directed by one
 of the authors (J. Ortega-Cerdà). It found several errors in the paper, among them a wrong constant
 in Proposition 5.1, a wrong measure in Theorem 1.2, and false statements of Lemmas 1.3 and 1.4. Each
-of these is proved false in Lean. The corrected Proposition 5.1 is proved under the kernel estimates
-(14)–(15), (17), which are proved for the Ginibre ensemble; the corrected Theorem 1.2 is proved
+of these is proved false in Lean. Theorem 1.1, the corrected Proposition 5.1 and Corollary 5.8
+are proved without any hypothesis on the kernels: the estimates (14)–(15), (17), which the paper
+quotes from the literature, are proved here. The corrected Theorem 1.2 is proved
 unconditionally for the dilated Ginibre ensembles and, for general `Q`, under the corrected Lemmas
 1.3 and 1.4, which are hypotheses (checked for Ginibre in rv9 §A, not proved in Lean). All errors,
 gaps and clarifications
@@ -72,7 +73,7 @@ The main items below are quoted from `NOTEBOOK.md`.
 ## Status
 
 **No `sorry`.** All main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`. The
-64 main theorems of [`comparator/statements.lean`](comparator/statements.lean) are checked by
+67 main theorems of [`comparator/statements.lean`](comparator/statements.lean) are checked by
 [comparator](https://github.com/leanprover/comparator) against the self-contained statement file
 [`CSChallenge.lean`](CSChallenge.lean): see [`comparator/README.md`](comparator/README.md).
 
@@ -84,11 +85,12 @@ The main items below are quoted from `NOTEBOOK.md`.
 | Obstacle function `Q̌` (p. 11) | `isGreatest_obstacle_twoSided` | none |
 | Equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q` | `eq_equilibriumMeasure_of_isMinOn`, `isCompact_droplet` | none |
 | Weighted perimeter (24) (De Giorgi, Federer) | `weightedVariation_indicator_eq_lintegral` | none (Tau Ceti) |
-| **Theorem 1.1**, both forms; Proposition 5.1 (corrected); Corollary 5.8 | `theorem11_droplet`, `theorem11_hausdorff_droplet`, `prop51_droplet`, `cor58_droplet` | the kernel estimates (14)–(15) [Berman; AHM, Thm 2.3] and (17) [AHM, Thm 2.12] on `S̊_Q` (`KernelEstimates`) |
-| Theorem 1.1 for Ginibre `Q = |z|²` | `theorem11_droplet_ginibre`, `theorem11_ginibre` | none: (14), (15), (17) proved |
+| **Theorem 1.1**, both forms; Proposition 5.1 (corrected); Corollary 5.8 | `theorem11_droplet`, `theorem11_hausdorff_droplet`, `prop51_droplet`, `cor58_droplet` | none |
+| The kernel estimates (14)–(15) [Berman; AHM, Thm 2.3] and (17) [AHM, Thm 2.12] on `S̊_Q`, for `Q` of class `C²` with (2), real analytic with `ΔQ > 0` on `S̊_Q` | `kernelEstimates_droplet` | none |
+| Theorem 1.1 for Ginibre `Q = |z|²` | `theorem11_droplet_ginibre`, `theorem11_ginibre` | none |
 | Section 4: closed form of p. 17, Lemma 4.2 (corrected) | `integral_exp_quadratic_eq_erfc`, `lemma42` | none |
 | Section 6: (31), Lemma 6.2, `f(δ)`, the constant | `integral_exp_mul_norm_erfc_sq`, `lemma62`, `edge_constant` | none |
-| Lemmas 1.3, 1.4, Theorem 1.2, Prop 5.1, the closed form, Lemma 4.2 *as printed* are **false** | `lemma13_printed_false`, `lemma14_printed_false`, `theorem12_printed_false`, `prop51_printed_false_ginibre`, `integral_exp_quadratic_eq_erfc_printed_false`, `lemma42_printed_endpoint_false`, `lemma42_printed_false` | none (the general form `prop51_printed_false` assumes the kernel estimates) |
+| Lemmas 1.3, 1.4, Theorem 1.2, Prop 5.1, the closed form, Lemma 4.2 *as printed* are **false** | `lemma13_printed_false`, `lemma14_printed_false`, `theorem12_printed_false`, `prop51_printed_false_ginibre`, `integral_exp_quadratic_eq_erfc_printed_false`, `lemma42_printed_endpoint_false`, `lemma42_printed_false` | none (general form: `prop51_printed_false_droplet`) |
 | **Theorem 1.2 (corrected, arc length)** for `Q_R = |z|²/R²`, uniformly for `δ` in compacts | `theorem12_ginibre`, `theorem12_ginibre_uniform` | none |
 | **Theorem 1.2 (corrected)** for general `Q`, uniformly for `δ` in compacts | `theorem12_corrected`, `theorem12_corrected_tendstoUniformlyOn` | the corrected Lemmas 1.3, 1.4 (Hedenmalm–Wennman, Ameur–Cronvall), the near-edge localization, the smooth droplet geometry (`EdgeKernelAsymptotics`, `EdgeOffDiagonalBound`, `EdgeLocalization`, `EdgeGeometry`, `IsBoundaryAngle`; the geometry is proved for the disc (`edgeGeometry_disc`, `isBoundaryAngle_disc`); the kernel hypotheses are checked for Ginibre in rv9 §A (exact formulas and numerics) but not proved in Lean). `S` and `φ` are any set and function with this geometry, tied to the droplet only through the kernel hypotheses |
 
@@ -111,16 +113,17 @@ lake build CountingStatistics # on the first build, which takes a while)
 ```
 
 The build has no warnings with the Mathlib standard linter set (`weak.linter.mathlibStandardSet`), and
-`#lint` finds 0 errors in the 1463 declarations of the project. About 26,000 lines in 76 files.
+`#lint` finds 0 errors in the 1782 declarations of the project. About 33,000 lines in 104 files.
 
 ## Repository
 
 | Path | Content |
 |---|---|
 | `CountingStatistics/` | the formalization (`Defs.lean`: all statement-level definitions; `Final.lean`: the main theorems in the paper's terms; one file or folder per module, see `blueprint/README.md` §3) |
+| `CountingStatistics/BulkKernel/`, `CountingStatistics/Foundations/` | the proof of the kernel estimates (14)–(15), (17) (blueprint M18), and the general facts on `∂̄` that it uses (Wirtinger derivatives, Cauchy transform, Hörmander's `L²` estimate in the plane), copied from other formalizations of the same author |
 | `CSChallenge.lean`, `CSSolution.lean`, `comparator/` | the self-contained statements and the comparator check |
 | `blueprint/` | the design (`README.md`: scope, conventions, pinned statements, proof route) and one detailed proof document per module (`Mxx_*.md`) |
-| `reviews/` | the independent reviews: the paper audit (rv0); the blueprints of M04 (rv1), M10–M11 (rv2), M03, M05 (rv3), M02 (rv4), M06, M07b (rv5), M13 (rv8), M12e (rv9), M15 (rv10), M16 (rv11), M17 (rv12); the definitions and the main statements pinned at `e588e45` (rv6); the corrected paper (rv7); M14 and `Final.lean`, after implementation (rv13). M01, M01b, M02b, M04a, M07, M08, M09 have no dedicated review (their main statements are covered by rv6) |
+| `reviews/` | the independent reviews: the paper audit (rv0); the blueprints of M04 (rv1), M10–M11 (rv2), M03, M05 (rv3), M02 (rv4), M06, M07b (rv5), M13 (rv8), M12e (rv9), M15 (rv10), M16 (rv11), M17 (rv12); the definitions and the main statements pinned at `e588e45` (rv6); the corrected paper (rv7); M14 and `Final.lean`, after implementation (rv13); the kernel estimates in the bulk, M18 (rv18), and its final Lean statements (rv19). M01, M01b, M02b, M04a, M07, M08, M09 have no dedicated review (their main statements are covered by rv6) |
 | `blueprint/QUALITY_PASS.md` | the final quality pass (Tau Ceti filters: library and project duplicates, minimal hypotheses, proof length, `#lint`) |
 | `NOTEBOOK.md` | errors, gaps, clarifications and simplifications found in the paper |
 | `fixed/counting_statistics_fixed.pdf` | the corrected paper (162 changes; the TeX sources and the red-marked version are kept locally) |
@@ -131,6 +134,9 @@ This formalization was produced by a multi-agent run in Claude Code, from 16 to 
 - a coordinator (Claude Opus 5.5);
 - blueprint authors and independent reviewers (Claude Opus 5.5);
 - implementers (Claude Sonnet 5.5).
+
+The kernel estimates (14)–(15), (17) (`CountingStatistics/BulkKernel/`) were proved on 25 December 2026
+by Claude Opus 5.6, with an independent review of the blueprint and of the statements (rv18).
 
 J. Ortega-Cerdà, an author of the paper, directed it, made the design decisions, and contributed
 one of the NOTEBOOK entries (N-17). See [`formalization.yaml`](formalization.yaml).

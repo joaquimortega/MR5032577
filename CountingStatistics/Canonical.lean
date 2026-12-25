@@ -21,7 +21,8 @@ hypothesis is the same as the one of `Bulk.lean` for any system `p`.
 
 For the Ginibre ensemble the canonical system is the explicit one, `orthoPolys ginibreQ n j =
 ginibrePoly n j` for `j < n` (`CS.orthoPolys_ginibreQ`), so the canonical kernel estimates hold
-(`CS.ginibre_kernelEstimates_orthoPolys`): the hypothesis `hE` below is not vacuous.
+(`CS.ginibre_kernelEstimates_orthoPolys`): the hypothesis `hE` below is not vacuous. For the
+interior of the droplet it is proved in `BulkKernel/Main.lean`, see `Final.lean`.
 
 See `blueprint/M14_OrthoPolys.md`.
 -/

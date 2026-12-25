@@ -30,14 +30,14 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Paper | Status | Lean (namespace `CS`) |
 |---|---|---|
 | Correlation kernel (5), reproducing property (p. 10) | defined from an orthonormal polynomial system; reproducing property proved | `corrKernel`, `isReproducingFamily_corrKernel` |
-| **Theorem 1.1, Prop 5.1, Cor 5.8 in the paper's own terms** | **proved**: orthonormal polynomials, obstacle function `Q̌` and bulk `S̊_Q` (interior of the droplet) all defined from `Q`; hypotheses: `Q` `C²` with (2), real analytic with `ΔQ > 0` on `S̊_Q`, and the kernel estimates (14)–(15), (17) on `S̊_Q`; for Ginibre every hypothesis is proved | `theorem11_droplet`, `theorem11_hausdorff_droplet`, `prop51_droplet`, `cor58_droplet`, `theorem11_droplet_ginibre` |
+| **Theorem 1.1, Prop 5.1, Cor 5.8 in the paper's own terms** | **proved**: orthonormal polynomials, obstacle function `Q̌` and bulk `S̊_Q` (interior of the droplet) all defined from `Q`; hypotheses: `Q` `C²` with (2), real analytic with `ΔQ > 0` on `S̊_Q`; no hypothesis on the kernels | `theorem11_droplet`, `theorem11_hausdorff_droplet`, `prop51_droplet`, `cor58_droplet`, `theorem11_droplet_ginibre` |
 | Equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q` (pp. 3, 11) | **proved**: existence, uniqueness (also over the paper's compactly supported class), compact droplet; Ginibre: `σ = 𝟙_D dA`, `S_Q = D̄(0,1)`, `I_Q(σ) = 3/4`, `Q̌ + 2U_Q = 1` (N-43) | `eq_equilibriumMeasure_of_isMinOn`, `isCompact_droplet`, `droplet_ginibreQ` |
 | Obstacle function `Q̌` and predroplet (p. 11) | **proved**: `Q̌` (supremum over all usc subharmonic `s ≤ Q` with `s ≤ log|z|² + O(1)`) is the greatest such function, also for the two-sided `O(1)`; `Q̌ ≤ Q`, `Q̌ ≤ log|z|² + C`, so it fills the `Qc` slot of `BulkPotential`; Ginibre: `Q̌ = ginibreQc`, predroplet `= D̄(0,1)` (N-41, N-42) | `isGreatest_obstacle`, `isGreatest_obstacle_twoSided`, `bulkPotential_obstacle`, `obstacle_ginibreQ` |
 | Orthonormal polynomials `p_j` (p. 3) | existence and uniqueness **proved** (continuity + growth (2)); canonical system `orthoPolys`; `0 < Z_n < ∞`; the main theorems restated without the parameter `p` | `isOrthonormalPolys_orthoPolys`, `eq_of_isOrthonormalPolys`, `*_canonical` |
 | Random normal matrix model (1) ⇒ eigenvalue law (3) (pp. 2–3) | **proved**: `dM = ℋ^{n²+n}` on the normal matrices (N-45); the eigenvalues of `𝒫_n` have the law (3); `0 < 𝒵_n < ∞`; `numberVariance` is the variance of the eigenvalue count of the matrix model | `lintegral_charpoly_roots_matrixModel`, `numberVariance_eq_evariance_eigenvalueCount` |
 | Eigenvalue law (3), linear statistics (7), number variance | defined (`eigenvalueLaw`, `linearStatistic`, `numberVariance` = variance under (3)) | — |
 | Variance formulas (8), (9) | proved (Vandermonde, Andreief identity) | `variance_linearStatistic`, `numberVariance_eq_kernelVariance` |
-| First-order approximation (14)–(15) [Berman, AHM Thm 2.3], off-diagonal decay (17) [AHM Thm 2.12] | **hypotheses** (`KernelEstimates`), the results the paper quotes | — |
+| First-order approximation (14)–(15) [Berman, AHM Thm 2.3], off-diagonal decay (17) [AHM Thm 2.12] | **proved** (`BulkKernel/`, M18) for `Qc = Q̌`, `U = S̊_Q`; hypothesis `KernelEstimates` in the versions for general `U`, `Qc` | `kernelEstimates_droplet` |
 | (16) on compact sets, (21) | derived from (14)–(15); (21) as printed omits an `O(|z-w|)` relative error (N-12) | `norm_diag_sub_le`, `norm_sq_sub_modelKernel_le` |
 | Weighted BV (Section 3) | defined in corrected form (N-02); approximation facts (22)–(23) proved in the form needed | `weightedVariation` |
 | Structure theorem (24) (De Giorgi, Federer) | proved for `C¹` weights and sets of finite perimeter, from Tau Ceti | `weightedVariation_indicator_eq_lintegral` |
@@ -45,7 +45,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | Lemmas 5.2, 5.3 | proved (reduction to a Gaussian model energy) | `exists_pairEnergy_gaussEnergy` |
 | Lemmas 5.4, 5.6, Corollary 5.5 | proved for the model energy, corrected constant | `tendsto_gaussEnergy_smooth`, `gaussEnergy_smooth_le` |
 | Lemmas 5.7, 5.9 | proved (route of §5 below) | internal to `Bulk.lean` |
-| Theorem 1.1 | proved from the kernel estimates; weighted-perimeter form for every Borel `A ⋐ S̊_Q`, and the printed `ℋ¹(∂_*A)` form, both for every Borel `A ⋐ S̊_Q` (N-20; both sides `∞` for infinite perimeter) | `theorem11`, `theorem11_hausdorff` |
+| Theorem 1.1 | proved from the kernel estimates, which are proved for `S̊_Q` (M18); weighted-perimeter form for every Borel `A ⋐ S̊_Q`, and the printed `ℋ¹(∂_*A)` form, both for every Borel `A ⋐ S̊_Q` (N-20; both sides `∞` for infinite perimeter) | `theorem11`, `theorem11_hausdorff` |
 | Corollary 5.8 | proved, with the `O(1)` made explicit as `C([𝟙_A] + 1)` and `A ⊂ K ⋐ S̊_Q` (N-15) | `cor58` |
 | Ginibre ensemble `Q = |z|²` | the hypotheses (14), (15), (17) are **proved** (non-vacuity); Theorem 1.1 unconditional for Ginibre | `ginibre_kernelEstimates`, `theorem11_ginibre` |
 | The closed form of the Gaussian integral (unnumbered display, p. 17) | corrected form proved; printed form false | `integral_exp_quadratic_eq_erfc`, `integral_exp_quadratic_eq_erfc_printed_false` |
@@ -129,6 +129,7 @@ orthogonal polynomials and the estimates of Ameur–Cronvall.
 | M16 | `Equilibrium.lean` (+ `Equilibrium/*.lean`) | weighted energy, equilibrium measure `σ_Q`, droplet `S_Q = supp σ_Q`; Ginibre | M07, Tau Ceti | G14 |
 | Final | `Final.lean` | the main theorems with `orthoPolys`, `obstacle`, `interior (droplet Q)`; Ginibre instance | M14, M15, M16 | coordinator |
 | M17 | `MatrixModel.lean` (+ `MatrixModel/*.lean`) | the matrix model (1) ⇒ the law (3): chart, Jacobian, area formula, Haar averaging | M01b, M14 (`Z_n < ∞`), Tau Ceti | G15 |
+| M18 | `BulkKernel/*.lean` (+ `Foundations/*.lean`) | the kernel estimates (14)–(15), (17) in the bulk, `kernelEstimates_droplet`: Hörmander with polynomial solutions, local reproducing kernel, `L²` decay, subharmonic minorant of the obstacle problem | M04a, M14, M15, M16, Tau Ceti | rv18 |
 | M13 | `GinibreEdge.lean` | corrected Theorem 1.2 for `Q_R = |z|²/R²` (exact Poisson variance + normal approximation) | M01, M01b, M07, M08, M11, Tau Ceti | G11 |
 
 ## 4. Pinned statements
@@ -711,14 +712,32 @@ theorem numberVariance_eq_evariance_eigenvalueCount {Q : ℂ → ℝ} (hQ : Meas
       ProbabilityTheory.evariance (fun M => (eigenvalueCount A (toMatrix M) : ℝ))
         (matrixModel Q n)
 
+/-! M18 `BulkKernel/Main.lean` (and `BulkKernel/Main/*.lean`) -/
+-- ★
+theorem kernelEstimates_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z) :
+    KernelEstimates Q (obstacle Q) (interior (droplet Q))
+      (fun n => corrKernel Q n (orthoPolys Q n))
+
+theorem kernelEstimates_of_subset_predroplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    {U : Set ℂ} (hU : IsOpen U) (hUQ : U ⊆ predroplet Q) (han : AnalyticOnNhd ℝ Q U)
+    (hpos : ∀ z ∈ U, 0 < qLap Q z) :
+    KernelEstimates Q (obstacle Q) U (fun n => corrKernel Q n (orthoPolys Q n))
+
+-- ★
+theorem droplet_subset_predroplet (hQ : Continuous Q)
+    (hg : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z) :
+    droplet Q ⊆ predroplet Q
+
 /-! Final `Final.lean` (and `Final/*.lean`) -/
 -- ★
 theorem prop51_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
     (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
-    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
-      (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {f : ℂ → ℝ}
     (hf : Integrable f) (hfL : Function.support f ⊆ L) :
     Tendsto (fun n : ℕ =>
@@ -726,12 +745,23 @@ theorem prop51_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
       (𝓝 (ENNReal.ofReal (1 / (π * √π)) * weightedVariation (fun z => √(qLap Q z)) f))
 
 -- ★
+theorem prop51_printed_false_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
+    (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
+    (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
+    (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
+    {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {f : ℂ → ℝ}
+    (hf : Integrable f) (hfL : Function.support f ⊆ L)
+    (h0 : weightedVariation (fun z => √(qLap Q z)) f ≠ 0)
+    (htop : weightedVariation (fun z => √(qLap Q z)) f ≠ ⊤) :
+    ¬ Tendsto (fun n : ℕ =>
+        (ENNReal.ofReal √n)⁻¹ * pairEnergy (corrKernel Q n (orthoPolys Q n)) f) atTop
+      (𝓝 (ENNReal.ofReal (1 / (2 * π * √π)) * weightedVariation (fun z => √(qLap Q z)) f))
+
+-- ★
 theorem theorem11_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
     (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
-    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
-      (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {A : Set ℂ}
     (hA : MeasurableSet A) (hAL : A ⊆ L) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
@@ -743,8 +773,6 @@ theorem theorem11_hausdorff_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
     (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
-    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
-      (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) {A : Set ℂ}
     (hA : MeasurableSet A) (hAL : A ⊆ L) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √n)⁻¹ * numberVariance Q n A) atTop
@@ -756,8 +784,6 @@ theorem cor58_droplet {Q : ℂ → ℝ} (hQ : ContDiff ℝ 2 Q)
     (hgrowth : ∃ η : ℝ, 0 < η ∧ ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → (1 + η) * Real.log (‖z‖ ^ 2) ≤ Q z)
     (han : AnalyticOnNhd ℝ Q (interior (droplet Q)))
     (hpos : ∀ z ∈ interior (droplet Q), 0 < qLap Q z)
-    (hE : KernelEstimates Q (obstacle Q) (interior (droplet Q))
-      (fun n => corrKernel Q n (orthoPolys Q n)))
     {L : Set ℂ} (hL : IsCompact L) (hLU : L ⊆ interior (droplet Q)) :
     ∃ C : ℝ, ∀ n : ℕ, ∀ A : Set ℂ, MeasurableSet A → A ⊆ L →
       numberVariance Q n A ≤

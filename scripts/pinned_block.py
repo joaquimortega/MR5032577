@@ -5,7 +5,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 R = root / "CountingStatistics"
 order = [('M01','Kernel'),('M01b','Determinantal'),('M02','BV'),('M02b','Perimeter'),('M03','Gaussian'),
          ('M05','Smooth'),('M04a','Polarization'),('M04','Reduction'),('M06','Bulk'),('M07','Ginibre'),
-         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed'),('M12e','EdgeTheorem'),('M13','GinibreEdge'),('M14','OrthoPolys'),('M15','Obstacle'),('M16','Equilibrium'),('M17','MatrixModel'),('Final','Final')]
+         ('M07b','GinibreBulk'),('M08','Erfc'),('M09','EdgeIntegrals'),('M10','RiemannSum'),('M11','Printed'),('M12e','EdgeTheorem'),('M13','GinibreEdge'),('M14','OrthoPolys'),('M15','Obstacle'),('M16','Equilibrium'),('M17','MatrixModel'),('M18','BulkKernel/Main'),('Final','Final')]
 PINNED = {
  'M01': ['isReproducingFamily_corrKernel','pairEnergy_indicator_eq','kernelVariance_le_lintegral_diag'],
  'M01b': ['variance_linearStatistic','numberVariance_eq_kernelVariance'],
@@ -40,7 +40,8 @@ PINNED = {
  'M17': ['normalMatrixVolume_eq_restrict_separable','exists_lintegral_normalMatrixVolume_eq',
          'lintegral_charpoly_roots_matrixModel','matrixModelZ_pos','matrixModelZ_lt_top',
          'isProbabilityMeasure_matrixModel','numberVariance_eq_evariance_eigenvalueCount'],
- 'Final': ['prop51_droplet','theorem11_droplet','theorem11_hausdorff_droplet','cor58_droplet',
+ 'M18': ['kernelEstimates_droplet','kernelEstimates_of_subset_predroplet','droplet_subset_predroplet'],
+ 'Final': ['prop51_droplet','prop51_printed_false_droplet','theorem11_droplet','theorem11_hausdorff_droplet','cor58_droplet',
            'ginibre_kernelEstimates_droplet','theorem11_droplet_ginibre'],
 }
 MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVariance_eq_kernelVariance',
@@ -58,6 +59,7 @@ MAIN = {'isReproducingFamily_corrKernel','variance_linearStatistic','numberVaria
  'isGreatest_obstacle_twoSided','bulkPotential_obstacle','obstacle_ginibreQ',
  'theorem12_ginibre_uniform_arcLength','eq_equilibriumMeasure_of_isMinOn',
  'eq_equilibriumMeasure_of_isMinOn_compactSupport','isCompact_droplet','droplet_ginibreQ',
+ 'kernelEstimates_droplet','droplet_subset_predroplet','prop51_printed_false_droplet',
  'prop51_droplet','theorem11_droplet','theorem11_hausdorff_droplet','cor58_droplet',
  'ginibre_kernelEstimates_droplet','theorem11_droplet_ginibre','normalMatrixVolume_eq_restrict_separable',
  'lintegral_charpoly_roots_matrixModel','isProbabilityMeasure_matrixModel',

@@ -22,5 +22,6 @@ import CountingStatistics.OrthoPolys
 import CountingStatistics.Canonical
 import CountingStatistics.Obstacle
 import CountingStatistics.Equilibrium
+import CountingStatistics.BulkKernel.Main
 import CountingStatistics.Final
 import CountingStatistics.MatrixModel
